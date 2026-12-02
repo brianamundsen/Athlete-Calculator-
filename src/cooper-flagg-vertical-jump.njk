@@ -1,0 +1,776 @@
+---
+layout: base.njk
+title: "Cooper Flagg Vertical Jump: 35.5 Inches, 7'0\" Wingspan"
+description: "Cooper Flagg's vertical jump is 35.5 inches, with a 7'0\" wingspan and 8'10.5\" standing reach. His full combine measurements, and why an average vertical didn't matter."
+canonicalPath: "/cooper-flagg-vertical-jump"
+mailerlite: false
+pageStyle: |-
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+    :root {
+      --bg: #080c10;
+      --surface: #0f1419;
+      --surface2: #161c24;
+      --border: #1e2832;
+      --accent: #aaff00;
+      --accent-dim: rgba(170,255,0,0.12);
+      --text: #e8edf2;
+      --text-muted: #5a6470;
+      --text-mid: #8a96a4;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+  
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+  
+    nav {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      background: rgba(8,12,16,0.95);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+  
+    .nav-brand {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+  
+    .hero { max-width: 780px; margin: 0 auto; padding: 3rem 1.25rem 2rem; }
+  
+    .breadcrumb {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+    .breadcrumb a { color: var(--text-muted); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--accent); }
+    .breadcrumb span { margin: 0 0.4rem; }
+  
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 7vw, 4.5rem);
+      font-weight: 900;
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+    h1 em { color: var(--accent); font-style: normal; }
+  
+    .hero-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .hero-meta-item {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  
+    .hero-intro {
+      font-size: 1.05rem;
+      color: var(--text-mid);
+      line-height: 1.7;
+      max-width: 640px;
+      border-left: 3px solid var(--accent);
+      padding-left: 1.25rem;
+    }
+  
+    .article-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 1.25rem 5rem;
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 3rem;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .article-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  
+    .content h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin: 2.5rem 0 1rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .content h2:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+  
+    .content h3 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 1.75rem 0 0.75rem;
+    }
+  
+    .content p {
+      font-size: 0.97rem;
+      color: var(--text-mid);
+      margin-bottom: 1.1rem;
+      line-height: 1.75;
+    }
+    .content p strong { color: var(--text); }
+    .content a { color: var(--accent); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+    .content ul { padding-left: 1.25rem; margin-bottom: 1.25rem; }
+    .content li {
+      font-size: 0.97rem;
+      color: var(--text-mid);
+      margin-bottom: 0.5rem;
+      line-height: 1.65;
+    }
+    .content li strong { color: var(--text); }
+  
+    /* ── PLAYER CARD ── */
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin: 1.5rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .player-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .player-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+    .player-sub {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    .player-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+    }
+    @media (max-width: 500px) { .player-stats { grid-template-columns: 1fr 1fr; } }
+    .player-stat {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+    .player-stat-val {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 0.2rem;
+    }
+    .player-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .player-stat.dimmed .player-stat-val { color: var(--text-mid); }
+  
+    /* ── REACH VISUALIZER ── */
+    .reach-viz {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+    .reach-viz-title {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+    .reach-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1.5rem;
+      height: 220px;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      position: relative;
+      margin-bottom: 1rem;
+    }
+  
+    /* rim line */
+    .reach-bars::before {
+      content: '10ft RIM';
+      position: absolute;
+      left: 0; right: 0;
+      height: 2px;
+      background: rgba(255,77,77,0.5);
+      top: calc(100% - (120px));
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: #ff4d4d;
+      letter-spacing: 0.1em;
+      display: flex;
+      align-items: center;
+      padding-left: 0.5rem;
+    }
+  
+    .reach-bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .reach-bar {
+      width: 52px;
+      border-radius: 6px 6px 0 0;
+      position: relative;
+      transition: height 0.8s ease;
+    }
+    .reach-bar-top-label {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .reach-bar-name {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  
+    /* ── DATA TABLE ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0 2rem;
+      font-size: 0.85rem;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .data-table thead { background: var(--surface2); }
+    .data-table th {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-mid);
+      background: var(--surface);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table td:first-child { color: var(--text); font-weight: 600; }
+    .data-table .highlight td { background: rgba(170,255,0,0.07); }
+    .data-table .highlight td:first-child { color: var(--accent); }
+  
+    /* ── CALLOUT ── */
+    .callout {
+      background: var(--accent-dim);
+      border: 1px solid rgba(170,255,0,0.2);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.75rem 0;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .callout-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .callout-text { font-size: 0.88rem; color: var(--text-mid); line-height: 1.65; }
+    .callout-text strong { color: var(--accent); }
+    .callout-text a { color: var(--accent); }
+  
+    /* ── CALC CTA ── */
+    .calc-cta {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin: 2rem 0;
+    }
+    .calc-cta-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .calc-cta h3 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .calc-cta p { font-size: 0.85rem; color: var(--text-mid); margin-bottom: 1.25rem; }
+    .calc-cta-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #000 !important;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none !important;
+      padding: 0.85rem 2rem;
+      border-radius: 10px;
+      transition: opacity 0.15s;
+    }
+    .calc-cta-btn:hover { opacity: 0.85; }
+  
+    /* ── FAQ ── */
+    .faq-item { border-bottom: 1px solid var(--border); padding: 1.25rem 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+    .faq-a { font-size: 0.9rem; color: var(--text-mid); line-height: 1.7; }
+    .faq-a a { color: var(--accent); }
+  
+    /* ── SIDEBAR ── */
+    .sidebar { position: sticky; top: 5rem; }
+    .sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .sidebar-title {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    .sidebar-link {
+      display: block;
+      padding: 0.65rem 0.75rem;
+      margin-bottom: 0.5rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-mid);
+      text-decoration: none;
+      font-size: 0.8rem;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); }
+    .sidebar-link strong { display: block; color: var(--text); font-size: 0.85rem; margin-bottom: 0.1rem; }
+  
+    .toc-link {
+      display: block;
+      padding: 0.4rem 0;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-left: 2px solid var(--border);
+      padding-left: 0.75rem;
+      margin-bottom: 0.25rem;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .toc-link:hover { color: var(--accent); border-color: var(--accent); }
+  
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      line-height: 1.8;
+    }
+    footer a { color: var(--text-muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+  </style>
+navContextUrl: "/average-nba-vertical-jump.html"
+navContextLabel: "NBA Verticals"
+disclaimer:
+  - "Measurements from official NBA Draft Combine results as reported by NBA.com, ESPN, and other outlets. Season statistics are as of the date noted and will change."
+  - "Not affiliated with the NBA, the Dallas Mavericks, or Cooper Flagg. For reference and analysis purposes only."
+jsonld: |-
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "image": "https://athletecalculator.com/images/charts/cooper-flagg-vertical-jump.png",
+    "headline": "Cooper Flagg Vertical Jump: 35.5 Inches, 7'0\" Wingspan",
+    "description": "Cooper Flagg's 35.5-inch max vertical, 7'0\" wingspan, and 8'10.5\" standing reach from the 2025 NBA Draft Combine, compared with NBA averages and other young forwards.",
+    "url": "https://athletecalculator.com/cooper-flagg-vertical-jump",
+    "datePublished": "2026-12-02",
+    "dateModified": "2026-12-02",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Athlete Calculator",
+      "url": "https://athletecalculator.com"
+    },
+    "mainEntityOfPage": "https://athletecalculator.com/cooper-flagg-vertical-jump",
+    "author": {
+      "@type": "Person",
+      "name": "Brian A.",
+      "jobTitle": "Director of Performance",
+      "url": "https://athletecalculator.com/about#author"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is Cooper Flagg's vertical jump?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Cooper Flagg recorded a 35.5-inch max vertical jump at the 2025 NBA Draft Combine in Chicago. That is almost exactly the combine average for a small forward (about 36 inches) and slightly below Dylan Harper's 36.5 inches from the same combine. Use our Vertical Jump Percentile Calculator to see how your own jump compares."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is Cooper Flagg's wingspan?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Cooper Flagg's official wingspan is 7 feet 0 inches, measured at the 2025 NBA Draft Combine. At 6 feet 7.75 inches tall without shoes, that gives him a wingspan 4.25 inches longer than his height, a solid but not extreme ratio for an NBA forward."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How tall is Cooper Flagg?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Cooper Flagg measured 6 feet 7.75 inches without shoes at the 2025 NBA Draft Combine, weighing 221 pounds. The NBA lists him at 6 feet 10 inches, which reflects height in shoes plus the standard roster rounding most teams use."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is Cooper Flagg's standing reach?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Cooper Flagg's standing reach is 8 feet 10.5 inches. Added to his 35.5-inch max vertical, his fingertips peak at roughly 11 feet 10 inches, about 22 inches above a 10-foot rim."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is a 35.5-inch vertical good for an NBA player?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, but it is average for an NBA wing rather than elite. Combine averages sit around 36 inches for small forwards and 33 inches for power forwards. Flagg's value comes from his size, length, coordination, and skill at 6'7.75\", not from outlier leaping. For comparison, AJ Dybantsa jumped 42 inches at the 2026 combine. See our average NBA vertical jump guide for the full positional breakdown."
+        }
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://athletecalculator.com"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Articles",
+        "item": "https://athletecalculator.com/articles"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Cooper Flagg Vertical Jump",
+        "item": "https://athletecalculator.com/cooper-flagg-vertical-jump"
+      }
+    ]
+  }
+  </script>
+permalink: "cooper-flagg-vertical-jump/index.html"
+ogImage: "/images/charts/cooper-flagg-vertical-jump.png"
+chart:
+  src: "/images/charts/cooper-flagg-vertical-jump.png"
+  alt: "Bar chart of fingertip clearance above a 10-foot rim: Wembanyama 32 inches, AJ Dybantsa 28, Cooper Flagg 22, Yaxel Lendeborg 20.5, average NBA wing 18, average guard and center 15."
+  caption: "How High Flagg Gets Above the Rim"
+---
+<div class="hero">
+<div class="breadcrumb">
+<a href="/">Home</a>
+<span>→</span>
+<a href="/articles">Articles</a>
+<span>→</span>
+    Cooper Flagg Vertical Jump
+  </div>
+<h1>Cooper Flagg's <em>Vertical Jump</em></h1>
+<div class="hero-meta">
+<span class="hero-meta-item">📅 December 2026</span>
+<span class="hero-meta-item">🏀 Mavericks</span>
+<span class="hero-meta-item">📊 Measurements &amp; Analysis</span>
+</div>
+<p class="hero-intro">
+    Cooper Flagg jumped 35.5 inches at the NBA Draft Combine, which is right at the average for an NBA wing. He won Rookie of the Year anyway, and in his second season he is putting up 40-point games at 19. Here is what his real measurements say, and why the vertical is the least interesting number on his sheet.
+  </p>
+</div><div class="article-wrap">
+<div class="content">
+<div class="callout" style="background:var(--surface);border-color:var(--accent);">
+<div class="callout-icon">📏</div>
+<div class="callout-text"><strong>Quick answer:</strong> Cooper Flagg's max vertical jump is <strong>35.5 inches</strong>, recorded at the 2025 NBA Draft Combine. He measured <strong>6'7.75" without shoes</strong>, <strong>221 lbs</strong>, with a <strong>7'0" wingspan</strong> and an <strong>8'10.5" standing reach</strong>. At peak jump his fingertips reach about <strong>11'10"</strong>, roughly 22 inches above the rim.</div>
+</div>
+<div class="calc-cta">
+<div class="calc-cta-label">Free Tool · 10 Seconds</div>
+<h3>Compare Your Vertical to Flagg's</h3>
+<p>Enter your age, gender, and vertical to see your exact percentile.</p>
+<a class="calc-cta-btn" href="/vertical-jump-percentile">Find My Percentile →</a>
+</div>
+<h2>The Numbers</h2>
+<div class="player-card">
+<div class="player-name">Cooper Flagg</div>
+<div class="player-sub">Dallas Mavericks · Forward · No. 1 pick, 2025 NBA Draft</div>
+<div class="player-stats">
+<div class="player-stat">
+<div class="player-stat-val">35.5"</div>
+<div class="player-stat-label">Max Vertical</div>
+</div>
+<div class="player-stat">
+<div class="player-stat-val">6'7.75"</div>
+<div class="player-stat-label">Height (no shoes)</div>
+</div>
+<div class="player-stat">
+<div class="player-stat-val">7'0"</div>
+<div class="player-stat-label">Wingspan</div>
+</div>
+<div class="player-stat">
+<div class="player-stat-val">8'10.5"</div>
+<div class="player-stat-label">Standing Reach</div>
+</div>
+</div>
+</div>
+<div class="table-scroll"><table class="data-table">
+<thead>
+<tr><th>Measurement (2025 Combine)</th><th>Cooper Flagg</th></tr>
+</thead>
+<tbody>
+<tr><td>Height without shoes</td><td>6'7.75"</td></tr>
+<tr><td>Weight</td><td>221 lbs</td></tr>
+<tr><td>Wingspan</td><td>7'0"</td></tr>
+<tr><td>Wingspan minus height</td><td>+4.25"</td></tr>
+<tr><td>Standing reach</td><td>8'10.5"</td></tr>
+<tr><td>Hand length / width</td><td>8.75" / 9.75"</td></tr>
+<tr class="highlight"><td>Max vertical</td><td>35.5"</td></tr>
+<tr><td>Peak fingertip height (reach + max vertical)</td><td>~11'10"</td></tr>
+</tbody>
+</table></div>
+<p>Flagg's measurements were a mild surprise in 2025. He came in taller than many expected after growing during his year at Duke, but nothing on the sheet jumped off the page. The 7-foot wingspan is good, not freakish, and the vertical landed one inch behind Dylan Harper's 36.5 at the same combine.</p>
+<h2>Is 35.5 Inches Good for the NBA?</h2>
+<p>It is good, but it is not elite. NBA Draft Combine averages land around <strong>36 inches for small forwards</strong> and <strong>33 inches for power forwards</strong>. Flagg plays both spots, so his 35.5 is almost exactly what you would expect from an NBA forward his size.</p>
+<div class="table-scroll"><table class="data-table">
+<thead>
+<tr><th>Player / Group</th><th>Max Vertical</th></tr>
+</thead>
+<tbody>
+<tr><td>AJ Dybantsa (2026 combine)</td><td>42"</td></tr>
+<tr><td>Dylan Harper (2025 combine)</td><td>36.5"</td></tr>
+<tr><td>Average NBA small forward</td><td>~36"</td></tr>
+<tr class="highlight"><td>Cooper Flagg (2025 combine)</td><td>35.5"</td></tr>
+<tr><td>Average NBA power forward</td><td>~33"</td></tr>
+<tr><td><a href="/yaxel-lendeborg-wingspan">Yaxel Lendeborg</a> (2026 combine)</td><td>32"</td></tr>
+</tbody>
+</table></div>
+<p>The interesting part is what happened next. Flagg won <strong>2025-26 Rookie of the Year</strong>, made the All-Rookie First Team, and had a 51-point game as a rookie. The vertical did not predict any of that, because the vertical is not what makes him good.</p>
+<h2>The Peak Reach Math</h2>
+<p>Vertical jump only measures the distance from standing reach to the top of the jump. To see what a player can actually do at the rim, add the two together.</p>
+<ul>
+<li><strong>Standing reach:</strong> 8'10.5"</li>
+<li><strong>Add 35.5" max vertical:</strong> peak fingertip height ≈ 11'10"</li>
+<li><strong>Rim height:</strong> 10'0"</li>
+<li><strong>Clearance above the rim:</strong> about 22 inches</li>
+</ul>
+<p>That is about 4 inches more clearance than an average NBA wing and a few inches less than <a href="/aj-dybantsa-vertical-jump">AJ Dybantsa</a>, who combines a similar reach with a 42-inch vertical. It is plenty for dunking through contact, contesting shots at the rim, and finishing over most defenders, which is all a forward who handles the ball as much as Flagg needs.</p>
+<div class="callout">
+<div class="callout-icon">💡</div>
+<div class="callout-text"><strong>The coaching takeaway:</strong> Most players think jumping higher is the main thing holding them back. For a skilled forward, being average athletically is enough once size, coordination, and decision-making are elite. Flagg is the clearest current proof. Being average in the vertical did not keep him from being the best player in his class.</div>
+</div>
+<h2>What Actually Makes Flagg Elite</h2>
+<h3>Size That Moves Like a Guard</h3>
+<p>At 6'7.75" and 221 lbs, Flagg is big enough to defend forwards and rebound in traffic, but he handles and passes like a guard. In 2026-27 he has been running the offense, averaging 25.2 points, 5.7 rebounds, and <strong>6.5 assists</strong> per game through mid-November, per NBA.com. Combine testing cannot capture that.</p>
+<h3>Length Used on Defense</h3>
+<p>A 7'0" wingspan on a 6'7.75" frame (+4.25") is solid length for a wing. Flagg built his reputation at Duke as a defender who uses it well, with active hands in passing lanes and weak-side blocks. His length matters more on defense than his vertical does.</p>
+<h3>Production Under Load</h3>
+<p>On November 9, 2026, Flagg scored a season-high <strong>43 points with 10 rebounds, 6 assists, and 3 steals</strong> as Dallas came back to beat Indiana 125-122. Thirty of those points came after halftime, on the second night of a back-to-back. Mavericks coach Dusty May said afterward, "Thank goodness he's on our team."</p>
+<div class="calc-cta">
+<div class="calc-cta-label">Free Tool</div>
+<h3>Could You Dunk at Flagg's Height?</h3>
+<p>At 6'8" with an 8'10.5" reach, Flagg needs only about 13.5 inches of vertical just to get his hand on the rim. See what you would need at your height.</p>
+<a class="calc-cta-btn" href="/can-i-dunk-calculator">Can I Dunk? →</a>
+</div>
+<h2>Flagg vs. Other Young NBA Forwards</h2>
+<div class="table-scroll"><table class="data-table">
+<thead>
+<tr><th>Player</th><th>Height (no shoes)</th><th>Wingspan</th><th>Standing Reach</th><th>Max Vert</th><th>Peak Reach</th></tr>
+</thead>
+<tbody>
+<tr class="highlight"><td>Cooper Flagg</td><td>6'7.75"</td><td>7'0"</td><td>8'10.5"</td><td>35.5"</td><td>~11'10"</td></tr>
+<tr><td>AJ Dybantsa</td><td>6'8.5"</td><td>7'0.5"</td><td>8'10"</td><td>42"</td><td>~12'4"</td></tr>
+<tr><td>Yaxel Lendeborg</td><td>6'8.75"</td><td>7'3.25"</td><td>9'0.5"</td><td>32"</td><td>~11'8.5"</td></tr>
+</tbody>
+</table></div>
+<p>Lendeborg, the Warriors rookie who leads the 2026 class so far, has a longer wingspan and a 2-inch-higher standing reach than Flagg but jumps 3.5 inches less, so the two end up within 2 inches of each other at peak. Read the <a href="/yaxel-lendeborg-wingspan">full Lendeborg profile</a> for how that length plays.</p>
+<h2>Can You Reach Flagg's Peak Height?</h2>
+<p>Flagg's fingertips top out around 11'10". Here is roughly what you would need to jump to get there, using typical standing reach by height:</p>
+<div class="table-scroll"><table class="data-table">
+<thead>
+<tr><th>Your Height</th><th>Typical Standing Reach</th><th>Vertical Needed to Match Flagg's Peak</th></tr>
+</thead>
+<tbody>
+<tr><td>5'10"</td><td>~7'7"</td><td>~51" (beyond any combine record)</td></tr>
+<tr><td>6'0"</td><td>~7'10"</td><td>~48" (matches the combine record)</td></tr>
+<tr><td>6'4"</td><td>~8'3"</td><td>~43" (elite combine territory)</td></tr>
+<tr class="highlight"><td>6'7.75" (Flagg)</td><td>8'10.5"</td><td>35.5" (what he actually jumps)</td></tr>
+</tbody>
+</table></div>
+<p>This is why height and reach matter so much in basketball. A 6-foot player would need a near-record vertical to touch the same spot that Flagg reaches with an average NBA jump.</p>
+<h2>Frequently Asked Questions</h2>
+<div class="faq-item">
+<div class="faq-q">What is Cooper Flagg's vertical jump?</div>
+<div class="faq-a">Cooper Flagg recorded a 35.5-inch max vertical jump at the 2025 NBA Draft Combine in Chicago. That is almost exactly the combine average for a small forward (about 36 inches) and slightly below Dylan Harper's 36.5 inches from the same combine. Use our <a href="/vertical-jump-percentile">Vertical Jump Percentile Calculator</a> to see how your own jump compares.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">What is Cooper Flagg's wingspan?</div>
+<div class="faq-a">Cooper Flagg's official wingspan is 7 feet 0 inches, measured at the 2025 NBA Draft Combine. At 6 feet 7.75 inches tall without shoes, that gives him a wingspan 4.25 inches longer than his height, a solid but not extreme ratio for an NBA forward.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">How tall is Cooper Flagg?</div>
+<div class="faq-a">Cooper Flagg measured 6 feet 7.75 inches without shoes at the 2025 NBA Draft Combine, weighing 221 pounds. The NBA lists him at 6 feet 10 inches, which reflects height in shoes plus the standard roster rounding most teams use.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">What is Cooper Flagg's standing reach?</div>
+<div class="faq-a">Cooper Flagg's standing reach is 8 feet 10.5 inches. Added to his 35.5-inch max vertical, his fingertips peak at roughly 11 feet 10 inches, about 22 inches above a 10-foot rim.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">Is a 35.5-inch vertical good for an NBA player?</div>
+<div class="faq-a">Yes, but it is average for an NBA wing rather than elite. Combine averages sit around 36 inches for small forwards and 33 inches for power forwards. Flagg's value comes from his size, length, coordination, and skill at 6'7.75", not from outlier leaping. For comparison, AJ Dybantsa jumped 42 inches at the 2026 combine. See our <a href="/average-nba-vertical-jump">average NBA vertical jump guide</a> for the full positional breakdown.</div>
+</div>
+<div class="calc-cta">
+<div class="calc-cta-label">Related</div>
+<h3>See How NBA Verticals Compare by Position</h3>
+<p>Average, good, and elite vertical jumps at every NBA position, with standing and max numbers.</p>
+<a class="calc-cta-btn" href="/average-nba-vertical-jump">NBA Vertical Jump Guide →</a>
+</div>
+</div>
+<aside class="sidebar">
+<div class="sidebar-card">
+<div class="sidebar-title">Free Calculators</div>
+<a class="sidebar-link" href="/vertical-jump-percentile">
+<strong>Vertical Jump Percentile</strong>
+        How does your jump rank?
+      </a>
+<a class="sidebar-link" href="/can-i-dunk-calculator">
+<strong>Can I Dunk?</strong>
+        Find out instantly
+      </a>
+<a class="sidebar-link" href="/vertical-jump-needed-to-dunk">
+<strong>Vertical Needed to Dunk</strong>
+        By height chart
+      </a>
+</div>
+<div class="sidebar-card">
+<div class="sidebar-title">Related Articles</div>
+<a class="sidebar-link" href="/yaxel-lendeborg-wingspan">
+<strong>Yaxel Lendeborg Wingspan</strong>
+        7'3.25" and a 32" vertical
+      </a>
+<a class="sidebar-link" href="/aj-dybantsa-vertical-jump">
+<strong>AJ Dybantsa — 2026 Combine</strong>
+        42" max vertical results
+      </a>
+<a class="sidebar-link" href="/victor-wembanyama-vertical-jump">
+<strong>Victor Wembanyama Vertical Jump</strong>
+        Why 32" is misleading
+      </a>
+<a class="sidebar-link" href="/average-nba-vertical-jump">
+<strong>Average NBA Vertical Jump</strong>
+        Full positional breakdown
+      </a>
+</div>
+</aside>
