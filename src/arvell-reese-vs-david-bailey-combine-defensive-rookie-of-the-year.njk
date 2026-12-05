@@ -1,0 +1,800 @@
+---
+layout: base.njk
+title: "Arvell Reese vs David Bailey: Combine Numbers & DROY Race"
+description: "Reese ran 4.46 at 241 lbs, Bailey 4.50 at 251. Same speed score, very different rookie years: 11.5 sacks vs 95 tackles. Combine numbers behind the DROY race."
+canonicalPath: "/arvell-reese-vs-david-bailey-combine-defensive-rookie-of-the-year"
+mailerlite: false
+navContextUrl: "/nfl-combine-scores-explained"
+navContextLabel: "NFL Combine"
+disclaimer:
+  - "Combine results per the 2026 NFL Scouting Combine as reported by NFL.com, CBS Sports and ESPN. 2026 statistics per ESPN, StatMuse and Sports Illustrated through Week 12. Speed scores calculated by Athlete Calculator. Not affiliated with the NFL, the New York Giants or the New York Jets."
+pageStyle: |-
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+    :root {
+      --bg: #080c10;
+      --surface: #0f1419;
+      --surface2: #161c24;
+      --border: #1e2832;
+      --accent: #aaff00;
+      --accent-dim: rgba(170,255,0,0.12);
+      --text: #e8edf2;
+      --text-muted: #5a6470;
+      --text-mid: #8a96a4;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+  
+    html { scroll-behavior: smooth; }
+  
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+  
+    nav {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      background: rgba(8,12,16,0.95);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+  
+    .nav-brand {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      text-decoration: none;
+    }
+  
+    .nav-brand span { color: var(--accent); }
+  
+    .nav-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+  
+    .nav-links a:hover { color: var(--accent); }
+  
+    .hero {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 2rem;
+    }
+  
+    .breadcrumb {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+  
+    .breadcrumb a { color: var(--text-muted); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--accent); }
+    .breadcrumb span { margin: 0 0.4rem; }
+  
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 7vw, 4.5rem);
+      font-weight: 900;
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+  
+    h1 em { color: var(--accent); font-style: normal; }
+  
+    .hero-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  
+    .hero-meta-item {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  
+    .hero-intro {
+      font-size: 1.05rem;
+      color: var(--text-mid);
+      line-height: 1.7;
+      max-width: 640px;
+      border-left: 3px solid var(--accent);
+      padding-left: 1.25rem;
+    }
+  
+    .article-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 1.25rem 5rem;
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 3rem;
+      align-items: start;
+    }
+  
+    @media (max-width: 720px) {
+      .article-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  
+    .content h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin: 2.5rem 0 1rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--border);
+    }
+  
+    .content h2:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+  
+    .content h3 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 1.75rem 0 0.75rem;
+    }
+  
+    .content p {
+      font-size: 0.97rem;
+      color: var(--text-mid);
+      margin-bottom: 1.1rem;
+      line-height: 1.75;
+    }
+  
+    .content p strong { color: var(--text); }
+  
+    .content ul { padding-left: 1.25rem; margin-bottom: 1.25rem; }
+  
+    .content li {
+      font-size: 0.97rem;
+      color: var(--text-mid);
+      margin-bottom: 0.5rem;
+      line-height: 1.65;
+    }
+  
+    .content li strong { color: var(--text); }
+  
+    /* ── TABLES ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0 2rem;
+      font-size: 0.85rem;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+  
+    .data-table thead { background: var(--surface2); }
+  
+    .data-table th {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+  
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-mid);
+      background: var(--surface);
+    }
+  
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table td:first-child { color: var(--text); font-weight: 500; }
+    .data-table .fast td { background: rgba(170,255,0,0.06); }
+    .data-table .elite td { background: rgba(170,255,0,0.13); }
+    .data-table .elite td:first-child { color: var(--accent); }
+  
+    /* ── SPEED BAR ── */
+    .speed-bar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+  
+    .speed-bar-title {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+  
+    .speed-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+  
+    .speed-bar-label {
+      font-size: 0.74rem;
+      color: var(--text-mid);
+      width: 130px;
+      flex-shrink: 0;
+    }
+  
+    .speed-bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--surface2);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+  
+    .speed-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+    }
+  
+    .speed-bar-val {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-mid);
+      width: 42px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+  
+    /* ── CALLOUT ── */
+    .callout {
+      background: var(--accent-dim);
+      border: 1px solid rgba(170,255,0,0.2);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.75rem 0;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+  
+    .callout-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .callout-text { font-size: 0.88rem; color: var(--text-mid); line-height: 1.65; }
+    .callout-text strong { color: var(--accent); }
+  
+    /* ── CALC CTA ── */
+    .calc-cta {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin: 2rem 0;
+    }
+  
+    .calc-cta-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+  
+    .calc-cta h3 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+  
+    .calc-cta p { font-size: 0.85rem; color: var(--text-mid); margin-bottom: 1.25rem; }
+  
+    .calc-cta-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #000;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.85rem 2rem;
+      border-radius: 10px;
+      transition: opacity 0.15s;
+    }
+  
+    .calc-cta-btn:hover { opacity: 0.85; }
+  
+    /* ── FAQ ── */
+    .faq-item { border-bottom: 1px solid var(--border); padding: 1.25rem 0; }
+    .faq-item:last-child { border-bottom: none; }
+  
+    .faq-q {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+  
+    .faq-a { font-size: 0.9rem; color: var(--text-mid); line-height: 1.7; }
+  
+    /* ── SIDEBAR ── */
+    .sidebar { position: sticky; top: 5rem; }
+  
+    .sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+  
+    .sidebar-title {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+  
+    .sidebar-link {
+      display: block;
+      padding: 0.65rem 0.75rem;
+      margin-bottom: 0.5rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-mid);
+      text-decoration: none;
+      font-size: 0.8rem;
+      transition: border-color 0.2s, color 0.2s;
+    }
+  
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); }
+    .sidebar-link strong { display: block; color: var(--text); font-size: 0.85rem; margin-bottom: 0.1rem; }
+  
+    .toc-link {
+      display: block;
+      padding: 0.4rem 0;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-left: 2px solid var(--border);
+      padding-left: 0.75rem;
+      margin-bottom: 0.25rem;
+      transition: color 0.2s, border-color 0.2s;
+    }
+  
+    .toc-link:hover { color: var(--accent); border-color: var(--accent); }
+  
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      line-height: 1.8;
+    }
+  
+    footer a { color: var(--text-muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+      /* ── PLAYER CARD ── */
+      .player-card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 16px; padding: 2rem;
+        margin: 1.5rem 0; position: relative; overflow: hidden;
+      }
+      .player-card::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      }
+      .player-name {
+        font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 2.8rem);
+        font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em;
+        color: var(--text); line-height: 1; margin-bottom: 0.25rem;
+      }
+      .player-sub {
+        font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.14em;
+        text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem;
+      }
+      .player-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+      .player-stat { background: var(--surface2); border-radius: 10px; padding: 0.85rem; text-align: center; }
+      .player-stat-val {
+        font-family: var(--font-display); font-size: 1.4rem; font-weight: 900;
+        color: var(--accent); line-height: 1; margin-bottom: 0.2rem;
+      }
+      .player-stat-label {
+        font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.1em;
+        text-transform: uppercase; color: var(--text-muted);
+      }
+      .player-stat.mid .player-stat-val { color: #ffd600; }
+  
+      /* ── RANK BAR ── */
+      .rank-card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 14px; padding: 1.75rem; margin: 1.5rem 0;
+      }
+      .rank-title {
+        font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em;
+        text-transform: uppercase; color: var(--text-muted); margin-bottom: 1.25rem;
+      }
+      .rank-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+      .rank-label { font-size: 0.78rem; color: var(--text-mid); width: 130px; flex-shrink: 0; }
+      .rank-label strong { display: block; color: var(--text); font-size: 0.82rem; }
+      .rank-track { flex: 1; height: 10px; background: var(--surface2); border-radius: 100px; overflow: hidden; }
+      .rank-fill { height: 100%; border-radius: 100px; }
+      .rank-val { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-mid); width: 110px; text-align: right; flex-shrink: 0; }
+  
+      .data-table .highlight td { background: rgba(170,255,0,0.07); }
+      .data-table .highlight td:first-child { color: var(--accent); }
+      .data-table .low td { background: rgba(255,77,77,0.06); }
+      .data-table .low td:first-child { color: #ff6b6b; }
+  
+      /* ── WEEK BADGE ── */
+      .live-badge {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.12em;
+        text-transform: uppercase; color: var(--accent); background: var(--accent-dim);
+        border: 1px solid rgba(170,255,0,0.25); padding: 0.25rem 0.65rem;
+        border-radius: 100px; margin-bottom: 1rem; width: fit-content;
+      }
+  
+      /* ── RELATED ── */
+      .related-wrap { max-width: 780px; margin: 0 auto 1rem; padding: 0 1.25rem; }
+      .related-label {
+        font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase;
+        letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 1rem;
+        padding-bottom: 0.6rem; border-bottom: 1px solid var(--border);
+      }
+      .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+      .related-card {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+        padding: 1.1rem; text-decoration: none; transition: border-color 0.2s;
+      }
+      .related-card:hover { border-color: var(--accent); }
+      .related-title {
+        font-family: var(--font-display); font-size: 0.95rem; font-weight: 700;
+        text-transform: uppercase; color: var(--text); margin-bottom: 0.3rem;
+      }
+      .related-desc { font-size: 0.78rem; color: var(--text-mid); }
+  </style>
+jsonld: |-
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Arvell Reese vs David Bailey: Combine Numbers Behind the Defensive Rookie of the Year Race",
+    "description": "A side-by-side comparison of Arvell Reese's and David Bailey's 2026 NFL Combine results and how their testing explains their very different rookie seasons.",
+    "url": "https://athletecalculator.com/arvell-reese-vs-david-bailey-combine-defensive-rookie-of-the-year",
+    "author": {
+      "@type": "Person",
+      "name": "Brian A.",
+      "jobTitle": "Director of Performance",
+      "url": "https://athletecalculator.com/about#author"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Athlete Calculator",
+      "url": "https://athletecalculator.com"
+    },
+    "datePublished": "2026-12-05",
+    "dateModified": "2026-12-05",
+    "mainEntityOfPage": "https://athletecalculator.com/arvell-reese-vs-david-bailey-combine-defensive-rookie-of-the-year"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What did Arvell Reese run in the 40-yard dash?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Arvell Reese ran a 4.46-second 40-yard dash at the 2026 NFL Scouting Combine, weighing 241 pounds at 6-foot-4⅛. He tied Ohio State teammate Sonny Styles for the fastest time among linebackers. He did not do the vertical or broad jump at the combine."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What were David Bailey's combine results?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "David Bailey ran a 4.50-second 40-yard dash at 251 pounds, with a 35-inch vertical jump and a 10-foot-9 broad jump. He measured 6-foot-3⅝ with 33¾-inch arms and 10¼-inch hands. His 22.91 mph top speed was the third-fastest by an edge rusher at the combine over the previous four years."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Who is faster, Arvell Reese or David Bailey?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Reese ran the faster 40, 4.46 to Bailey's 4.50. Bailey weighed 10 pounds more, so their weight-adjusted speed scores are nearly identical, about 122 for each."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How many sacks does David Bailey have as a rookie?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Through Week 12 of the 2026 season, David Bailey has 11.5 sacks, tied for the most in the NFL, along with 15 tackles for loss and six forced fumbles for the New York Jets."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Who will win 2026 Defensive Rookie of the Year?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The race is between David Bailey and Arvell Reese. Bailey leads in sacks, 11.5 to 4.5, while Reese leads in tackles, 95 to 54. Edge rushers have won the award in five of the last seven years, usually on the strength of their sack totals."
+        }
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://athletecalculator.com"},
+      {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://athletecalculator.com/articles"},
+      {"@type": "ListItem", "position": 3, "name": "Reese vs Bailey Combine Comparison", "item": "https://athletecalculator.com/arvell-reese-vs-david-bailey-combine-defensive-rookie-of-the-year"}
+    ]
+  }
+  </script>
+permalink: "arvell-reese-vs-david-bailey-combine-defensive-rookie-of-the-year/index.html"
+---
+<div class="hero">
+<div class="breadcrumb">
+<a href="/">Home</a>
+<span>→</span>
+<a href="/articles">Articles</a>
+<span>→</span>
+    Reese vs Bailey Combine Comparison
+  </div>
+<div class="live-badge">Defensive Rookie of the Year Race · Week 13</div>
+<h1>Arvell Reese vs David Bailey <em>Combine Numbers</em></h1>
+<div class="hero-meta">
+<span class="hero-meta-item">📖 7 min read</span>
+<span class="hero-meta-item">⚡ Speed &amp; Power</span>
+<span class="hero-meta-item">🏈 Giants vs Jets</span>
+</div>
+<p class="hero-intro">
+    The Defensive Rookie of the Year race comes down to two edge rushers who play in the same stadium. David Bailey went No. 2 overall to the Jets and is tied for the NFL lead in sacks. Arvell Reese went No. 5 to the Giants and leads his team in tackles. At the combine they ran almost the same 40. Here's how their testing compares, and why their rookie seasons look so different.
+  </p>
+</div><div class="article-wrap">
+<div class="content">
+<div class="callout" style="background:var(--surface);border-color:var(--accent);">
+<div class="callout-icon">⚡</div>
+<div class="callout-text"><strong>Quick answer:</strong> Arvell Reese ran a <strong>4.46 at 241 pounds</strong> and David Bailey ran a <strong>4.50 at 251 pounds</strong> at the 2026 combine. Adjusted for weight, their speed scores are nearly identical: about <strong>122</strong> each. Bailey also posted a <strong>35-inch vertical and 10-foot-9 broad jump</strong>, while Reese skipped both jumps. In the NFL, Bailey has <strong>11.5 sacks</strong> and Reese has <strong>95 tackles</strong>.</div>
+</div>
+<h2>The Combine Numbers</h2>
+<div class="player-card">
+<div class="player-name">David Bailey</div>
+<div class="player-sub">New York Jets · Edge · No. 2 Pick · 2026 Combine (Texas Tech)</div>
+<div class="player-stats">
+<div class="player-stat">
+<div class="player-stat-val">4.50s</div>
+<div class="player-stat-label">40-Yard Dash</div>
+</div>
+<div class="player-stat">
+<div class="player-stat-val">251 lbs</div>
+<div class="player-stat-label">Weight</div>
+</div>
+<div class="player-stat mid">
+<div class="player-stat-val">35"</div>
+<div class="player-stat-label">Vertical Jump</div>
+</div>
+<div class="player-stat mid">
+<div class="player-stat-val">10'9"</div>
+<div class="player-stat-label">Broad Jump</div>
+</div>
+</div>
+</div>
+<div class="player-card">
+<div class="player-name">Arvell Reese</div>
+<div class="player-sub">New York Giants · Edge/LB · No. 5 Pick · 2026 Combine (Ohio State)</div>
+<div class="player-stats">
+<div class="player-stat">
+<div class="player-stat-val">4.46s</div>
+<div class="player-stat-label">40-Yard Dash</div>
+</div>
+<div class="player-stat">
+<div class="player-stat-val">241 lbs</div>
+<div class="player-stat-label">Weight</div>
+</div>
+<div class="player-stat mid">
+<div class="player-stat-val">6'4⅛"</div>
+<div class="player-stat-label">Height</div>
+</div>
+<div class="player-stat mid">
+<div class="player-stat-val">21</div>
+<div class="player-stat-label">Age</div>
+</div>
+</div>
+</div>
+<div class="table-scroll"><table class="data-table">
+<thead>
+<tr><th>Measurement</th><th>David Bailey</th><th>Arvell Reese</th></tr>
+</thead>
+<tbody>
+<tr><td>Height</td><td>6'3⅝"</td><td>6'4⅛"</td></tr>
+<tr><td>Weight</td><td>251 lbs</td><td>241 lbs</td></tr>
+<tr class="highlight"><td>40-yard dash</td><td>4.50</td><td>4.46</td></tr>
+<tr><td>Vertical jump</td><td>35"</td><td>Did not jump</td></tr>
+<tr><td>Broad jump</td><td>10'9"</td><td>Did not jump</td></tr>
+<tr><td>Arm length</td><td>33¾"</td><td>—</td></tr>
+<tr><td>Hand size</td><td>10¼"</td><td>—</td></tr>
+<tr class="highlight"><td>Speed score</td><td>≈122</td><td>≈122</td></tr>
+</tbody>
+</table></div>
+<p>Both players tested on the first night of on-field workouts in Indianapolis. Reese ran with the linebackers and tied his Ohio State teammate Sonny Styles for the fastest 40 in that group at <strong>4.46</strong>. Bailey ran a <strong>4.50</strong>, the fastest of any defensive end or edge rusher that night. Next Gen Stats measured his top speed at <strong>22.91 mph</strong>, the third-fastest by an edge rusher at the combine in the previous four years.</p>
+<p>Bailey also did the jumps, and both were strong for a 251-pound player. Reese skipped the vertical and broad jump, so we can't compare the two on lower-body power. That gap is worth keeping in mind for the rest of this comparison.</p>
+<h3>Why speed score makes this a tie</h3>
+<p>Reese was four hundredths faster, but Bailey carried 10 more pounds. Speed score (weight × 200 ÷ 40 time to the fourth power) adjusts for that, and it puts them within a point of each other: about <strong>122.4 for Bailey</strong> and <strong>121.8 for Reese</strong>. For an edge rusher, extra mass at the same speed means more force at contact with an offensive tackle. That helps explain why Bailey wins so often with power off the edge.</p>
+<div class="rank-card">
+<div class="rank-title">Speed Score: Weight-Adjusted 40 Time</div>
+<div class="rank-row">
+<div class="rank-label"><strong>David Bailey</strong>251 lbs · 4.50</div>
+<div class="rank-track"><div class="rank-fill" style="width:98%;background:#aaff00"></div></div>
+<div class="rank-val">≈122.4</div>
+</div>
+<div class="rank-row">
+<div class="rank-label"><strong>Arvell Reese</strong>241 lbs · 4.46</div>
+<div class="rank-track"><div class="rank-fill" style="width:97%;background:#c8ff4d"></div></div>
+<div class="rank-val">≈121.8</div>
+</div>
+<div class="rank-row">
+<div class="rank-label"><strong>Average RB</strong>Scout benchmark</div>
+<div class="rank-track"><div class="rank-fill" style="width:80%;background:#ffd600"></div></div>
+<div class="rank-val">100</div>
+</div>
+</div>
+<p>For scale: speed score was designed for running backs, where 100 is average and 110 is elite. Both of these players beat that elite line while weighing 30 to 50 pounds more than a typical back. For comparison, <a href="/jahmyr-gibbs-40-time-mvp-speed-profile">Jahmyr Gibbs's 4.36 at 199 pounds</a> scores about 110.</p>
+<div class="calc-cta">
+<div class="calc-cta-label">Free Tool</div>
+<h3>How Does Your 40 Compare?</h3>
+<p>Enter your 40-yard dash and see your percentile against high school, college and NFL combine standards.</p>
+<a class="calc-cta-btn" href="/sprint-speed-calculator">Calculate My Speed Percentile →</a>
+</div>
+<h2>The Rookie Seasons Side by Side</h2>
+<div class="table-scroll"><table class="data-table">
+<thead>
+<tr><th>2026 Stat</th><th>David Bailey (NYJ)</th><th>Arvell Reese (NYG)</th></tr>
+</thead>
+<tbody>
+<tr><td>Sacks</td><td>11.5</td><td>4.5</td></tr>
+<tr><td>Tackles for loss</td><td>15</td><td>9.5</td></tr>
+<tr><td>Forced fumbles</td><td>6</td><td>1</td></tr>
+<tr><td>Total tackles</td><td>54</td><td>95</td></tr>
+<tr><td>Interceptions</td><td>0</td><td>1</td></tr>
+<tr><td>Draft slot</td><td>No. 2</td><td>No. 5</td></tr>
+</tbody>
+</table></div>
+<p><strong>Bailey</strong> is producing like a veteran pass rusher. His 11.5 sacks are tied with Will Anderson Jr. and Boye Mafe for the most in the NFL. His 15 tackles for loss rank fourth, and his 27.4% pass rush win rate ranks fourth in the league. He has four games with multiple sacks, tied for the most by a rookie since sacks became an official stat in 1982. Six forced fumbles is an unusually high number for anyone, let alone a rookie.</p>
+<p><strong>Reese</strong> is doing something different. He leads the Giants with 95 tackles, and his best game was the kind voters remember: 12 tackles, three sacks and a forced fumble in a win at Philadelphia. That performance briefly made him the betting favorite, at even money. The Giants have also lost edge rushers to injury, so their coaches have been moving him from linebacker to pass rusher more often as the season goes on.</p>
+<h2>What the Testing Explains</h2>
+<p>The combine numbers explain why these two players are productive in different ways.</p>
+<ul>
+<li><strong>Bailey is built to finish.</strong> A 251-pound edge running 4.50 and reaching nearly 23 mph closes on a quarterback faster than most tackles can recover. His 10'9" broad jump shows that his power off the line comes from his legs, and his 33¾-inch arms let him keep blockers off his body. Sacks and strip-sacks are the result.</li>
+<li><strong>Reese is built to cover ground.</strong> A 4.46 at 241 pounds, at age 21, is linebacker speed in an edge rusher's frame. That range shows up in the tackle numbers. He can chase plays from sideline to sideline that most edge rushers can't reach.</li>
+<li><strong>The award may come down to the stat voters prefer.</strong> Edge rushers have won Defensive Rookie of the Year in five of the last seven years, and sacks usually decide those votes. Reese's case depends on voters valuing his range and tackle count over Bailey's sacks.</li>
+</ul>
+<div class="callout">
+<div class="callout-icon">🏋️</div>
+<div class="callout-text"><strong>Training takeaway:</strong> Bailey's broad jump is a reminder that horizontal power and acceleration are closely linked. If you can't run a timed 40, a standing broad jump is a good substitute. Plug yours into our <a href="/broad-jump-sprint-speed-calculator">broad jump speed predictor</a>, or check your <a href="/vertical-jump-percentile">vertical jump percentile</a> against combine standards.</div>
+</div>
+<h2>Frequently Asked Questions</h2>
+<div class="faq-item">
+<div class="faq-q">What did Arvell Reese run in the 40-yard dash?</div>
+<div class="faq-a">Arvell Reese ran a 4.46-second 40-yard dash at the 2026 NFL Scouting Combine, weighing 241 pounds at 6-foot-4⅛. He tied Ohio State teammate Sonny Styles for the fastest time among linebackers. He did not do the vertical or broad jump at the combine.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">What were David Bailey's combine results?</div>
+<div class="faq-a">David Bailey ran a 4.50-second 40-yard dash at 251 pounds, with a 35-inch vertical jump and a 10-foot-9 broad jump. He measured 6-foot-3⅝ with 33¾-inch arms and 10¼-inch hands. His 22.91 mph top speed was the third-fastest by an edge rusher at the combine over the previous four years.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">Who is faster, Arvell Reese or David Bailey?</div>
+<div class="faq-a">Reese ran the faster 40, 4.46 to Bailey's 4.50. Bailey weighed 10 pounds more, so their weight-adjusted speed scores are nearly identical, about 122 for each.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">How many sacks does David Bailey have as a rookie?</div>
+<div class="faq-a">Through Week 12 of the 2026 season, David Bailey has 11.5 sacks, tied for the most in the NFL, along with 15 tackles for loss and six forced fumbles for the New York Jets.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">Who will win 2026 Defensive Rookie of the Year?</div>
+<div class="faq-a">The race is between David Bailey and Arvell Reese. Bailey leads in sacks, 11.5 to 4.5, while Reese leads in tackles, 95 to 54. Edge rushers have won the award in five of the last seven years, usually on the strength of their sack totals.</div>
+</div>
+<div class="calc-cta">
+<div class="calc-cta-label">Find Out Now</div>
+<h3>Where Does Your Speed Rank?</h3>
+<p>Enter your 40-yard dash, 100m time or top speed in mph and see your exact percentile, from the general population up to the NFL combine.</p>
+<a class="calc-cta-btn" href="/sprint-speed-calculator">Calculate My Speed Percentile →</a>
+</div>
+</div>
+<aside class="sidebar">
+<div class="sidebar-card">
+<div class="sidebar-title">Free Calculators</div>
+<a class="sidebar-link" href="/sprint-speed-calculator">
+<strong>Sprint Speed Percentile</strong>
+        Where does your 40 rank?
+      </a>
+<a class="sidebar-link" href="/broad-jump-sprint-speed-calculator">
+<strong>Broad Jump Speed Predictor</strong>
+        Predict your 40 from your broad jump
+      </a>
+<a class="sidebar-link" href="/vertical-jump-percentile">
+<strong>Vertical Jump Percentile</strong>
+        Compare to NFL prospects
+      </a>
+<a class="sidebar-link" href="/ras-calculator">
+<strong>RAS Calculator</strong>
+        Score your full testing profile
+      </a>
+</div>
+<div class="sidebar-card">
+<div class="sidebar-title">In This Article</div>
+<a class="toc-link" href="#">The Combine Numbers</a>
+<a class="toc-link" href="#">Rookie Seasons</a>
+<a class="toc-link" href="#">What the Testing Explains</a>
+<a class="toc-link" href="#">FAQ</a>
+</div>
+</aside>
+</div><div class="related-wrap">
+<div class="related-label">Related Articles</div>
+<div class="related-grid">
+<a class="related-card" href="/jahmyr-gibbs-40-time-mvp-speed-profile">
+<div class="related-title">Jahmyr Gibbs 40 Time &amp; MVP Case</div>
+<div class="related-desc">The 4.36 behind the NFL's leading rusher</div>
+</a>
+<a class="related-card" href="/fastest-nfl-rookies-2026-midseason-speed-check">
+<div class="related-title">Fastest 2026 Rookies: Midseason Check</div>
+<div class="related-desc">Did the record-setting combine speed show up on Sundays?</div>
+</a>
+<a class="related-card" href="/nfl-combine-2026-position-group-speed-records">
+<div class="related-title">2026 Combine Speed Records</div>
+<div class="related-desc">The fastest combine ever, by position group</div>
+</a>
+</div>
+</div>
