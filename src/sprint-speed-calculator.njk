@@ -871,8 +871,8 @@ const benchmarks = {
 const verdicts = [
   { max: 10,  label: "Just Starting Out",     color: "#ff4d4d", sub: "Speed is highly trainable. Most people see dramatic gains in the first 8 weeks of focused sprint work." },
   { max: 25,  label: "Below Average",         color: "#ff9000", sub: "Your acceleration mechanics are your biggest opportunity. Small form improvements pay off fast at this level." },
-  { max: 40,  label: "Around Average",        color: "#ffd600", sub: "You're in the middle of the pack. Targeted speed work can push you above average quickly." },
-  { max: 60,  label: "Above Average",         color: "#9dff00", sub: "You're faster than most adults. You have a real athletic base to build on." },
+  { max: 40,  label: "Slightly Below Average", color: "#ffd600", sub: "You're just under the middle of the pack. Targeted speed work can move you past average quickly." },
+  { max: 60,  label: "Average",               color: "#9dff00", sub: "You're right in the middle of the pack — a solid athletic base to build on." },
   { max: 75,  label: "Athletically Fast",     color: "#aaff00", sub: "Top third of athletes. This is genuine speed that shows up at a combine or tryout." },
   { max: 90,  label: "Highly Explosive",      color: "#aaff00", sub: "Top 25%. You would turn heads on most tracks, fields, or athletic evaluations." },
   { max: 97,  label: "Elite Speed",           color: "#00cfff", sub: "Top 10%. This is college combine territory. You're a legitimate speed threat at any level." },
@@ -953,11 +953,11 @@ function calculate() {
     </div>
     <div class="conv-item">
       <div class="conv-val" style="color:${color}">${t100.toFixed(2)}s</div>
-      <div class="conv-label">100m Equiv.</div>
+      <div class="conv-label">100m Est.</div>
     </div>
     <div class="conv-item">
       <div class="conv-val" style="color:${color}">${mph.toFixed(1)}</div>
-      <div class="conv-label">mph Top Speed</div>
+      <div class="conv-label">mph Avg Speed</div>
     </div>
     <div class="conv-item">
       <div class="conv-val" style="color:${color}">${ms.toFixed(2)}</div>

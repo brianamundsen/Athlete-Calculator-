@@ -1,3 +1,4 @@
+<script>(function(){var c=document.querySelectorAll('a.article-card'),n={all:c.length};c.forEach(function(a){var k=a.dataset.cat;n[k]=(n[k]||0)+1});document.querySelectorAll('[data-count]').forEach(function(e){var k=e.dataset.count;if(n[k]!=null)e.textContent='('+n[k]+')'});var t=document.getElementById('art-total');if(t)t.textContent=n.all;})();</script>
 ---
 layout: base.njk
 title: "Athlete Calculator Articles: Football, Basketball, Training"
@@ -184,23 +185,23 @@ permalink: "articles/index.html"
     All Articles
   </div>
 <h1>All <em>Articles</em></h1>
-<p class="hero-sub">42 articles across basketball, soccer, football, and training — filter by sport below.</p>
+<p class="hero-sub"><span id="art-total">51</span> articles across basketball, soccer, football, and training — filter by sport below.</p>
 </div><div class="filter-wrap">
 <div class="filter-tabs">
 <button class="filter-tab active" onclick="filterCat('all')">
-      All <span class="filter-count">(42)</span>
+      All <span class="filter-count" data-count="all">(51)</span>
 </button>
 <button class="filter-tab" onclick="filterCat('basketball')">
-      🏀 Basketball <span class="filter-count">(12)</span>
+      🏀 Basketball <span class="filter-count" data-count="basketball">(16)</span>
 </button>
 <button class="filter-tab" onclick="filterCat('soccer')">
-      ⚽ Soccer <span class="filter-count">(5)</span>
+      ⚽ Soccer <span class="filter-count" data-count="soccer">(5)</span>
 </button>
 <button class="filter-tab" onclick="filterCat('football')">
-      🏈 Football <span class="filter-count">(15)</span>
+      🏈 Football <span class="filter-count" data-count="football">(17)</span>
 </button>
 <button class="filter-tab" onclick="filterCat('training')">
-      📊 Training <span class="filter-count">(10)</span>
+      📊 Training <span class="filter-count" data-count="training">(13)</span>
 </button>
 </div>
 </div><div class="articles-wrap">
