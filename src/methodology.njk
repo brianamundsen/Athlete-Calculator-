@@ -1,0 +1,108 @@
+---
+layout: base.njk
+title: "Methodology: How Our Calculators Work | Athlete Calculator"
+description: "How Athlete Calculator builds its percentiles, benchmarks and estimates — data sources, test definitions, formulas, and the limits of each prediction."
+canonicalPath: "/methodology"
+mailerlite: false
+pageStyle: |-
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #080c10; --surface: #0f1419; --surface2: #161c24;
+      --border: #1e2832; --accent: #aaff00; --accent-dim: rgba(170,255,0,0.12);
+      --text: #e8edf2; --text-muted: #5a6470; --text-mid: #8a96a4;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+  
+    nav { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; position: sticky; top: 0; background: rgba(8,12,16,0.95); backdrop-filter: blur(12px); z-index: 100; }
+    .nav-brand { font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text); text-decoration: none; }
+    .nav-brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .nav-links a { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+  
+    .hero { max-width: 760px; margin: 0 auto; padding: 3rem 1.25rem 1rem; }
+    .breadcrumb { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 1.25rem; }
+    .breadcrumb a { color: var(--text-muted); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--accent); }
+    .breadcrumb span { margin: 0 0.4rem; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 6vw, 3.5rem); font-weight: 900; line-height: 0.98; text-transform: uppercase; letter-spacing: -0.01em; color: var(--text); margin-bottom: 0.5rem; }
+    .hero-sub { font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 1rem; }
+  
+    .content-wrap { max-width: 760px; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+    h2 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      margin: 2rem 0 0.9rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    p { font-size: 0.88rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 1rem; }
+    ul { margin: 0 0 1rem; padding-left: 1.3rem; }
+    li { font-size: 0.88rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 0.5rem; }
+    a.inline-link { color: var(--accent); text-decoration: none; }
+    a.inline-link:hover { text-decoration: underline; }
+  
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 1.1rem 1.3rem;
+      border-radius: 8px;
+      margin: 1.3rem 0;
+      font-size: 0.85rem;
+      color: var(--text-mid);
+    }
+    .callout strong { color: var(--accent); font-family: var(--font-mono); text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.08em; display: block; margin-bottom: 0.4rem; }
+  
+    footer { text-align: center; padding: 2rem 1.5rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); line-height: 1.8; }
+    footer a { color: var(--text-muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+  </style>
+permalink: "methodology/index.html"
+---
+<div class="hero">
+<div class="breadcrumb">
+<a href="/">Home</a>
+<span>→</span>
+    Methodology
+  </div>
+<h1>Methodology</h1>
+<p class="hero-sub">Last reviewed: December 2026 · Reviewed by Brian Amundsen</p>
+</div><div class="content-wrap">
+<p>Every calculator on Athlete Calculator turns a test result into a comparison or an estimate. This page explains where the numbers come from, how each test is defined, and what our estimates can and can't tell you.</p>
+<h2>Data Sources</h2>
+<ul>
+<li><strong>Combine results:</strong> official NFL Scouting Combine and NBA Draft Combine measurements for professional and draft-level benchmarks.</li>
+<li><strong>Published research:</strong> peer-reviewed sport science studies and established normative tables for general-population, high school and college benchmarks.</li>
+<li><strong>Testing experience:</strong> benchmarks are checked against what we see testing athletes in a performance facility.</li>
+</ul>
+<p>When a figure is reported rather than measured (an older player's vertical, for example) we label it as reported or estimated.</p>
+<h2>How Percentiles Work</h2>
+<p>A percentile shows the share of a comparison group you beat. The 50th percentile is the middle of that group: average. The 75th percentile means you beat 75% of the group, putting you in the top 25%. Our classifications follow the same scale on every calculator, so "Average" always sits around the 40th to 60th percentile.</p>
+<p>Your percentile depends on the comparison group. The same jump can be well above average for the general population and average for college athletes, so check which group a result refers to.</p>
+<h2>Test Definitions</h2>
+<ul>
+<li><strong>Standing vertical jump:</strong> a two-foot countermovement jump with arm swing from a standstill, measured as jump-and-reach height minus standing reach. This is the combine standard and what our vertical calculators use unless they say otherwise.</li>
+<li><strong>Approach (max) vertical:</strong> a running one-foot or two-foot jump. It is usually 3 to 6 inches higher than a standing vertical and is labeled separately where we use it.</li>
+<li><strong>40-yard dash:</strong> timed from a three-point start. Hand times typically run about 0.1 to 0.2 seconds faster than electronic times.</li>
+<li><strong>Standing reach:</strong> fingertip height with one arm fully extended overhead, flat-footed. When you don't enter it, we estimate it as about 1.335 times your height.</li>
+</ul>
+<h2>Estimates and Their Limits</h2>
+<ul>
+<li><strong>Speed conversions:</strong> mph and m/s figures from a 40-yard time are your average speed over the full distance. Your top speed is higher, because you start from zero. 100m times converted from a 40 are estimates.</li>
+<li><strong>Dunk calculations:</strong> we assume your hand must reach about 10 feet 6 inches, 6 inches above the rim. The vertical you need is that target minus your standing reach.</li>
+<li><strong>Strength-based predictions:</strong> squat-based vertical and sprint estimates show the typical result for athletes at your relative strength. Training age, technique, squat depth, bodyweight and genetics all change the real outcome.</li>
+</ul>
+<p>These tools are a fast way to see where you stand, not a substitute for a professional evaluation, and they are not medical advice.</p>
+<h2>Updates and Corrections</h2>
+<p>We review benchmarks when a new combine class is published and update athlete profiles when a measurement changes. If you spot an error, tell us through the <a class="inline-link" href="/contact">contact page</a>. See our <a class="inline-link" href="/about#editorial-policy">editorial standards</a> for more.</p>
+</div>
