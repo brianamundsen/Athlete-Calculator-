@@ -99,6 +99,51 @@ module.exports = {
   // right before `before` (skipped if the marker is missing); those articles
   // also get an affiliate disclosure under the byline. Uses affiliate.tag.
   articleGear: {
+    "good-vertical-jump-by-age": {
+      before: "<h2>How to Improve Your Vertical at Any Age</h2>",
+      heading: "Gear for training your vertical",
+      items: [
+        { label: "Soft foam plyo box", q: "soft foam plyometric box", note: "Safe box jumps for young athletes" },
+        { label: "Vertical jump tester mat", q: "vertical jump mat tester", note: "Track your jump height accurately" },
+        { label: "Loop resistance bands", q: "loop resistance bands set", note: "Hip and glute warm-up before jumping" },
+      ],
+    },
+    "average-40-yard-dash-times": {
+      before: "<h2>How to Improve Your 40 Yard Dash Time</h2>",
+      heading: "Gear for getting faster",
+      items: [
+        { label: "Sprint sled with harness", q: "sprint sled with harness", note: "Resisted starts for a faster first 10 yards" },
+        { label: "Speed resistance parachute", q: "speed training resistance parachute", note: "Top-speed resistance work" },
+        { label: "Agility cones", q: "agility training cones set", note: "Mark out an accurate 40 at the field" },
+      ],
+    },
+    "vertical-jump-needed-to-dunk": {
+      before: "<h2>The Fastest Path to Dunking at Your Height</h2>",
+      heading: "Gear for your dunk program",
+      items: [
+        { label: "Soft foam plyo box", q: "soft foam plyometric box", note: "Box jumps and depth drops" },
+        { label: "Mini basketball", q: "mini basketball size 3", note: "Practice dunks before you can palm a full ball" },
+        { label: "Adjustable weighted vest", q: "adjustable weighted vest", note: "Loaded jumps once landings are solid" },
+      ],
+    },
+    "victor-wembanyama-vertical-jump": {
+      before: "<h2>Can I Jump as High as Wembanyama's Peak Reach?</h2>",
+      heading: "Gear for training your vertical",
+      items: [
+        { label: "Soft foam plyo box", q: "soft foam plyometric box", note: "Box jumps without the shin scrapes" },
+        { label: "Vertical jump tester mat", q: "vertical jump mat tester", note: "Measure your jump at home" },
+        { label: "Weighted jump rope", q: "weighted jump rope", note: "Ankle stiffness and foot speed" },
+      ],
+    },
+    "lebron-james-vertical-jump": {
+      before: "<h2>How LeBron Compares to the Average Person</h2>",
+      heading: "Gear for training your vertical",
+      items: [
+        { label: "Soft foam plyo box", q: "soft foam plyometric box", note: "Box jumps without the shin scrapes" },
+        { label: "Vertical jump tester mat", q: "vertical jump mat tester", note: "Measure your jump at home" },
+        { label: "Loop resistance bands", q: "loop resistance bands set", note: "Hip and glute warm-up before jumping" },
+      ],
+    },
     "how-to-increase-vertical-jump": {
       before: "<h2>The 8-Week Program</h2>",
       heading: "Equipment for this program",
