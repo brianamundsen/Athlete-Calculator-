@@ -714,6 +714,15 @@ jsonld: |-
 <div class="verdict" id="verdict">—</div>
 <div class="verdict-sub" id="verdict-sub">—</div>
 </div>
+<div class="compare-grid anim anim-d2" id="compare-grid"></div>
+<div class="bar-card anim anim-d3">
+<div class="bar-card-title">Your 40 vs. NFL Combine Averages by Position</div>
+<div id="bars-wrap"></div>
+</div>
+<div class="info-card anim anim-d4">
+<div class="info-icon">⚡</div>
+<div class="info-text" id="tip-text">—</div>
+</div>
 <div style="max-width: 500px; margin: 2rem auto; padding: 1.75rem; background: #0d1218; border: 1px solid var(--accent); border-radius: 12px; text-align: center; box-shadow: 0 0 24px var(--accent-glow);">
 <div style="font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--accent); margin-bottom: 0.6rem;">FREE 5-DAY COURSE</div>
 <h3 style="color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0 0 0.6rem;">
@@ -723,15 +732,6 @@ jsonld: |-
         Speed starts with power. The exact strength, plyometric, and recovery sequence to build explosive athleticism — delivered straight to your inbox.
       </p>
 <div class="ml-embedded" data-form="XBngsi"></div>
-</div>
-<div class="compare-grid anim anim-d2" id="compare-grid"></div>
-<div class="bar-card anim anim-d3">
-<div class="bar-card-title">Your 40 vs. NFL Combine Averages by Position</div>
-<div id="bars-wrap"></div>
-</div>
-<div class="info-card anim anim-d4">
-<div class="info-icon">⚡</div>
-<div class="info-text" id="tip-text">—</div>
 </div>
 </div>
 <div class="article-section">
@@ -866,6 +866,7 @@ const verdicts = [
 ];
 
 function animateNumber(el, target, duration) {
+  el.dataset.final = target;
   const start = performance.now();
   const from = parseFloat(el.textContent) || 0;
   function step(now) {

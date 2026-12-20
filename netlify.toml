@@ -1,5 +1,5 @@
 [build]
-  command = "npm install && npx @11ty/eleventy"
+  command = "npm install && npx @11ty/eleventy && npm run check"
   publish = "_site"
 
 [[plugins]]

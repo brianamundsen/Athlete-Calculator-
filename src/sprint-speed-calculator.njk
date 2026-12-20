@@ -700,15 +700,15 @@ permalink: "sprint-speed-calculator/index.html"
 </div>
 <div class="field full" id="input-40yd">
 <label>40-Yard Dash Time (seconds)</label>
-<input id="val-40yd" max="10" min="3.5" placeholder="e.g. 4.8" step="0.01" type="number"/>
+<input id="val-40yd" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 4.8"/>
 </div>
 <div class="field full" id="input-100m" style="display:none">
 <label>100m Time (seconds)</label>
-<input id="val-100m" max="22" min="9" placeholder="e.g. 12.5" step="0.01" type="number"/>
+<input id="val-100m" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12.5"/>
 </div>
 <div class="field full" id="input-mph" style="display:none">
-<label>Top Speed (mph)</label>
-<input id="val-mph" max="30" min="5" placeholder="e.g. 15" step="0.1" type="number"/>
+<label>Top Speed (mph) — peak speed, e.g. from GPS or radar</label>
+<input id="val-mph" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 19"/>
 </div>
 </div>
 <button class="calc-btn" onclick="calculate()">Calculate My Speed Rank →</button>
@@ -724,16 +724,6 @@ permalink: "sprint-speed-calculator/index.html"
 </svg>
 <div class="verdict" id="verdict">—</div>
 <div class="verdict-sub" id="verdict-sub">—</div>
-</div>
-<div style="max-width: 500px; margin: 2rem auto; padding: 1.75rem; background: #0d1218; border: 1px solid var(--accent); border-radius: 12px; text-align: center; box-shadow: 0 0 24px var(--accent-glow);">
-<div style="font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--accent); margin-bottom: 0.6rem;">FREE 5-DAY COURSE</div>
-<h3 style="color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0 0 0.6rem;">
-        Get Your Free 5-Day Vertical Jump Plan
-      </h3>
-<p style="color: var(--text-mid); font-size: 0.9rem; line-height: 1.4; margin-bottom: 1.25rem;">
-        Speed starts with power. The exact strength, plyometric, and recovery sequence to build explosive athleticism — delivered straight to your inbox.
-      </p>
-<div class="ml-embedded" data-form="XBngsi"></div>
 </div>
 <div class="compare-grid anim anim-d2" id="compare-grid"></div>
 <div class="bar-card anim anim-d3">
@@ -753,6 +743,16 @@ permalink: "sprint-speed-calculator/index.html"
 <div class="info-card anim anim-d4">
 <div class="info-icon">⚡</div>
 <div class="info-text" id="tip-text">—</div>
+</div>
+<div style="max-width: 500px; margin: 2rem auto; padding: 1.75rem; background: #0d1218; border: 1px solid var(--accent); border-radius: 12px; text-align: center; box-shadow: 0 0 24px var(--accent-glow);">
+<div style="font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--accent); margin-bottom: 0.6rem;">FREE 5-DAY COURSE</div>
+<h3 style="color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0 0 0.6rem;">
+        Get Your Free 5-Day Vertical Jump Plan
+      </h3>
+<p style="color: var(--text-mid); font-size: 0.9rem; line-height: 1.4; margin-bottom: 1.25rem;">
+        Speed starts with power. The exact strength, plyometric, and recovery sequence to build explosive athleticism — delivered straight to your inbox.
+      </p>
+<div class="ml-embedded" data-form="XBngsi"></div>
 </div>
 </div>
 <div class="article-section">
@@ -812,6 +812,9 @@ permalink: "sprint-speed-calculator/index.html"
 </div>
 </div><script>
 let currentFormat = '40yd';
+const TOP_TO_AVG = 0.85;
+const RANGES = { '40yd': [3.5, 10], '100m': [9, 25], 'mph': [6, 30] };
+function parseNum(v) { return parseFloat(String(v || '').trim().replace(',', '.')); }
 
 function setFormat(fmt, btn) {
   currentFormat = fmt;
@@ -826,7 +829,8 @@ function setFormat(fmt, btn) {
 function to40yd(val, fmt) {
   if (fmt === '40yd') return val;
   if (fmt === '100m') return val * (36.576 / 91.44);
-  if (fmt === 'mph')  return 36.576 / (val * 0.44704);
+  // Top speed -> 40 time: average 40-yd velocity is ~85% of max velocity (athlete accelerates from zero)
+  if (fmt === 'mph')  return 36.576 / (val * 0.44704 * TOP_TO_AVG);
 }
 
 function getMph(t40)  { return (36.576 / t40) * 2.23694; }
@@ -902,6 +906,7 @@ function getColor(pct) {
 }
 
 function animateNumber(el, target, duration) {
+  el.dataset.final = target;
   const start = performance.now();
   const from = parseFloat(el.textContent) || 0;
   function step(now) {
@@ -922,8 +927,9 @@ function calculate() {
   else if (currentFormat === '100m') inputEl = document.getElementById('val-100m');
   else inputEl = document.getElementById('val-mph');
 
-  const rawVal = parseFloat(inputEl.value);
-  if (isNaN(rawVal) || rawVal <= 0) {
+  const rawVal = parseNum(inputEl.value);
+  const rng = RANGES[currentFormat];
+  if (isNaN(rawVal) || rawVal < rng[0] || rawVal > rng[1]) {
     inputEl.style.borderColor = 'var(--red)';
     inputEl.focus();
     setTimeout(() => inputEl.style.borderColor = '', 1500);

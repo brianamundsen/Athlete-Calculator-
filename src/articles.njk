@@ -1,4 +1,3 @@
-<script>(function(){var c=document.querySelectorAll('a.article-card'),n={all:c.length};c.forEach(function(a){var k=a.dataset.cat;n[k]=(n[k]||0)+1});document.querySelectorAll('[data-count]').forEach(function(e){var k=e.dataset.count;if(n[k]!=null)e.textContent='('+n[k]+')'});var t=document.getElementById('art-total');if(t)t.textContent=n.all;})();</script>
 ---
 layout: base.njk
 title: "Athlete Calculator Articles: Football, Basketball, Training"
@@ -188,19 +187,19 @@ permalink: "articles/index.html"
 <p class="hero-sub"><span id="art-total">51</span> articles across basketball, soccer, football, and training — filter by sport below.</p>
 </div><div class="filter-wrap">
 <div class="filter-tabs">
-<button class="filter-tab active" onclick="filterCat('all')">
+<button class="filter-tab active" onclick="filterCat('all', this)">
       All <span class="filter-count" data-count="all">(51)</span>
 </button>
-<button class="filter-tab" onclick="filterCat('basketball')">
+<button class="filter-tab" onclick="filterCat('basketball', this)">
       🏀 Basketball <span class="filter-count" data-count="basketball">(16)</span>
 </button>
-<button class="filter-tab" onclick="filterCat('soccer')">
+<button class="filter-tab" onclick="filterCat('soccer', this)">
       ⚽ Soccer <span class="filter-count" data-count="soccer">(5)</span>
 </button>
-<button class="filter-tab" onclick="filterCat('football')">
+<button class="filter-tab" onclick="filterCat('football', this)">
       🏈 Football <span class="filter-count" data-count="football">(17)</span>
 </button>
-<button class="filter-tab" onclick="filterCat('training')">
+<button class="filter-tab" onclick="filterCat('training', this)">
       📊 Training <span class="filter-count" data-count="training">(13)</span>
 </button>
 </div>
@@ -569,10 +568,10 @@ permalink: "articles/index.html"
 </a>
 </div>
 </div><script>
-  function filterCat(cat) {
+  function filterCat(cat, btn) {
     // update tab states
     document.querySelectorAll('.filter-tab').forEach(btn => btn.classList.remove('active'));
-    event.currentTarget.classList.add('active');
+    (btn || (window.event && window.event.currentTarget)).classList.add('active');
 
     const groups = document.querySelectorAll('.category-group');
     groups.forEach(group => {
@@ -584,3 +583,4 @@ permalink: "articles/index.html"
     });
   }
 </script>
+<script>(function(){var c=document.querySelectorAll('a.article-card'),n={all:c.length};c.forEach(function(a){var k=a.dataset.cat;n[k]=(n[k]||0)+1});document.querySelectorAll('[data-count]').forEach(function(e){var k=e.dataset.count;if(n[k]!=null)e.textContent='('+n[k]+')'});var t=document.getElementById('art-total');if(t)t.textContent=n.all;})();</script>
