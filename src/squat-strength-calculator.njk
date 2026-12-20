@@ -1058,12 +1058,12 @@ function calculate() {
 
   // Ranges (±10% variation for individual differences)
   document.getElementById('pred-vert-range').textContent =
-    `Range: ${(vert * 0.88).toFixed(1)}″ – ${(vert * 1.12).toFixed(1)}″`;
+    currentUnit === 'kg' ? `Range: ${(vert * 0.88 * 2.54).toFixed(0)} – ${(vert * 1.12 * 2.54).toFixed(0)} cm` : `Range: ${(vert * 0.88).toFixed(1)}″ – ${(vert * 1.12).toFixed(1)}″`;
   document.getElementById('pred-sprint-range').textContent =
     `Range: ${(t40 * 0.97).toFixed(2)}s – ${(t40 * 1.03).toFixed(2)}s`;
 
   document.getElementById('pred-vert-cm').textContent   = `≈ ${vertCm.toFixed(1)} cm`;
-  document.getElementById('pred-sprint-mph').textContent = `≈ ${mph.toFixed(1)} mph top speed`;
+  document.getElementById('pred-sprint-mph').textContent = `≈ ${mph.toFixed(1)} mph average speed`;
 
   // ── STRENGTH SCALE ROWS ──
   const scaleRows = document.getElementById('scale-rows');
@@ -1128,7 +1128,7 @@ function calculate() {
         </div>
         <div style="flex:1;padding-left:0.5rem">
           <div style="font-size:0.8rem;color:var(--accent);font-weight:600;margin-bottom:0.2rem">
-            +${vertGain.toFixed(1)}" vertical → ${futureVert.toFixed(1)}"
+            ${currentUnit === 'kg' ? `+${(vertGain * 2.54).toFixed(1)} cm vertical → ${(futureVert * 2.54).toFixed(1)} cm` : `+${vertGain.toFixed(1)}" vertical → ${futureVert.toFixed(1)}"`}
           </div>
           <div style="font-size:0.8rem;color:#ff9000;font-weight:600">
             −${sprintGain.toFixed(2)}s on 40yd → ${futureSprint.toFixed(2)}s

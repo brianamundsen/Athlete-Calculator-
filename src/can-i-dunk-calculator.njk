@@ -868,6 +868,8 @@ function setUnit(u, btn) {
   document.getElementById('input-metric').style.display   = u === 'metric'   ? 'block' : 'none';
 }
 
+function L(inches) { return currentUnit === 'metric' ? (inches * 2.54).toFixed(1) + ' cm' : inches.toFixed(1) + '"'; }
+function reachFmt(inches) { return currentUnit === 'metric' ? Math.round(inches * 2.54) + ' cm' : inchesToFtIn(inches); }
 // Standing reach estimate from height (inches)
 function standingReach(heightIn, wingspan) {
   const base = heightIn * 1.335; // average ratio
@@ -945,34 +947,34 @@ function calculate() {
     emoji.textContent     = '📏';
     headline.textContent  = 'Here\'s What You Need';
     headline.style.color  = 'var(--accent)';
-    subEl.textContent     = `Based on your height, you need to jump approximately ${neededAdj.toFixed(1)}" to dunk${takeoff === 'one' ? ' off a one-foot approach' : ''}. Enter your vertical jump above to see exactly where you stand.`;
+    subEl.textContent     = `Based on your height, you need to jump approximately ${L(neededAdj)} to dunk${takeoff === 'one' ? ' off a one-foot approach' : ''}. Enter your vertical jump above to see exactly where you stand.`;
   } else if (canDunk) {
     emoji.textContent     = '🏀';
     headline.textContent  = 'Yes, You Can Dunk!';
     headline.style.color  = 'var(--accent)';
     const margin = Math.abs(gap).toFixed(1);
-    subEl.textContent     = `Your vertical clears the dunk threshold by ${margin} inches. ${takeoff === 'one' ? 'Your one-foot approach gives you extra margin.' : 'Now practice your approach mechanics to make it consistent.'}`;
+    subEl.textContent     = `Your vertical clears the dunk threshold by ${L(Math.abs(gap))}. ${takeoff === 'one' ? 'Your one-foot approach gives you extra margin.' : 'Now practice your approach mechanics to make it consistent.'}`;
   } else {
     emoji.textContent = gap <= 4 ? '🔥' : gap <= 8 ? '💪' : '📈';
     headline.style.color = getColor(gap);
     if (gap <= 2) {
       headline.textContent = 'So Close!';
-      subEl.textContent = `You're only ${gap.toFixed(1)}" away. With approach mechanics and 4–6 weeks of focused training, you could have your first dunk very soon.`;
+      subEl.textContent = `You're only ${L(gap)} away. With approach mechanics and 4–6 weeks of focused training, you could have your first dunk very soon.`;
     } else if (gap <= 6) {
       headline.textContent = 'Almost There';
-      subEl.textContent = `You're ${gap.toFixed(1)}" away from dunking. A focused 8–12 week training block combining squats and plyometrics should get you there.`;
+      subEl.textContent = `You're ${L(gap)} away from dunking. A focused 8–12 week training block combining squats and plyometrics should get you there.`;
     } else if (gap <= 12) {
       headline.textContent = 'Keep Training';
-      subEl.textContent = `You're ${gap.toFixed(1)}" away. This is a realistic goal — most athletes close this gap in 4–8 months of consistent training.`;
+      subEl.textContent = `You're ${L(gap)} away. This is a realistic goal — most athletes close this gap in 4–8 months of consistent training.`;
     } else {
       headline.textContent = 'Long-Term Goal';
-      subEl.textContent = `You're ${gap.toFixed(1)}" away. Dunking is achievable but will require 12–18 months of serious training. Start building your squat strength today.`;
+      subEl.textContent = `You're ${L(gap)} away. Dunking is achievable but will require 12–18 months of serious training. Start building your squat strength today.`;
     }
   }
 
   // ── STATS ──
-  document.getElementById('stat-reach').textContent  = inchesToFtIn(reach);
-  document.getElementById('stat-needed').textContent = neededAdj.toFixed(1) + '"';
+  document.getElementById('stat-reach').textContent  = reachFmt(reach);
+  document.getElementById('stat-needed').textContent = L(neededAdj);
 
   const gapEl    = document.getElementById('stat-gap');
   const gapLabel = document.getElementById('stat-gap-label');
@@ -981,11 +983,11 @@ function calculate() {
     gapEl.textContent   = '?';
     gapLabel.textContent = 'Enter Your Vertical';
   } else if (canDunk) {
-    gapEl.textContent    = '+' + Math.abs(gap).toFixed(1) + '"';
+    gapEl.textContent    = '+' + L(Math.abs(gap));
     gapEl.style.color    = 'var(--accent)';
     gapLabel.textContent = 'Above Threshold';
   } else {
-    gapEl.textContent    = gap.toFixed(1) + '"';
+    gapEl.textContent    = L(gap);
     gapEl.style.color    = getColor(gap);
     gapLabel.textContent = 'Gap to Dunk';
   }
@@ -1004,9 +1006,9 @@ function calculate() {
     }, 100);
 
     if (canDunk) {
-      gapDisplay.innerHTML = `Your vertical of <strong>${vertIn}"</strong> clears the ${neededAdj.toFixed(1)}" threshold ✓`;
+      gapDisplay.innerHTML = `Your vertical of <strong>${L(vertIn)}</strong> clears the ${L(neededAdj)} threshold ✓`;
     } else {
-      gapDisplay.innerHTML = `Your vertical: <strong>${vertIn}"</strong> · You need: <strong>${neededAdj.toFixed(1)}"</strong> · Gap: <strong>${gap.toFixed(1)}"</strong>`;
+      gapDisplay.innerHTML = `Your vertical: <strong>${L(vertIn)}</strong> · You need: <strong>${L(neededAdj)}</strong> · Gap: <strong>${L(gap)}</strong>`;
     }
   } else {
     progressSection.style.display = 'none';

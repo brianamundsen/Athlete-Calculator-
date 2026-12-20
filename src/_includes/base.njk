@@ -247,6 +247,26 @@
 </script>
 <!-- End MailerLite Universal -->
 {% endif %}
+{%- if page.fileSlug in site.calculators %}
+<script>
+/* Early-tap guard: the calculator script loads at the end of the page. A tap before it loads is queued and run once it's ready. */
+(function(){
+  var pending=false;
+  function stub(){ pending=true; }
+  stub.__acStub=true;
+  window.calculate=stub;
+  function flush(){
+    var f=window.calculate;
+    if(typeof f==='function'&&!f.__acStub){
+      if(pending){ pending=false; try{ f(); }catch(e){ if(window.gtag) gtag('event','calc_error',{message:String(e&&e.message||e)}); } }
+    }
+  }
+  document.addEventListener('DOMContentLoaded',flush);
+  window.addEventListener('load',flush);
+  window.addEventListener('error',function(e){ if(window.gtag&&/calculate|is not defined/.test(e.message||'')) gtag('event','calc_error',{message:e.message}); });
+})();
+</script>
+{%- endif %}
 </head>
 <body>
 {% include "nav.njk" %}
@@ -264,14 +284,17 @@ function acOrd(n){n=Math.round(+n);var s=['th','st','nd','rd'],v=n%100;return n+
 function acShareText(){
   var path=location.pathname.replace(/\.html$/,'').replace(/\/$/,''),pct=acTxt('gauge-num'),v=acTxt('verdict')||acTxt('verdict-headline'),r='';
   var P={
-    '/sprint-speed-calculator':function(){var t=acQ('#conversions-row .conv-val',0),m=acQ('#conversions-row .conv-val',2);return t?t+' 40-yard dash ('+m+' mph average speed)'+(pct?', '+acOrd(pct)+' percentile':''):'';},
+    '/sprint-speed-calculator':function(){var s=window.acSprint;if(!s)return '';var p=pct?', '+acOrd(pct)+' percentile':'';
+      if(s.format==='mph')return s.raw.toFixed(1)+' mph measured top speed (est. '+s.t40.toFixed(2)+'s 40-yard dash)'+p;
+      if(s.format==='100m')return s.raw.toFixed(2)+'s 100m (est. '+s.t40.toFixed(2)+'s 40-yard dash, '+s.mph.toFixed(1)+' mph average)'+p;
+      return s.t40.toFixed(2)+'s 40-yard dash ('+s.mph.toFixed(1)+' mph average speed)'+p;},
     '/40-yard-dash-calculator':function(){var t=acQ('#conversions-row .conv-val',0);return t?t+' electronic 40'+(pct?', '+acOrd(pct)+' percentile':''):'';},
-    '/broad-jump-sprint-speed-calculator':function(){return pct?acOrd(pct)+' percentile broad jump':'';},
+    '/broad-jump-sprint-speed-calculator':function(){var b=acQ('#conversions-row .conv-val',0),c=acQ('#conversions-row .conv-val',1),m=typeof currentUnit!=='undefined'&&currentUnit==='metric';return pct?(m?c:b)+' broad jump, '+acOrd(pct)+' percentile':'';},
     '/can-i-dunk-calculator':function(){var n=acTxt('stat-needed'),g=acTxt('stat-gap'),gl=acTxt('stat-gap-label');return n?n+' vertical needed to dunk'+(g?' ('+gl+': '+g+')':''):'';},
     '/one-rep-max-calculator':function(){var o=acTxt('orm-big');return o?'estimated 1-rep max of '+o:'';},
     '/ras-calculator':function(){return pct?'estimated RAS of '+pct+' out of 10':'';},
-    '/squat-strength-calculator':function(){var a=acTxt('pred-vert-range');return a?'estimated vertical of '+a:'';},
-    '/vertical-jump-percentile':function(){var j=document.getElementById('jump');return pct&&j&&j.value?j.value+'" vertical jump, '+acOrd(pct)+' percentile':'';}
+    '/squat-strength-calculator':function(){var a=acTxt('pred-vert-range').replace(/^Range:\s*/,'');return a?'estimated vertical of '+a:'';},
+    '/vertical-jump-percentile':function(){var j=document.getElementById('jump'),v=j&&parseFloat(String(j.value).replace(',','.'));if(!pct||!v)return '';return (typeof currentUnit!=='undefined'&&currentUnit==='cm'?v+' cm':v+'"')+' vertical jump, '+acOrd(pct)+' percentile';}
   };
   if(P[path]){try{r=P[path]();}catch(e){r='';}}
   var name=document.title.split('|')[0].split(':')[0].trim();

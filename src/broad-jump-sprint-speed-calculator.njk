@@ -822,6 +822,7 @@ function getInches() {
   return cm / 2.54;
 }
 
+function fmtLen(inches) { return currentUnit === 'metric' ? fmtCm(inches) : fmtFtIn(inches); }
 function fmtFtIn(inches) {
   var ft  = Math.floor(inches / 12);
   var inc = Math.round(inches % 12);
@@ -935,7 +936,7 @@ function addBar(barsWrap, label, inches, maxIn, isYou, color) {
   }
   trackEl.appendChild(fillEl);
   valEl.className = 'bar-val';
-  valEl.textContent = fmtFtIn(inches);
+  valEl.textContent = fmtLen(inches);
   barRow.appendChild(labelEl);
   barRow.appendChild(trackEl);
   barRow.appendChild(valEl);
@@ -977,10 +978,10 @@ function calculate() {
   var verdictSub   = 'Top 3%. This is NFL combine level horizontal power output.';
   if      (pct < 10) { verdictLabel = 'Just Starting Out';    verdictSub = 'Sled sprints and heavy squats are your fastest levers.'; }
   else if (pct < 25) { verdictLabel = 'Below Average';         verdictSub = 'Sled training twice per week will move your broad jump fast.'; }
-  else if (pct < 40) { verdictLabel = 'Around Average';        verdictSub = 'Targeted strength and plyometric work will push you into the athletic range.'; }
-  else if (pct < 60) { verdictLabel = 'Above Average';         verdictSub = 'Solid horizontal power. You would hold your own at most high school combine events.'; }
-  else if (pct < 75) { verdictLabel = 'Athletically Powerful'; verdictSub = 'Top third. Your horizontal power translates to real acceleration on the field.'; }
-  else if (pct < 90) { verdictLabel = 'Highly Explosive';      verdictSub = 'Top 25%. This is college combine territory for broad jump performance.'; }
+  else if (pct < 40) { verdictLabel = 'Slightly Below Average';        verdictSub = 'Targeted strength and plyometric work will push you into the athletic range.'; }
+  else if (pct < 60) { verdictLabel = 'Average';               verdictSub = 'Right in the middle of the pack — solid horizontal power. You would hold your own at most high school combine events.'; }
+  else if (pct < 75) { verdictLabel = 'Athletically Powerful'; verdictSub = 'Top 25–40%. Your horizontal power translates to real acceleration on the field.'; }
+  else if (pct < 90) { verdictLabel = 'Highly Explosive';      verdictSub = 'Top 10–25%. This is college combine territory for broad jump performance.'; }
   else if (pct < 97) { verdictLabel = 'Elite Power';           verdictSub = 'Top 10%. Your broad jump profile matches pro-level athletes.'; }
 
   var resultsEl = document.getElementById('results');
@@ -1022,10 +1023,10 @@ function calculate() {
     item = bm[bi];
     diff = bjIn - item.avg;
     if (diff > 2) {
-      badgeText = '+' + fmtFtIn(diff) + ' above';
+      badgeText = '+' + fmtLen(diff) + ' above';
       badgeCls  = 'badge badge-above';
     } else if (diff < -2) {
-      badgeText = fmtFtIn(Math.abs(diff)) + ' below';
+      badgeText = fmtLen(Math.abs(diff)) + ' below';
       badgeCls  = 'badge badge-below';
     } else {
       badgeText = 'At average';

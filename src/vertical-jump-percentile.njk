@@ -765,7 +765,7 @@ permalink: "vertical-jump-percentile/index.html"
 <div class="jump-input-wrap">
 <div class="field">
 <label for="jump">Vertical Jump Height</label>
-<input id="jump" max="72" min="1" placeholder="e.g. 24" step="0.5" type="number"/>
+<input id="jump" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="e.g. 24"/>
 </div>
 <div class="unit-toggle">
 <button class="unit-btn active" data-unit="in" onclick="setUnit('in', this)">IN</button>
@@ -929,7 +929,7 @@ function setUnit(u, btn) {
   document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   const input = document.getElementById('jump');
-  const val = parseFloat(input.value);
+  const val = parseFloat(String(input.value).trim().replace(',', '.'));
   if (!isNaN(val) && val > 0) {
     if (u === 'cm') input.value = (val * 2.54).toFixed(1);
     else             input.value = (val / 2.54).toFixed(1);
@@ -967,8 +967,9 @@ function getColor(pct) {
 
 function badgeHTML(you, avg) {
   const diff = you - avg;
-  if (diff > 0.5) return `<span class="badge badge-above">+${diff.toFixed(1)}" above avg</span>`;
-  if (diff < -0.5) return `<span class="badge badge-below">${diff.toFixed(1)}" below avg</span>`;
+  const d = currentUnit === 'cm' ? `${(diff * 2.54).toFixed(1)} cm` : `${diff.toFixed(1)}"`;
+  if (diff > 0.5) return `<span class="badge badge-above">+${d} above avg</span>`;
+  if (diff < -0.5) return `<span class="badge badge-below">${d} below avg</span>`;
   return `<span class="badge badge-at">At average</span>`;
 }
 
@@ -986,11 +987,11 @@ function animateNumber(el, target, duration) {
 }
 
 function calculate() {
-  const jumpRaw = parseFloat(document.getElementById('jump').value);
+  const jumpRaw = parseFloat(String(document.getElementById('jump').value).trim().replace(',', '.'));
   const gender  = document.getElementById('gender').value;
   const age     = document.getElementById('age').value;
 
-  if (isNaN(jumpRaw) || jumpRaw <= 0) {
+  if (isNaN(jumpRaw) || jumpRaw <= 0 || jumpRaw > (currentUnit === 'cm' ? 185 : 72)) {
     document.getElementById('jump').focus();
     document.getElementById('jump').style.borderColor = 'var(--red)';
     setTimeout(() => document.getElementById('jump').style.borderColor = '', 1500);

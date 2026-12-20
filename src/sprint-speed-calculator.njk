@@ -952,23 +952,21 @@ function calculate() {
   });
 
   // ── CONVERSIONS ──
-  document.getElementById('conversions-row').innerHTML = `
+  // ── CONVERSIONS ── (anything not entered directly is an estimate)
+  const est = f => currentFormat === f ? '' : ' (est.)';
+  const cell = (val, label) => `
     <div class="conv-item">
-      <div class="conv-val" style="color:${color}">${t40.toFixed(2)}s</div>
-      <div class="conv-label">40-Yard Dash</div>
-    </div>
-    <div class="conv-item">
-      <div class="conv-val" style="color:${color}">${t100.toFixed(2)}s</div>
-      <div class="conv-label">100m Est.</div>
-    </div>
-    <div class="conv-item">
-      <div class="conv-val" style="color:${color}">${mph.toFixed(1)}</div>
-      <div class="conv-label">mph Avg Speed</div>
-    </div>
-    <div class="conv-item">
-      <div class="conv-val" style="color:${color}">${ms.toFixed(2)}</div>
-      <div class="conv-label">m/s</div>
+      <div class="conv-val" style="color:${color}">${val}</div>
+      <div class="conv-label">${label}</div>
     </div>`;
+  let cells = '';
+  if (currentFormat === 'mph') cells += cell(rawVal.toFixed(1), 'mph Peak (measured)');
+  cells += cell(t40.toFixed(2) + 's', '40-Yard Dash' + est('40yd'));
+  cells += cell(t100.toFixed(2) + 's', '100m' + est('100m'));
+  cells += cell(mph.toFixed(1), 'mph Avg Speed' + (currentFormat === 'mph' ? ' (est.)' : ''));
+  if (currentFormat !== 'mph') cells += cell(ms.toFixed(2), 'm/s Avg');
+  document.getElementById('conversions-row').innerHTML = cells;
+  window.acSprint = { format: currentFormat, raw: rawVal, t40: t40, t100: t100, mph: mph };
 
   // ── GAUGE ──
   const gaugeNum  = document.getElementById('gauge-num');
