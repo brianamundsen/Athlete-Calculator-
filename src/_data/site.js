@@ -283,7 +283,7 @@ module.exports = {
       links: [
         { url: "/can-i-dunk-calculator", label: "Can I dunk? Check with your vertical", tag: "Tool" },
         { url: "/victor-wembanyama-vertical-jump", label: "Wembanyama's roughly 10-foot standing reach", tag: "NBA" },
-        { url: "/lebron-james-vertical-jump", label: "LeBron's 8'10.5\" reach and 44\" vertical", tag: "NBA" },
+        { url: "/lebron-james-vertical-jump", label: "LeBron's ~8'10\" reach and 44\" vertical", tag: "NBA" },
         { url: "/vertical-jump-needed-to-dunk", label: "Vertical needed to dunk at your height", tag: "Chart" },
       ],
     },

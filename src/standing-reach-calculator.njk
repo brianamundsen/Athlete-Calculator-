@@ -783,7 +783,7 @@ permalink: "standing-reach-calculator/index.html"
 </ol>
 <p>Once you know it, jump and touch the wall as high as you can. The difference between the two marks is your vertical jump. Check how it ranks with our <a class="inline-link" href="/vertical-jump-percentile">vertical jump percentile calculator</a>.</p>
 <h2>Standing Reach in the NBA</h2>
-<p>LeBron James measured a standing reach of about 8'10.5" at 6'8" — see our <a class="inline-link" href="/lebron-james-vertical-jump">LeBron James vertical jump breakdown</a>. Victor Wembanyama's reach of roughly 10 feet means he can touch the rim without jumping at all — read the <a class="inline-link" href="/victor-wembanyama-vertical-jump">Wembanyama vertical jump and reach</a> profile.</p>
+<p>LeBron James's standing reach is estimated at about 8'10" at 6'8.5" barefoot — he never measured at a combine — see our <a class="inline-link" href="/lebron-james-vertical-jump">LeBron James vertical jump breakdown</a>. Victor Wembanyama's reach of roughly 10 feet means he can touch the rim without jumping at all — read the <a class="inline-link" href="/victor-wembanyama-vertical-jump">Wembanyama vertical jump and reach</a> profile.</p>
 <h2>Frequently Asked Questions</h2>
 <div class="faq">
 <div class="faq-item">
@@ -894,12 +894,12 @@ function calculate() {
 
   const comps = [
     { label: 'Average U.S. man', h: 69, reach: R.estimate(69), note: 'estimated' },
-    { label: 'LeBron James', h: 80, reach: 106.5, note: 'measured', show: { imperial: '8\'10.5"', metric: '271 cm' } },
-    { label: 'Victor Wembanyama', h: 87, reach: 120, note: 'approx.' },
+    { label: 'LeBron James', h: 80.5, reach: 106, note: 'estimated' },
+    { label: 'Victor Wembanyama', h: 87.5, reach: 120, note: 'approx.' },
   ];
   document.getElementById('compare').innerHTML = comps.map(c => {
     const d = reach - c.reach;
-    return `<div class="timeline-item"><div class="timeline-content goal-row"><div><div class="timeline-label">${c.label} (${currentUnit === 'metric' ? Math.round(c.h * 2.54) + ' cm' : ftIn(c.h)})</div><div class="timeline-desc">${c.show ? c.show[currentUnit] : L(c.reach)} (${c.note})</div></div><div class="goal-need" style="color:${d >= 0 ? 'var(--accent)' : 'var(--orange)'}">${d >= 0 ? '+' : '−'}${D(Math.abs(d))}</div></div></div>`;
+    return `<div class="timeline-item"><div class="timeline-content goal-row"><div><div class="timeline-label">${c.label} (${currentUnit === 'metric' ? (c.h * 2.54).toFixed(1) + ' cm' : Math.floor(c.h / 12) + "'" + (c.h % 12) + '"'})</div><div class="timeline-desc">${c.show ? c.show[currentUnit] : L(c.reach)} (${c.note})</div></div><div class="goal-need" style="color:${d >= 0 ? 'var(--accent)' : 'var(--orange)'}">${d >= 0 ? '+' : '−'}${D(Math.abs(d))}</div></div></div>`;
   }).join('');
 
   window.acReachResult = { reach, measured, v: hasV ? v : null, touch, rimNeed: R.need(R.RIM, reach), unit: currentUnit, best: hasV ? goals.filter(x => x.met).map(x => x.g.label).pop() || null : null };

@@ -283,26 +283,62 @@ await t('homepage: calculator count matches cards', async () => {
 });
 
 async function wsRun(o, unit) { const x = await load('wingspan-calculator'); if (unit === 'metric') x.d.querySelectorAll('.unit-btn')[1].click(); set(x.d, o); x.w.calculate(); return x; }
-await t('wingspan: category boundaries use the displayed ape index', async () => {
-  const cases = [['5', 'Average Wingspan'], ['11', 'Short Wingspan'], ['0', 'Short Wingspan'], ['1', 'Average Wingspan'], ['1.1', 'Above-Average Wingspan'], ['3', 'Above-Average Wingspan'], ['5', 'Average Wingspan']];
-  const map = { '0': ['5', '11'], '1': ['6', '1'], '1.1': ['6', '1.1'], '3': ['6', '3'], '5': ['6', '0'], '11': ['5', '10.9'] };
-  for (const [k, label] of [['11', 'Short Wingspan'], ['1', 'Average Wingspan'], ['1.1', 'Above-Average Wingspan'], ['3', 'Above-Average Wingspan'], ['5', 'Average Wingspan']]) {
-    const [f, i] = map[k]; const { d } = await wsRun({ 'height-ft': '6', 'height-in': '0', 'ws-ft': f, 'ws-in': i });
-    assert.equal(txt(d, 'ws-verdict'), label, `${f}'${i}" → ${label}`);
+await t('wingspan: every exact category boundary matches the published chart', async () => {
+  const H = 71; // 5'11"
+  const cases = [[-1.1, 'Short Wingspan'], [-1.0, 'Average Wingspan'], [1.0, 'Average Wingspan'], [1.1, 'Above-Average Wingspan'],
+    [3.0, 'Above-Average Wingspan'], [3.1, 'Long Wingspan'], [5.0, 'Long Wingspan'], [5.1, 'Very Long Wingspan'],
+    [7.0, 'Very Long Wingspan'], [7.1, 'Elite Wingspan']];
+  for (const [ape, label] of cases) {
+    const tot = +(H + ape).toFixed(1), ft = Math.floor(tot / 12), inch = +(tot - ft * 12).toFixed(1);
+    const { d } = await wsRun({ 'height-ft': '5', 'height-in': '11', 'ws-ft': String(ft), 'ws-in': String(inch) });
+    assert.equal(txt(d, 'ws-verdict'), label, `ape ${ape} → ${label}`);
   }
-  for (const [inch, label] of [['5', 'Long Wingspan'], ['5.1', 'Very Long Wingspan'], ['7', 'Very Long Wingspan'], ['7.1', 'Elite Wingspan']]) {
-    const tot = 72 + parseFloat(inch); const { d } = await wsRun({ 'height-ft': '6', 'height-in': '0', 'ws-ft': String(Math.floor(tot / 12)), 'ws-in': String(+(tot % 12).toFixed(1)) });
-    assert.equal(txt(d, 'ws-verdict'), label, `+${inch}" → ${label}`);
+});
+await t('wingspan: audit case 5\'11" / 5\'10" (−1.0") is Average', async () => {
+  const { d } = await wsRun({ 'height-ft': '5', 'height-in': '11', 'ws-ft': '5', 'ws-in': '10' });
+  assert.equal(txt(d, 'stat-ape'), '−1.0"'); assert.equal(txt(d, 'ws-verdict'), 'Average Wingspan');
+});
+await t('wingspan: metric boundaries use the same inch ranges', async () => {
+  const { d } = await wsRun({ 'height-cm': '180', 'ws-cm': String((180 - 2.54).toFixed(2)) }, 'metric');
+  assert.equal(txt(d, 'ws-verdict'), 'Average Wingspan');
+});
+await t('wingspan: player comparisons match profile measurements and categories', async () => {
+  const { d } = await wsRun({ 'height-ft': '6', 'height-in': '0', 'ws-ft': '6', 'ws-in': '0' });
+  const c = d.getElementById('compare').textContent;
+  assert.match(c, /Kawhi Leonard · \+9\.0"6'6" tall, 7'3" span \(measured, barefoot\)/);
+  assert.match(c, /Victor Wembanyama · \+8\.5"7'3\.5" tall, 8'0" span \(barefoot height, wingspan approx\.\)/);
+  assert.match(c, /Shai Gilgeous-Alexander · \+7\.0"6'4\.5" tall, 6'11\.5" span \(measured, barefoot\)/);
+  assert.match(c, /LeBron James · \+3\.5"6'8\.5" tall, 7'0" span \(wingspan estimated\)/);
+  const page = d.querySelector('.article-section').textContent;
+  assert.match(page, /Over \+7"EliteRare — Kawhi Leonard \(\+9"\) and Victor Wembanyama/);
+  assert.doesNotMatch(page.match(/Over \+7"Elite[^\n]*/)[0], /Gilgeous/);
+  for (const [f, re] of [['kawhi-leonard-athletic-profile', /6'6" Height \(barefoot\)/], ['victor-wembanyama-vertical-jump', /7'3\.5" Height \(no shoes\)/], ['shai-gilgeous-alexander-speed', /6'4\.5" Height \(no shoes\)/], ['lebron-james-vertical-jump', /6'8\.5" Height \(no shoes\)/]]) {
+    assert.match(fs.readFileSync(`_site/${f}.html`, 'utf8').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), re, f);
   }
+});
+await t('wingspan: SGA +7.0" is classified Very Long', async () => {
+  const { d } = await wsRun({ 'height-ft': '6', 'height-in': '4.5', 'ws-ft': '6', 'ws-in': '11.5' });
+  assert.equal(txt(d, 'ws-verdict'), 'Very Long Wingspan');
+});
+await t('wingspan: retest note is measurement/growth guidance', async () => {
+  const { d } = await load('wingspan-calculator');
+  const n = d.querySelector('.ac-retest').textContent;
+  assert.match(n, /When to remeasure/); assert.match(n, /growing/); assert.doesNotMatch(n, /6–8 weeks/);
+  const v = (await load('vertical-jump-percentile')).d.querySelector('.ac-retest').textContent; assert.match(v, /6–8 weeks/);
+});
+await t('wingspan: articles link to the calculator', async () => {
+  for (const f of ['lebron-james-vertical-jump', 'victor-wembanyama-vertical-jump', 'shai-gilgeous-alexander-speed', 'kawhi-leonard-athletic-profile'])
+    assert.match(fs.readFileSync(`_site/${f}.html`, 'utf8'), /<a class="inline-link" href="\/wingspan-calculator">/, f);
 });
 await t('wingspan: metric mode, unit switch conversion and share', async () => {
   const { w, d, shared } = await wsRun({ 'height-ft': '5', 'height-in': '11', 'ws-ft': '6', 'ws-in': '3' });
   const ape = txt(d, 'stat-ape');
   d.querySelectorAll('.unit-btn')[1].click();
   assert.equal(d.getElementById('height-cm').value, '180.3'); assert.equal(d.getElementById('ws-cm').value, '190.5');
-  assert.equal(txt(d, 'stat-ape'), '+10.2 cm'); assert.match(txt(d, 'stat-reach'), / cm$/);
+  assert.equal(txt(d, 'stat-ape'), '+10.2 cm'); assert.match(txt(d, 'stat-reach'), /^\d+\.\d cm$/);
+  assert.match(txt(d, 'verdict-sub'), /190\.5 cm wingspan is 10\.2 cm longer than your 180\.3 cm height/);
   { const left = d.getElementById('results').textContent.match(/.{20}\d"/); assert.equal(left, null, 'inch values in metric: ' + left); }
-  w.acShare(); assert.match(shared[0].text, /191 cm wingspan at 180 cm: \+10\.2 cm ape index \(ratio 1\.06\)/);
+  w.acShare(); assert.match(shared[0].text, /190\.5 cm wingspan at 180\.3 cm: \+10\.2 cm ape index \(ratio 1\.06\)/);
   d.querySelectorAll('.unit-btn')[0].click(); assert.equal(txt(d, 'stat-ape'), ape);
   assert.equal(d.getElementById('ws-ft').value, '6'); assert.equal(d.getElementById('ws-in').value, '3');
 });

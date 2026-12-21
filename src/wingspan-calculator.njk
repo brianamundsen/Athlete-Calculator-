@@ -620,7 +620,7 @@ jsonld: |-
             "name": "What is the average NBA wingspan?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "NBA players average a wingspan about 4 inches longer than their height, a ratio of roughly 1.06. Players like Kawhi Leonard (+8\") and Shai Gilgeous-Alexander (+7\") are far above even that."
+              "text": "NBA players average a wingspan about 4 inches longer than their height, a ratio of roughly 1.06. Kawhi Leonard (+9\") and Shai Gilgeous-Alexander (+7\") are far above even that."
             }
           },
           {
@@ -744,10 +744,10 @@ permalink: "wingspan-calculator/index.html"
 <tbody>
 <tr><td>Below −1"</td><td>Short</td><td>Arms shorter than your height</td></tr>
 <tr><td>−1" to +1"</td><td>Average</td><td>Typical for most adults</td></tr>
-<tr><td>+1" to +3"</td><td>Above average</td><td>Noticeably long arms</td></tr>
-<tr><td>+3" to +5"</td><td>Long</td><td>Typical NBA proportions</td></tr>
-<tr><td>+5" to +7"</td><td>Very long</td><td>Above most NBA players</td></tr>
-<tr><td>Over +7"</td><td>Elite</td><td>Rare — Kawhi Leonard, Shai Gilgeous-Alexander territory</td></tr>
+<tr><td>Over +1" to +3"</td><td>Above average</td><td>Noticeably long arms</td></tr>
+<tr><td>Over +3" to +5"</td><td>Long</td><td>Typical NBA proportions</td></tr>
+<tr><td>Over +5" to +7"</td><td>Very long</td><td>Above most NBA players — Shai Gilgeous-Alexander (+7")</td></tr>
+<tr><td>Over +7"</td><td>Elite</td><td>Rare — Kawhi Leonard (+9") and Victor Wembanyama (about +8.5")</td></tr>
 </tbody></table></div>
 <h2>Average Wingspan by Height</h2>
 <div class="table-scroll"><table class="data-table">
@@ -780,7 +780,7 @@ permalink: "wingspan-calculator/index.html"
 <p>Average adult wingspan is roughly equal to height. Individual wingspans vary by a few inches either way.</p>
 <h2>Why Wingspan Matters</h2>
 <p>Long arms raise your <a class="inline-link" href="/standing-reach-calculator">standing reach</a> — each extra inch of wingspan adds about half an inch of reach. That lowers the vertical you need to touch the rim or <a class="inline-link" href="/can-i-dunk-calculator">dunk</a>, and it lets defenders contest shots they'd otherwise miss.</p>
-<p>It's why NBA scouts measure wingspan at every combine. Shai Gilgeous-Alexander's 6'11.5" wingspan at 6'4.5" is a big reason he finishes so well around the rim — see his <a class="inline-link" href="/shai-gilgeous-alexander-speed">athletic profile</a>. Kawhi Leonard's 7'3" span at 6'7" made him one of the best perimeter defenders of his era — see <a class="inline-link" href="/kawhi-leonard-athletic-profile">Kawhi's measurements</a>.</p>
+<p>It's why NBA scouts measure wingspan at every combine. Shai Gilgeous-Alexander's 6'11.5" wingspan at 6'4.5" is a big reason he finishes so well around the rim — see his <a class="inline-link" href="/shai-gilgeous-alexander-speed">athletic profile</a>. Kawhi Leonard's 7'3" span at 6'6" barefoot made him one of the best perimeter defenders of his era — see <a class="inline-link" href="/kawhi-leonard-athletic-profile">Kawhi's measurements</a>.</p>
 <h2>How to Measure Your Wingspan</h2>
 <ol>
 <li>Stand with your back flat against a wall.</li>
@@ -799,7 +799,7 @@ permalink: "wingspan-calculator/index.html"
 </div>
 <div class="faq-item">
 <div class="faq-q">What is the average NBA wingspan?</div>
-<div class="faq-a">NBA players average a wingspan about 4 inches longer than their height, a ratio of roughly 1.06. Players like Kawhi Leonard (+8") and Shai Gilgeous-Alexander (+7") are far above even that.</div>
+<div class="faq-a">NBA players average a wingspan about 4 inches longer than their height, a ratio of roughly 1.06. Kawhi Leonard (+9") and Shai Gilgeous-Alexander (+7") are far above even that.</div>
 </div>
 <div class="faq-item">
 <div class="faq-q">Does a longer wingspan help you dunk?</div>
@@ -813,22 +813,25 @@ permalink: "wingspan-calculator/index.html"
 <script>
 let currentUnit = 'imperial';
 const R = window.AC_REACH;
+// Ranges match the published chart: Short < −1"; Average −1" to +1"; Above average over +1" to +3";
+// Long over +3" to +5"; Very long over +5" to +7"; Elite over +7". Compared on the ape index as displayed (0.1").
 const CATS = [
-  { max: -1, label: 'Short Wingspan', sub: 'Your arms span less than your height.' },
-  { max: 1, label: 'Average Wingspan', sub: 'Right where most adults measure.' },
-  { max: 3, label: 'Above-Average Wingspan', sub: 'Noticeably longer arms than most people.' },
-  { max: 5, label: 'Long Wingspan', sub: 'Typical of NBA players.' },
-  { max: 7, label: 'Very Long Wingspan', sub: 'Longer than most NBA players.' },
-  { max: Infinity, label: 'Elite Wingspan', sub: 'Rare — Kawhi Leonard and Shai Gilgeous-Alexander territory.' },
+  { test: a => a < -1, label: 'Short Wingspan', sub: 'Your arms span less than your height.' },
+  { test: a => a <= 1, label: 'Average Wingspan', sub: 'Right where most adults measure.' },
+  { test: a => a <= 3, label: 'Above-Average Wingspan', sub: 'Noticeably longer arms than most people.' },
+  { test: a => a <= 5, label: 'Long Wingspan', sub: 'Typical of NBA players.' },
+  { test: a => a <= 7, label: 'Very Long Wingspan', sub: 'Longer than most NBA players — Shai Gilgeous-Alexander territory.' },
+  { test: a => true, label: 'Elite Wingspan', sub: 'Rare — Kawhi Leonard and Victor Wembanyama territory.' },
 ];
 const PLAYERS = [
   { label: 'Average adult', h: null, ape: 0, desc: { imperial: 'Wingspan about equal to height', metric: 'Wingspan about equal to height' } },
   { label: 'Typical NBA player', h: null, ape: 4, desc: { imperial: 'Wingspan about 4" longer than height', metric: 'Wingspan about 10 cm longer than height' } },
-  { label: 'LeBron James', h: 80.5, ws: 84, note: 'approx.' },
-  { label: 'Giannis Antetokounmpo', h: 83, ws: 88, note: 'measured' },
-  { label: 'Shai Gilgeous-Alexander', h: 76.5, ws: 83.5, note: 'measured' },
-  { label: 'Kawhi Leonard', h: 79, ws: 87, note: 'measured' },
-  { label: 'Victor Wembanyama', h: 88, ws: 96, note: 'approx.' },
+  // Heights are barefoot where available; precision 0.5". "measured" = combine measurement; "approx."/"estimated" = reported or estimated.
+  { label: 'LeBron James', h: 80.5, ws: 84, note: 'wingspan estimated' },
+  { label: 'Giannis Antetokounmpo', h: 83, ws: 88, note: 'listed height, wingspan approx.' },
+  { label: 'Shai Gilgeous-Alexander', h: 76.5, ws: 83.5, note: 'measured, barefoot' },
+  { label: 'Kawhi Leonard', h: 78, ws: 87, note: 'measured, barefoot' },
+  { label: 'Victor Wembanyama', h: 87.5, ws: 96, note: 'barefoot height, wingspan approx.' },
 ];
 function num(id) { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); return v === '' ? NaN : parseFloat(v); }
 function put(id, v, dp) { document.getElementById(id).value = isNaN(v) ? '' : String(Math.round(v * Math.pow(10, dp)) / Math.pow(10, dp)); }
@@ -854,7 +857,7 @@ function setUnit(u, btn) {
   if (document.getElementById('results').classList.contains('visible')) calculate();
 }
 function ftIn(inches) { const t = Math.round(inches * 2) / 2, f = Math.floor(t / 12); return f + "'" + (t - f * 12) + '"'; }
-function L(inches) { return currentUnit === 'metric' ? Math.round(inches * 2.54) + ' cm' : ftIn(inches); }
+function L(inches) { return currentUnit === 'metric' ? (inches * 2.54).toFixed(1) + ' cm' : ftIn(inches); }
 function D(inches, signed) { const s = signed ? (inches > 0.04 ? '+' : inches < -0.04 ? '−' : '±') : ''; return s + R.fmt(signed ? Math.abs(inches) : inches, currentUnit); }
 function readInputs() {
   if (currentUnit === 'metric') return { h: num('height-cm') / 2.54, ws: num('ws-cm') / 2.54 };
@@ -876,7 +879,7 @@ function calculate() {
 
   const ape = ws - h, ratio = ws / h;
   const apeDisp = R.disp(ape, 'imperial'); // categories use inches, rounded as displayed in imperial
-  const cat = CATS.find(c => apeDisp <= c.max);
+  const cat = CATS.find(c => c.test(apeDisp));
   const reachAvg = R.estimate(h), reach = R.estimate(h, ws);
 
   const out = document.getElementById('results'), wasVisible = out.classList.contains('visible');
