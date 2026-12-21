@@ -43,6 +43,10 @@ const cases = {
   'one-rep-max-calculator': { inputs: { w: '225', reps: '5', bw: '200' }, expect: d => assert.match(txt(d, 'orm-big'), /^\d+ (lb|kg)$/), share: /estimated 1-rep max of \d+ (lb|kg)/ },
   'ras-calculator': { inputs: { htft: '6', htin: '1', wt: '205', t40: '4.55', vert: '36', broad: '122', cone: '7.05', shuttle: '4.30' }, expect: d => assert.match(txt(d, 'gauge-num'), /^\d+\.\d\d$/), share: /estimated RAS of \d+\.\d\d out of 10/ },
   'squat-strength-calculator': { inputs: { bodyweight: '180', 'squat-max': '315' }, expect: d => assert.notEqual(txt(d, 'pred-vert-range'), '—'), share: /estimated vertical of / },
+  'standing-reach-calculator': { inputs: { 'height-ft': '6', 'height-in': '0' }, expect: d => {
+      assert.equal(txt(d, 'stat-reach'), "8'0\""); assert.equal(txt(d, 'stat-rim'), '23.9"');
+      assert.match(d.getElementById('goals').textContent, /Dunk/); },
+    share: /8'0" estimated standing reach, 23\.9" vertical to touch the rim/ },
   'vertical-jump-percentile': { inputs: { jump: '24' }, expect: d => assert.notEqual(txt(d, 'verdict'), '—'), share: /24" vertical jump, \d+(st|nd|rd|th) percentile/ },
 };
 for (const [slug, c] of Object.entries(cases)) {
@@ -136,6 +140,22 @@ await t('sprint: measured peak mph is kept and estimates are labeled', async () 
   assert.match(c, /19\.3 mph Peak \(measured\)/); assert.match(c, /4\.99s 40-Yard Dash \(est\.\)/);
   assert.match(c, /100m \(est\.\)/); assert.match(c, /mph Avg Speed \(est\.\)/);
   w.acShare(); assert.match(shared[0].text, /19\.3 mph measured top speed \(est\. 4\.99s 40-yard dash\)/);
+});
+
+await t('reach: wingspan, vertical goals and metric mode', async () => {
+  const { w, d, shared, errors } = await load('standing-reach-calculator');
+  set(d, { 'height-ft': '6', 'height-in': '0', wingspan: '76', vertical: '26' }); w.calculate();
+  assert.equal(txt(d, 'stat-reach'), "8'2\""); assert.equal(txt(d, 'stat-ape'), '+4.0"');   // 96.1 + 0.5*4 = 98.1
+  const g = d.getElementById('goals').textContent; assert.match(g, /Grab the rim ✓/); assert.doesNotMatch(g, /Dunk ✓/);
+  click(w, d, '.unit-btn', 1); set(d, { 'height-cm': '183', wingspan: '', vertical: '' }); w.calculate();
+  for (const id of ['stat-reach', 'stat-rim']) assert.match(txt(d, id), /cm$/, id);
+  assert.doesNotMatch(d.getElementById('results').textContent.replace(/9'6"|\d+'\d+"\)/g, ''), /\d+\.\d"/, 'no inches in metric results');
+  w.acShare(); assert.match(shared[0].text, /\d+ cm estimated standing reach, \d+ cm vertical to touch the rim/);
+  assert.deepEqual(errors, []);
+});
+await t('reach: invalid height does not show results', async () => {
+  const { w, d } = await load('standing-reach-calculator');
+  set(d, { 'height-ft': '12' }); w.calculate(); assert.ok(!d.getElementById('results').classList.contains('visible'));
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');

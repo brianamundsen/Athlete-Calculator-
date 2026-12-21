@@ -7,7 +7,7 @@ module.exports = {
     url: "https://athletecalculator.com/about#author",
     bio: "Brian Amundsen is a sports performance coach and athlete assessment specialist with decades of experience in athletic development, speed training and performance testing. He serves as Director of Performance at Parisi Speed School and has developed athlete evaluation software used by sports performance facilities. He created Athlete Calculator to make practical performance data accessible to athletes, parents and coaches. He reviews the benchmarks behind every calculator on this site and writes its training guidance.",
   },
-  calculators: ["vertical-jump-percentile", "40-yard-dash-calculator", "ras-calculator", "one-rep-max-calculator", "sprint-speed-calculator", "squat-strength-calculator", "can-i-dunk-calculator", "broad-jump-sprint-speed-calculator"],
+  calculators: ["vertical-jump-percentile", "40-yard-dash-calculator", "ras-calculator", "one-rep-max-calculator", "sprint-speed-calculator", "squat-strength-calculator", "can-i-dunk-calculator", "broad-jump-sprint-speed-calculator", "standing-reach-calculator"],
   nonArticles: ["index", "articles", "about", "contact", "privacy-policy", "sitemap", "methodology"],
 
   // Manual AdSense display units on calculator pages (base.njk). Placed below
@@ -34,6 +34,14 @@ module.exports = {
           { label: "Soft foam plyo box", q: "soft foam plyometric box", note: "Box jumps without the shin scrapes" },
           { label: "Loop resistance bands", q: "loop resistance bands set", note: "Hip and glute activation before jumping" },
           { label: "Weighted jump rope", q: "weighted jump rope", note: "Ankle stiffness and foot speed" },
+        ],
+      },
+      "standing-reach-calculator": {
+        heading: "Gear for reaching the rim",
+        items: [
+          { label: "Vertical jump tester mat", q: "vertical jump mat tester", note: "Measure your jump to pair with your reach" },
+          { label: "Soft foam plyo box", q: "soft foam plyometric box", note: "Box jumps and depth drops" },
+          { label: "Loop resistance bands", q: "loop resistance bands set", note: "Warm-ups and hip strength" },
         ],
       },
       "can-i-dunk-calculator": {
@@ -251,6 +259,15 @@ module.exports = {
         { url: "/relative-athletic-score-nfl", label: "Relative Athletic Score (RAS) by position", tag: "NFL" },
         { url: "/jeffery-simmons-bears-trade-athletic-profile", label: "Jeffery Simmons: 305 lbs, 28 bench reps", tag: "NFL" },
         { url: "/one-rep-max-calculator", label: "Estimate your 1RM on any lift", tag: "Calculator" },
+      ],
+    },
+    "standing-reach-calculator": {
+      heading: "Compare your reach to NBA athletes",
+      links: [
+        { url: "/can-i-dunk-calculator", label: "Can I dunk? Check with your vertical", tag: "Tool" },
+        { url: "/victor-wembanyama-vertical-jump", label: "Wembanyama's roughly 10-foot standing reach", tag: "NBA" },
+        { url: "/lebron-james-vertical-jump", label: "LeBron's 8'10.5\" reach and 44\" vertical", tag: "NBA" },
+        { url: "/vertical-jump-needed-to-dunk", label: "Vertical needed to dunk at your height", tag: "Chart" },
       ],
     },
     "can-i-dunk-calculator": {

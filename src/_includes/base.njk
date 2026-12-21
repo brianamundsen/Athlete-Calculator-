@@ -293,6 +293,7 @@ function acShareText(){
     '/can-i-dunk-calculator':function(){var n=acTxt('stat-needed'),g=acTxt('stat-gap'),gl=acTxt('stat-gap-label');return n?n+' vertical needed to dunk'+(g?' ('+gl+': '+g+')':''):'';},
     '/one-rep-max-calculator':function(){var o=acTxt('orm-big');return o?'estimated 1-rep max of '+o:'';},
     '/ras-calculator':function(){return pct?'estimated RAS of '+pct+' out of 10':'';},
+    '/standing-reach-calculator':function(){var r=acTxt('stat-reach'),g=acTxt('stat-rim');return r?r+' estimated standing reach'+(g&&g!=='Already there'?', '+g+' vertical to touch the rim':''):'';},
     '/squat-strength-calculator':function(){var a=acTxt('pred-vert-range').replace(/^Range:\s*/,'');return a?'estimated vertical of '+a:'';},
     '/vertical-jump-percentile':function(){var j=document.getElementById('jump'),v=j&&parseFloat(String(j.value).replace(',','.'));if(!pct||!v)return '';return (typeof currentUnit!=='undefined'&&currentUnit==='cm'?v+' cm':v+'"')+' vertical jump, '+acOrd(pct)+' percentile';}
   };
