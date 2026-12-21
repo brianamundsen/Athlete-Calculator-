@@ -329,6 +329,8 @@ function acShareText(){
       if(r.v==null)return s;var touch=r.reach+r.v+r.takeoffBonus,c=touch-A.RIM;return s+', '+F(r.v)+' vertical = '+L(touch)+' max touch ('+(c>=0?F(c)+' above':F(-c)+' below')+' the rim)';},
     '/one-rep-max-calculator':function(){var o=acTxt('orm-big');return o?'estimated 1-rep max of '+o:'';},
     '/ras-calculator':function(){return pct?'estimated RAS of '+pct+' out of 10':'';},
+    '/wingspan-calculator':function(){var r=window.acWingResult,A=window.AC_REACH;if(!r)return '';var u=r.unit,L=function(x){if(u==='metric')return Math.round(x*2.54)+' cm';var t=Math.round(x*2)/2,f=Math.floor(t/12);return f+"'"+(t-f*12)+'"';},S=function(x){return (x>0.04?'+':x<-0.04?'−':'±')+A.fmt(Math.abs(x),u);};
+      return L(r.ws)+' wingspan at '+L(r.h)+': '+S(r.ape)+' ape index (ratio '+r.ratio.toFixed(2)+'), '+r.cat.toLowerCase();},
     '/standing-reach-calculator':function(){var r=window.acReachResult,A=window.AC_REACH;if(!r)return '';var u=r.unit,L=function(x){return u==='metric'?Math.round(x*2.54)+' cm':Math.floor(Math.round(x)/12)+"'"+(Math.round(x)%12)+'"';},F=function(x){return A.fmt(x,u);};
       var s=L(r.reach)+(r.measured?' measured':' estimated')+' standing reach';
       if(r.v==null)return s+', '+F(r.rimNeed)+' vertical to touch the rim';

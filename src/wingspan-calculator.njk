@@ -1,0 +1,911 @@
+---
+layout: base.njk
+title: "Wingspan Calculator: Ape Index & Wingspan-to-Height Ratio"
+description: "Calculate your ape index and wingspan-to-height ratio, see how your arm length compares to the average person and NBA players, and how it changes your standing reach."
+canonicalPath: "/wingspan-calculator"
+mailerlite: true
+pageStyle: |-
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+    :root {
+      --bg: #080c10;
+      --surface: #0f1419;
+      --surface2: #161c24;
+      --border: #1e2832;
+      --accent: #aaff00;
+      --accent-dim: rgba(170,255,0,0.12);
+      --accent-glow: rgba(170,255,0,0.35);
+      --text: #e8edf2;
+      --text-muted: #5a6470;
+      --text-mid: #8a96a4;
+      --red: #ff4d4d;
+      --orange: #ff9000;
+      --yellow: #ffd600;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+  
+    html { scroll-behavior: smooth; }
+  
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+  
+    nav {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      background: rgba(8,12,16,0.95);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+  
+    .nav-brand {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      text-decoration: none;
+    }
+  
+    .nav-brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+  
+    .nav-links a:hover { color: var(--accent); }
+  
+    /* ── HERO ── */
+    header {
+      padding: 2.5rem 1.5rem 0;
+      text-align: center;
+    }
+  
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+  
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 10vw, 6.5rem);
+      font-weight: 900;
+      line-height: 0.9;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+  
+    h1 span { color: var(--accent); display: block; }
+  
+    .hero-sub {
+      font-size: 0.95rem;
+      color: var(--text-mid);
+      max-width: 460px;
+      margin: 0 auto 0.5rem;
+    }
+  
+    /* ── CONTAINER ── */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 5rem;
+    }
+  
+    /* ── LINKS ROW ── */
+    .links-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+  
+    @media (max-width: 500px) { .links-row { grid-template-columns: 1fr; } }
+  
+    .site-link {
+      display: block;
+      text-align: center;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-mid);
+      text-decoration: none;
+      font-size: 0.82rem;
+      transition: border-color 0.2s, color 0.2s;
+    }
+  
+    .site-link:hover { border-color: var(--accent); color: var(--accent); }
+    .site-link strong { color: var(--accent); }
+  
+    /* ── CALCULATOR CARD ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+  
+    .card-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+  
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+  
+    @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+  
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-mid);
+      margin-bottom: 0.4rem;
+    }
+  
+    .field select,
+    .field input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      padding: 0.75rem 1rem;
+      appearance: none;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+  
+    .field select:focus,
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+  
+    .full { grid-column: 1 / -1; }
+  
+    .unit-toggle {
+      display: flex;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      height: 48px;
+    }
+  
+    .unit-btn {
+      flex: 1;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      font-family: var(--font-mono);
+    }
+  
+    .unit-btn.active { background: var(--accent); color: #000; }
+  
+    .calc-btn {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 1rem;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+  
+    .calc-btn:hover { opacity: 0.88; }
+    .calc-btn:active { transform: scale(0.98); }
+  
+    /* ── RESULTS ── */
+    #results { display: none; }
+    #results.visible { display: block; }
+  
+    /* ── VERDICT CARD ── */
+    .verdict-card {
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+  
+    .verdict-card.can-dunk {
+      background: rgba(170,255,0,0.06);
+      border-color: rgba(170,255,0,0.3);
+    }
+  
+    .verdict-card.cannot-dunk {
+      background: var(--surface);
+    }
+  
+    .verdict-emoji {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+  
+    .verdict-headline {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+  
+    .verdict-sub {
+      font-size: 0.95rem;
+      color: var(--text-mid);
+      max-width: 400px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+  
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+  
+    @media (max-width: 500px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+  
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+    }
+  
+    .stat-val {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+  
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  
+    /* ── PROGRESS BAR ── */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+  
+    .progress-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1.25rem;
+    }
+  
+    .progress-track {
+      height: 12px;
+      background: var(--surface2);
+      border-radius: 100px;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+      position: relative;
+    }
+  
+    .progress-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+      position: relative;
+    }
+  
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+  
+    .gap-display {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-mid);
+      text-align: center;
+    }
+  
+    .gap-display strong {
+      color: var(--accent);
+      font-size: 1.3rem;
+    }
+  
+    /* ── TIMELINE CARD ── */
+    .timeline-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+  
+    .timeline-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1.25rem;
+    }
+  
+    .timeline-item {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+  
+    .timeline-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  
+    .timeline-num {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--accent);
+      opacity: 0.5;
+      width: 28px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+  
+    .timeline-content { flex: 1; }
+  
+    .timeline-label {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+  
+    .timeline-desc {
+      font-size: 0.83rem;
+      color: var(--text-mid);
+      line-height: 1.55;
+    }
+  
+    /* ── INFO CARD ── */
+    .info-card {
+      background: var(--accent-dim);
+      border: 1px solid rgba(170,255,0,0.2);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+  
+    .info-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .info-text { font-size: 0.85rem; color: var(--text-mid); line-height: 1.6; }
+    .info-text strong { color: var(--accent); }
+  
+    /* ── ARTICLE SECTION ── */
+    .article-section {
+      margin-top: 3rem;
+      padding-top: 3rem;
+      border-top: 1px solid var(--border);
+    }
+  
+    .article-section h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+  
+    .article-section h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 1.5rem 0 0.6rem;
+    }
+  
+    .article-section p {
+      font-size: 0.95rem;
+      color: var(--text-mid);
+      line-height: 1.75;
+      margin-bottom: 1rem;
+    }
+  
+    .article-section p strong { color: var(--text); }
+  
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0 1.75rem;
+      font-size: 0.85rem;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+  
+    .data-table thead { background: var(--surface2); }
+  
+    .data-table th {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+  
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-mid);
+      background: var(--surface);
+    }
+  
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table td:first-child { color: var(--text); font-weight: 500; }
+    .data-table .highlight td { background: rgba(170,255,0,0.07); }
+    .data-table .highlight td:first-child { color: var(--accent); }
+  
+    /* ── FAQ ── */
+    .faq-item { border-bottom: 1px solid var(--border); padding: 1.25rem 0; }
+    .faq-item:last-child { border-bottom: none; }
+  
+    .faq-q {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+  
+    .faq-a { font-size: 0.9rem; color: var(--text-mid); line-height: 1.7; }
+  
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  
+    .anim { animation: fadeUp 0.5s ease both; }
+    .d1 { animation-delay: 0.05s; }
+    .d2 { animation-delay: 0.15s; }
+    .d3 { animation-delay: 0.25s; }
+    .d4 { animation-delay: 0.35s; }
+  
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      line-height: 1.8;
+    }
+  
+    footer a { color: var(--text-muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+    .goal-row { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+    .goal-need { font-family: var(--font-display); font-size:1.35rem; font-weight:900; white-space:nowrap; }
+    .goal-met { color: var(--accent); }
+    .info-text a { color: var(--accent); }
+    @media (max-width: 500px) { .stats-row .stat-card:last-child { grid-column: 1 / -1; } }
+  </style>
+disclaimer:
+  - "Player measurements come from NBA Draft Combine data as reported on each player's profile. Some figures are approximate."
+  - "Category ranges are general guidelines based on typical adult and NBA proportions."
+jsonld: |-
+  <script type="application/ld+json">
+    {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Wingspan Calculator",
+        "url": "https://athletecalculator.com/wingspan-calculator",
+        "description": "Calculate your ape index and wingspan-to-height ratio, see how your arm length compares to the average person and NBA players, and how it changes your standing reach.",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "Any",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a normal wingspan for my height?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For most adults, wingspan is about the same as height — an ape index near zero. A 6-foot person typically has a wingspan between 5'11\" and 6'1\". Elite basketball players usually measure about 4 inches longer than their height."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is ape index?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ape index is your wingspan minus your height. A positive ape index means your arms span wider than you are tall. It's also written as a ratio: wingspan divided by height. A ratio of 1.00 is average; 1.05 or higher is long."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the average NBA wingspan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "NBA players average a wingspan about 4 inches longer than their height, a ratio of roughly 1.06. Players like Kawhi Leonard (+8\") and Shai Gilgeous-Alexander (+7\") are far above even that."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a longer wingspan help you dunk?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Each extra inch of wingspan adds about half an inch to your standing reach, so long arms lower the vertical jump you need to touch or dunk on a 10-foot rim. Use our standing reach calculator to see the exact effect."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I measure my wingspan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Stand with your back to a wall, arms straight out to the sides at shoulder height, palms facing forward. Have someone measure from the tip of one middle finger to the tip of the other. Measure twice and use the longer number."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://athletecalculator.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Wingspan Calculator",
+            "item": "https://athletecalculator.com/wingspan-calculator"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+permalink: "wingspan-calculator/index.html"
+---
+<header>
+<p class="eyebrow">Free Basketball Performance Tool</p>
+<h1>Wingspan<span>Calculator</span></h1>
+<p class="hero-sub">Find your ape index and wingspan-to-height ratio, see how your arms compare to the average person and NBA players, and how much reach they add.</p>
+</header><div class="container">
+<div class="links-row">
+<a class="site-link" href="/standing-reach-calculator">↑ <strong>Standing Reach</strong> Calculator</a>
+<a class="site-link" href="/can-i-dunk-calculator">↑ <strong>Can I Dunk?</strong> Calculator</a>
+</div>
+<div class="card">
+<p class="card-label">Your Measurements</p>
+<div class="form-grid">
+<div class="field">
+<label>Units</label>
+<div class="unit-toggle">
+<button class="unit-btn active" onclick="setUnit('imperial', this)">FT / IN</button>
+<button class="unit-btn" onclick="setUnit('metric', this)">CM</button>
+</div>
+</div>
+<div class="field" id="height-imperial">
+<label for="height-ft">Height</label>
+<div style="display:flex;gap:0.5rem">
+<input id="height-ft" type="text" inputmode="numeric" autocomplete="off" placeholder="Ft" style="flex:1"/>
+<input id="height-in" type="text" inputmode="decimal" autocomplete="off" placeholder="In" style="flex:1"/>
+</div>
+</div>
+<div class="field" id="height-metric" style="display:none">
+<label for="height-cm">Height (cm)</label>
+<input id="height-cm" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 183"/>
+</div>
+<div class="field" id="ws-imperial">
+<label for="ws-ft">Wingspan</label>
+<div style="display:flex;gap:0.5rem">
+<input id="ws-ft" type="text" inputmode="numeric" autocomplete="off" placeholder="Ft" style="flex:1"/>
+<input id="ws-in" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="In" style="flex:1"/>
+</div>
+</div>
+<div class="field" id="ws-metric" style="display:none">
+<label for="ws-cm">Wingspan (cm)</label>
+<input id="ws-cm" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="e.g. 190"/>
+</div>
+</div>
+<button class="calc-btn" onclick="calculate()">Calculate My Ape Index →</button>
+<p class="calc-error" id="calc-error" role="alert" style="display:none;color:var(--red);font-size:0.88rem;margin-top:0.75rem;text-align:center"></p>
+</div>
+<div id="results">
+<div class="verdict-card anim d1">
+<span class="verdict-emoji">🦍</span>
+<div class="verdict-headline" id="ws-verdict">—</div>
+<p class="verdict-sub" id="verdict-sub">—</p>
+</div>
+<div class="stats-row anim d2">
+<div class="stat-card"><div class="stat-val" id="stat-ape">—</div><div class="stat-label">Ape Index</div></div>
+<div class="stat-card"><div class="stat-val" id="stat-ratio">—</div><div class="stat-label">Wingspan ÷ Height</div></div>
+<div class="stat-card"><div class="stat-val" id="stat-reach">—</div><div class="stat-label">Est. Standing Reach</div></div>
+</div>
+<div class="timeline-card anim d3">
+<div class="timeline-title">How Your Arms Compare</div>
+<div id="compare"></div>
+</div>
+<div class="info-card anim d4">
+<div class="info-icon">📏</div>
+<div class="info-text" id="reach-note">—</div>
+</div>
+<div style="max-width: 500px; margin: 2rem auto; padding: 1.75rem; background: #0d1218; border: 1px solid var(--accent); border-radius: 12px; text-align: center; box-shadow: 0 0 24px var(--accent-glow);">
+<div style="font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--accent); margin-bottom: 0.6rem;">FREE 5-DAY COURSE</div>
+<h3 style="color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0 0 0.6rem;">Get Your Free 5-Day Vertical Jump Plan</h3>
+<p style="color: var(--text-mid); font-size: 0.9rem; line-height: 1.4; margin-bottom: 1.25rem;">You can't train your wingspan — but you can train your vertical. The exact strength, plyometric, and recovery sequence, delivered to your inbox.</p>
+<div class="ml-embedded" data-form="XBngsi"></div>
+</div>
+</div>
+<div class="article-section">
+<h2>What Is Ape Index?</h2>
+<p>Ape index is your wingspan minus your height. If you're 6'0" with a 6'4" wingspan, your ape index is +4 inches. It's often written as a ratio too — wingspan divided by height — so the same player has a ratio of 1.06.</p>
+<p>For most adults, wingspan and height are almost identical, giving an ape index close to zero. Basketball players, swimmers, boxers and climbers tend to sit well above that, because long arms help them reach, block, pull and strike.</p>
+<h2>Wingspan Categories</h2>
+<div class="table-scroll"><table class="data-table">
+<thead><tr><th>Ape Index</th><th>Category</th><th>What It Means</th></tr></thead>
+<tbody>
+<tr><td>Below −1"</td><td>Short</td><td>Arms shorter than your height</td></tr>
+<tr><td>−1" to +1"</td><td>Average</td><td>Typical for most adults</td></tr>
+<tr><td>+1" to +3"</td><td>Above average</td><td>Noticeably long arms</td></tr>
+<tr><td>+3" to +5"</td><td>Long</td><td>Typical NBA proportions</td></tr>
+<tr><td>+5" to +7"</td><td>Very long</td><td>Above most NBA players</td></tr>
+<tr><td>Over +7"</td><td>Elite</td><td>Rare — Kawhi Leonard, Shai Gilgeous-Alexander territory</td></tr>
+</tbody></table></div>
+<h2>Average Wingspan by Height</h2>
+<div class="table-scroll"><table class="data-table">
+<thead><tr><th>Height</th><th>Average Wingspan</th><th>Typical NBA (+4")</th><th>Very Long (+6")</th><th>Height (cm)</th></tr></thead>
+<tbody>
+<tr><td>5'2"</td><td>5'2"</td><td>5'6"</td><td>5'8"</td><td>157 cm</td></tr>
+<tr><td>5'3"</td><td>5'3"</td><td>5'7"</td><td>5'9"</td><td>160 cm</td></tr>
+<tr><td>5'4"</td><td>5'4"</td><td>5'8"</td><td>5'10"</td><td>163 cm</td></tr>
+<tr><td>5'5"</td><td>5'5"</td><td>5'9"</td><td>5'11"</td><td>165 cm</td></tr>
+<tr><td>5'6"</td><td>5'6"</td><td>5'10"</td><td>6'0"</td><td>168 cm</td></tr>
+<tr><td>5'7"</td><td>5'7"</td><td>5'11"</td><td>6'1"</td><td>170 cm</td></tr>
+<tr><td>5'8"</td><td>5'8"</td><td>6'0"</td><td>6'2"</td><td>173 cm</td></tr>
+<tr><td>5'9"</td><td>5'9"</td><td>6'1"</td><td>6'3"</td><td>175 cm</td></tr>
+<tr><td>5'10"</td><td>5'10"</td><td>6'2"</td><td>6'4"</td><td>178 cm</td></tr>
+<tr><td>5'11"</td><td>5'11"</td><td>6'3"</td><td>6'5"</td><td>180 cm</td></tr>
+<tr><td>6'0"</td><td>6'0"</td><td>6'4"</td><td>6'6"</td><td>183 cm</td></tr>
+<tr><td>6'1"</td><td>6'1"</td><td>6'5"</td><td>6'7"</td><td>185 cm</td></tr>
+<tr><td>6'2"</td><td>6'2"</td><td>6'6"</td><td>6'8"</td><td>188 cm</td></tr>
+<tr><td>6'3"</td><td>6'3"</td><td>6'7"</td><td>6'9"</td><td>190 cm</td></tr>
+<tr><td>6'4"</td><td>6'4"</td><td>6'8"</td><td>6'10"</td><td>193 cm</td></tr>
+<tr><td>6'5"</td><td>6'5"</td><td>6'9"</td><td>6'11"</td><td>196 cm</td></tr>
+<tr><td>6'6"</td><td>6'6"</td><td>6'10"</td><td>7'0"</td><td>198 cm</td></tr>
+<tr><td>6'7"</td><td>6'7"</td><td>6'11"</td><td>7'1"</td><td>201 cm</td></tr>
+<tr><td>6'8"</td><td>6'8"</td><td>7'0"</td><td>7'2"</td><td>203 cm</td></tr>
+<tr><td>6'9"</td><td>6'9"</td><td>7'1"</td><td>7'3"</td><td>206 cm</td></tr>
+<tr><td>6'10"</td><td>6'10"</td><td>7'2"</td><td>7'4"</td><td>208 cm</td></tr>
+<tr><td>6'11"</td><td>6'11"</td><td>7'3"</td><td>7'5"</td><td>211 cm</td></tr>
+<tr><td>7'0"</td><td>7'0"</td><td>7'4"</td><td>7'6"</td><td>213 cm</td></tr>
+</tbody></table></div>
+<p>Average adult wingspan is roughly equal to height. Individual wingspans vary by a few inches either way.</p>
+<h2>Why Wingspan Matters</h2>
+<p>Long arms raise your <a class="inline-link" href="/standing-reach-calculator">standing reach</a> — each extra inch of wingspan adds about half an inch of reach. That lowers the vertical you need to touch the rim or <a class="inline-link" href="/can-i-dunk-calculator">dunk</a>, and it lets defenders contest shots they'd otherwise miss.</p>
+<p>It's why NBA scouts measure wingspan at every combine. Shai Gilgeous-Alexander's 6'11.5" wingspan at 6'4.5" is a big reason he finishes so well around the rim — see his <a class="inline-link" href="/shai-gilgeous-alexander-speed">athletic profile</a>. Kawhi Leonard's 7'3" span at 6'7" made him one of the best perimeter defenders of his era — see <a class="inline-link" href="/kawhi-leonard-athletic-profile">Kawhi's measurements</a>.</p>
+<h2>How to Measure Your Wingspan</h2>
+<ol>
+<li>Stand with your back flat against a wall.</li>
+<li>Stretch both arms straight out to the sides at shoulder height, palms forward.</li>
+<li>Have someone mark the tip of each middle finger.</li>
+<li>Measure the distance between the marks. Measure twice and use the longer number.</li>
+</ol>
+<h2>Frequently Asked Questions</h2>
+<div class="faq-item">
+<div class="faq-q">What is a normal wingspan for my height?</div>
+<div class="faq-a">For most adults, wingspan is about the same as height — an ape index near zero. A 6-foot person typically has a wingspan between 5'11" and 6'1". Elite basketball players usually measure about 4 inches longer than their height.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">What is ape index?</div>
+<div class="faq-a">Ape index is your wingspan minus your height. A positive ape index means your arms span wider than you are tall. It's also written as a ratio: wingspan divided by height. A ratio of 1.00 is average; 1.05 or higher is long.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">What is the average NBA wingspan?</div>
+<div class="faq-a">NBA players average a wingspan about 4 inches longer than their height, a ratio of roughly 1.06. Players like Kawhi Leonard (+8") and Shai Gilgeous-Alexander (+7") are far above even that.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">Does a longer wingspan help you dunk?</div>
+<div class="faq-a">Yes. Each extra inch of wingspan adds about half an inch to your standing reach, so long arms lower the vertical jump you need to touch or dunk on a 10-foot rim. Use our standing reach calculator to see the exact effect.</div>
+</div>
+<div class="faq-item">
+<div class="faq-q">How do I measure my wingspan?</div>
+<div class="faq-a">Stand with your back to a wall, arms straight out to the sides at shoulder height, palms facing forward. Have someone measure from the tip of one middle finger to the tip of the other. Measure twice and use the longer number.</div>
+</div>
+</div>
+<script>
+let currentUnit = 'imperial';
+const R = window.AC_REACH;
+const CATS = [
+  { max: -1, label: 'Short Wingspan', sub: 'Your arms span less than your height.' },
+  { max: 1, label: 'Average Wingspan', sub: 'Right where most adults measure.' },
+  { max: 3, label: 'Above-Average Wingspan', sub: 'Noticeably longer arms than most people.' },
+  { max: 5, label: 'Long Wingspan', sub: 'Typical of NBA players.' },
+  { max: 7, label: 'Very Long Wingspan', sub: 'Longer than most NBA players.' },
+  { max: Infinity, label: 'Elite Wingspan', sub: 'Rare — Kawhi Leonard and Shai Gilgeous-Alexander territory.' },
+];
+const PLAYERS = [
+  { label: 'Average adult', h: null, ape: 0, desc: { imperial: 'Wingspan about equal to height', metric: 'Wingspan about equal to height' } },
+  { label: 'Typical NBA player', h: null, ape: 4, desc: { imperial: 'Wingspan about 4" longer than height', metric: 'Wingspan about 10 cm longer than height' } },
+  { label: 'LeBron James', h: 80.5, ws: 84, note: 'approx.' },
+  { label: 'Giannis Antetokounmpo', h: 83, ws: 88, note: 'measured' },
+  { label: 'Shai Gilgeous-Alexander', h: 76.5, ws: 83.5, note: 'measured' },
+  { label: 'Kawhi Leonard', h: 79, ws: 87, note: 'measured' },
+  { label: 'Victor Wembanyama', h: 88, ws: 96, note: 'approx.' },
+];
+function num(id) { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); return v === '' ? NaN : parseFloat(v); }
+function put(id, v, dp) { document.getElementById(id).value = isNaN(v) ? '' : String(Math.round(v * Math.pow(10, dp)) / Math.pow(10, dp)); }
+function readFtIn(f, i) { const ft = num(f), inch = num(i); if (isNaN(ft) && isNaN(inch)) return NaN; return (isNaN(ft) ? 0 : ft * 12) + (isNaN(inch) ? 0 : inch); }
+function writeFtIn(f, i, total) { if (isNaN(total)) return; const ft = Math.floor(total / 12); put(f, ft, 0); put(i, total - ft * 12, 1); }
+function setUnit(u, btn) {
+  if (u === currentUnit) return;
+  if (u === 'metric') {
+    const h = readFtIn('height-ft', 'height-in'), w = readFtIn('ws-ft', 'ws-in');
+    if (!isNaN(h)) put('height-cm', h * 2.54, 1);
+    if (!isNaN(w)) put('ws-cm', w * 2.54, 1);
+  } else {
+    const h = num('height-cm'), w = num('ws-cm');
+    writeFtIn('height-ft', 'height-in', h / 2.54); writeFtIn('ws-ft', 'ws-in', w / 2.54);
+  }
+  currentUnit = u;
+  document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['height', 'ws'].forEach(k => {
+    document.getElementById(k + '-imperial').style.display = u === 'imperial' ? '' : 'none';
+    document.getElementById(k + '-metric').style.display = u === 'metric' ? '' : 'none';
+  });
+  if (document.getElementById('results').classList.contains('visible')) calculate();
+}
+function ftIn(inches) { const t = Math.round(inches * 2) / 2, f = Math.floor(t / 12); return f + "'" + (t - f * 12) + '"'; }
+function L(inches) { return currentUnit === 'metric' ? Math.round(inches * 2.54) + ' cm' : ftIn(inches); }
+function D(inches, signed) { const s = signed ? (inches > 0.04 ? '+' : inches < -0.04 ? '−' : '±') : ''; return s + R.fmt(signed ? Math.abs(inches) : inches, currentUnit); }
+function readInputs() {
+  if (currentUnit === 'metric') return { h: num('height-cm') / 2.54, ws: num('ws-cm') / 2.54 };
+  return { h: readFtIn('height-ft', 'height-in'), ws: readFtIn('ws-ft', 'ws-in') };
+}
+function fail(msg, id) {
+  document.getElementById('results').classList.remove('visible');
+  window.acWingResult = null;
+  const e = document.getElementById('calc-error'); e.textContent = msg; e.style.display = 'block';
+  const el = document.getElementById(id); el.style.borderColor = 'var(--red)'; setTimeout(() => el.style.borderColor = '', 2000);
+}
+function calculate() {
+  const { h, ws } = readInputs();
+  const m = currentUnit === 'metric';
+  if (!(h >= 48 && h <= 96)) return fail('Enter a height between 4 and 8 feet (122–244 cm).', m ? 'height-cm' : 'height-ft');
+  if (isNaN(ws)) return fail('Enter your wingspan — fingertip to fingertip with arms out wide.', m ? 'ws-cm' : 'ws-ft');
+  if (ws < h * 0.85 || ws > h * 1.2) return fail('That wingspan looks off for your height. Check both numbers and the units.', m ? 'ws-cm' : 'ws-ft');
+  document.getElementById('calc-error').style.display = 'none';
+
+  const ape = ws - h, ratio = ws / h;
+  const apeDisp = R.disp(ape, 'imperial'); // categories use inches, rounded as displayed in imperial
+  const cat = CATS.find(c => apeDisp <= c.max);
+  const reachAvg = R.estimate(h), reach = R.estimate(h, ws);
+
+  const out = document.getElementById('results'), wasVisible = out.classList.contains('visible');
+  out.classList.add('visible');
+  if (!wasVisible) out.querySelectorAll('.anim').forEach(el => { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; });
+
+  document.getElementById('ws-verdict').textContent = cat.label;
+  document.getElementById('verdict-sub').textContent = `Your ${L(ws)} wingspan is ${Math.abs(ape) < 0.05 ? 'equal to' : D(Math.abs(ape)) + (ape > 0 ? ' longer than' : ' shorter than')} your ${L(h)} height. ${cat.sub}`;
+  document.getElementById('stat-ape').textContent = D(ape, true);
+  document.getElementById('stat-ratio').textContent = ratio.toFixed(2);
+  document.getElementById('stat-reach').textContent = L(reach);
+  const diff = reach - reachAvg;
+  document.getElementById('reach-note').innerHTML = Math.abs(diff) < 0.05
+    ? `Your arms match your height, so your estimated standing reach is the average for your height: <strong>${L(reach)}</strong>. <a class="inline-link" href="/standing-reach-calculator">See which rim goals you can reach →</a>`
+    : `Your arm length ${diff > 0 ? 'adds' : 'takes away'} about <strong>${D(Math.abs(diff))}</strong> of standing reach compared with average arms at your height — ${diff > 0 ? 'that much less' : 'that much more'} vertical needed to touch the rim. <a class="inline-link" href="/standing-reach-calculator">See your rim goals →</a>`;
+
+  document.getElementById('compare').innerHTML = PLAYERS.map(p => {
+    const pApe = p.ws != null ? p.ws - p.h : p.ape, pRatio = p.h ? (p.ws / p.h).toFixed(2) : (1 + p.ape / h).toFixed(2);
+    const meas = p.h ? `${L(p.h)} tall, ${L(p.ws)} span (${p.note})` : p.desc[currentUnit];
+    const d = ape - pApe;
+    return `<div class="timeline-item"><div class="timeline-content goal-row"><div><div class="timeline-label">${p.label} · ${D(pApe, true)}</div><div class="timeline-desc">${meas}</div></div><div class="goal-need" style="color:${d >= -0.04 ? 'var(--accent)' : 'var(--orange)'}">${D(d, true)}</div></div></div>`;
+  }).join('');
+
+  window.acWingResult = { h, ws, ape, ratio, cat: cat.label, unit: currentUnit, reachGain: diff };
+  if (!wasVisible) setTimeout(() => out.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  if (typeof gtag === 'function') gtag('event', 'calculator_use', { calculator: 'wingspan' });
+}
+document.addEventListener('input', e => {
+  if (e.target.closest('.card') && (document.getElementById('results').classList.contains('visible') || document.getElementById('calc-error').style.display === 'block')) calculate();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+</script>

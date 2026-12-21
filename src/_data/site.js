@@ -7,7 +7,7 @@ module.exports = {
     url: "https://athletecalculator.com/about#author",
     bio: "Brian Amundsen is a sports performance coach and athlete assessment specialist with decades of experience in athletic development, speed training and performance testing. He serves as Director of Performance at Parisi Speed School and has developed athlete evaluation software used by sports performance facilities. He created Athlete Calculator to make practical performance data accessible to athletes, parents and coaches. He reviews the benchmarks behind every calculator on this site and writes its training guidance.",
   },
-  calculators: ["vertical-jump-percentile", "40-yard-dash-calculator", "ras-calculator", "one-rep-max-calculator", "sprint-speed-calculator", "squat-strength-calculator", "can-i-dunk-calculator", "broad-jump-sprint-speed-calculator", "standing-reach-calculator"],
+  calculators: ["vertical-jump-percentile", "40-yard-dash-calculator", "ras-calculator", "one-rep-max-calculator", "sprint-speed-calculator", "squat-strength-calculator", "can-i-dunk-calculator", "broad-jump-sprint-speed-calculator", "standing-reach-calculator", "wingspan-calculator"],
   nonArticles: ["index", "articles", "about", "contact", "privacy-policy", "sitemap", "methodology"],
 
   // Manual AdSense display units on calculator pages (base.njk). Placed below
@@ -34,6 +34,14 @@ module.exports = {
           { label: "Soft foam plyo box", q: "soft foam plyometric box", note: "Box jumps without the shin scrapes" },
           { label: "Loop resistance bands", q: "loop resistance bands set", note: "Hip and glute activation before jumping" },
           { label: "Weighted jump rope", q: "weighted jump rope", note: "Ankle stiffness and foot speed" },
+        ],
+      },
+      "wingspan-calculator": {
+        heading: "Gear for measuring and training",
+        items: [
+          { label: "Retractable measuring tape", q: "25 ft retractable measuring tape", note: "Measure wingspan and reach accurately" },
+          { label: "Vertical jump tester mat", q: "vertical jump mat tester", note: "Pair your reach with your vertical" },
+          { label: "Soft foam plyo box", q: "soft foam plyometric box", note: "Train the part you can change: your jump" },
         ],
       },
       "standing-reach-calculator": {
@@ -259,6 +267,15 @@ module.exports = {
         { url: "/relative-athletic-score-nfl", label: "Relative Athletic Score (RAS) by position", tag: "NFL" },
         { url: "/jeffery-simmons-bears-trade-athletic-profile", label: "Jeffery Simmons: 305 lbs, 28 bench reps", tag: "NFL" },
         { url: "/one-rep-max-calculator", label: "Estimate your 1RM on any lift", tag: "Calculator" },
+      ],
+    },
+    "wingspan-calculator": {
+      heading: "Long arms in the NBA",
+      links: [
+        { url: "/shai-gilgeous-alexander-speed", label: "SGA's 6'11.5\" wingspan on a 6'4.5\" guard", tag: "NBA" },
+        { url: "/kawhi-leonard-athletic-profile", label: "Kawhi Leonard's 7'3\" wingspan and record hands", tag: "NBA" },
+        { url: "/giannis-antetokounmpo-athletic-profile", label: "Giannis Antetokounmpo's 7'4\" wingspan", tag: "NBA" },
+        { url: "/standing-reach-calculator", label: "Turn your wingspan into standing reach", tag: "Tool" },
       ],
     },
     "standing-reach-calculator": {

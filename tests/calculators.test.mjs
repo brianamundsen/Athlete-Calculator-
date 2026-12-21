@@ -47,6 +47,9 @@ const cases = {
       assert.equal(txt(d, 'stat-reach'), "8'0\""); assert.equal(txt(d, 'stat-rim'), '23.9"');
       assert.match(d.getElementById('goals').textContent, /Dunk/); },
     share: /8'0" estimated standing reach, 23\.9" vertical to touch the rim/ },
+  'wingspan-calculator': { inputs: { 'height-ft': '6', 'height-in': '0', 'ws-ft': '6', 'ws-in': '4' }, expect: d => {
+      assert.equal(txt(d, 'stat-ape'), '+4.0"'); assert.equal(txt(d, 'stat-ratio'), '1.06'); assert.equal(txt(d, 'ws-verdict'), 'Long Wingspan'); },
+    share: /6'4" wingspan at 6'0": \+4\.0" ape index \(ratio 1\.06\), long wingspan/ },
   'vertical-jump-percentile': { inputs: { jump: '24' }, expect: d => assert.notEqual(txt(d, 'verdict'), '—'), share: /24" vertical jump, \d+(st|nd|rd|th) percentile/ },
 };
 for (const [slug, c] of Object.entries(cases)) {
@@ -277,6 +280,43 @@ await t('homepage: calculator count matches cards', async () => {
   const n = d.querySelectorAll('.calc-card').length;
   assert.equal(d.querySelector('.stat-val').textContent.trim(), String(n));
   assert.match(d.querySelector('.hero-sub').textContent, /standing reach/);
+});
+
+async function wsRun(o, unit) { const x = await load('wingspan-calculator'); if (unit === 'metric') x.d.querySelectorAll('.unit-btn')[1].click(); set(x.d, o); x.w.calculate(); return x; }
+await t('wingspan: category boundaries use the displayed ape index', async () => {
+  const cases = [['5', 'Average Wingspan'], ['11', 'Short Wingspan'], ['0', 'Short Wingspan'], ['1', 'Average Wingspan'], ['1.1', 'Above-Average Wingspan'], ['3', 'Above-Average Wingspan'], ['5', 'Average Wingspan']];
+  const map = { '0': ['5', '11'], '1': ['6', '1'], '1.1': ['6', '1.1'], '3': ['6', '3'], '5': ['6', '0'], '11': ['5', '10.9'] };
+  for (const [k, label] of [['11', 'Short Wingspan'], ['1', 'Average Wingspan'], ['1.1', 'Above-Average Wingspan'], ['3', 'Above-Average Wingspan'], ['5', 'Average Wingspan']]) {
+    const [f, i] = map[k]; const { d } = await wsRun({ 'height-ft': '6', 'height-in': '0', 'ws-ft': f, 'ws-in': i });
+    assert.equal(txt(d, 'ws-verdict'), label, `${f}'${i}" → ${label}`);
+  }
+  for (const [inch, label] of [['5', 'Long Wingspan'], ['5.1', 'Very Long Wingspan'], ['7', 'Very Long Wingspan'], ['7.1', 'Elite Wingspan']]) {
+    const tot = 72 + parseFloat(inch); const { d } = await wsRun({ 'height-ft': '6', 'height-in': '0', 'ws-ft': String(Math.floor(tot / 12)), 'ws-in': String(+(tot % 12).toFixed(1)) });
+    assert.equal(txt(d, 'ws-verdict'), label, `+${inch}" → ${label}`);
+  }
+});
+await t('wingspan: metric mode, unit switch conversion and share', async () => {
+  const { w, d, shared } = await wsRun({ 'height-ft': '5', 'height-in': '11', 'ws-ft': '6', 'ws-in': '3' });
+  const ape = txt(d, 'stat-ape');
+  d.querySelectorAll('.unit-btn')[1].click();
+  assert.equal(d.getElementById('height-cm').value, '180.3'); assert.equal(d.getElementById('ws-cm').value, '190.5');
+  assert.equal(txt(d, 'stat-ape'), '+10.2 cm'); assert.match(txt(d, 'stat-reach'), / cm$/);
+  { const left = d.getElementById('results').textContent.match(/.{20}\d"/); assert.equal(left, null, 'inch values in metric: ' + left); }
+  w.acShare(); assert.match(shared[0].text, /191 cm wingspan at 180 cm: \+10\.2 cm ape index \(ratio 1\.06\)/);
+  d.querySelectorAll('.unit-btn')[0].click(); assert.equal(txt(d, 'stat-ape'), ape);
+  assert.equal(d.getElementById('ws-ft').value, '6'); assert.equal(d.getElementById('ws-in').value, '3');
+});
+await t('wingspan: reach estimate matches Standing Reach calculator', async () => {
+  const a = await wsRun({ 'height-ft': '5', 'height-in': '11', 'ws-ft': '6', 'ws-in': '3' });
+  const b = await reachRun({ 'height-ft': '5', 'height-in': '11', wingspan: '75' });
+  assert.equal(txt(a.d, 'stat-reach'), txt(b.d, 'stat-reach'));
+});
+await t('wingspan: missing or implausible wingspan shows an error, clears results', async () => {
+  const { w, d } = await wsRun({ 'height-ft': '6', 'height-in': '0', 'ws-ft': '6', 'ws-in': '2' });
+  assert.ok(d.getElementById('results').classList.contains('visible'));
+  set(d, { 'ws-ft': '', 'ws-in': '' }); w.calculate();
+  assert.ok(!d.getElementById('results').classList.contains('visible')); assert.match(txt(d, 'calc-error'), /wingspan/i);
+  set(d, { 'ws-ft': '9', 'ws-in': '0' }); w.calculate(); assert.match(txt(d, 'calc-error'), /looks off/);
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');
