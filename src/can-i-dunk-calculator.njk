@@ -695,39 +695,40 @@ permalink: "can-i-dunk-calculator/index.html"
 <p class="card-label">Your Measurements</p>
 <div class="form-grid">
 <div class="field">
-<label for="height-ft">Height</label>
-<div style="display:flex;gap:0.5rem">
-<input id="height-ft" max="8" min="4" placeholder="Ft" step="1" style="flex:1" type="number"/>
-<input id="height-in" max="11" min="0" placeholder="In" step="1" style="flex:1" type="number"/>
-</div>
-</div>
-<div class="field">
 <label>Units</label>
 <div class="unit-toggle">
 <button class="unit-btn active" onclick="setUnit('imperial', this)">FT / IN</button>
 <button class="unit-btn" onclick="setUnit('metric', this)">CM</button>
 </div>
 </div>
+<div class="field" id="height-imperial">
+<label for="height-ft">Height</label>
+<div style="display:flex;gap:0.5rem">
+<input id="height-ft" type="text" inputmode="numeric" autocomplete="off" placeholder="Ft" style="flex:1"/>
+<input id="height-in" type="text" inputmode="decimal" autocomplete="off" placeholder="In" style="flex:1"/>
+</div>
+</div>
+<div class="field" id="height-metric" style="display:none">
+<label for="height-cm">Height (cm)</label>
+<input id="height-cm" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 183"/>
+</div>
 <div class="field full" id="input-imperial">
 <label for="vertical-in">Vertical Jump (inches) — leave blank if unknown</label>
-<input id="vertical-in" max="60" min="0" placeholder="e.g. 24" step="0.5" type="number"/>
+<input id="vertical-in" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="e.g. 24"/>
 </div>
 <div class="field full" id="input-metric" style="display:none">
-<label for="height-cm">Height (cm)</label>
-<input id="height-cm" max="250" min="120" placeholder="e.g. 183" step="1" type="number"/>
-<label for="vertical-cm" style="margin-top:0.75rem">Vertical Jump (cm) — leave blank if unknown</label>
-<input id="vertical-cm" max="150" min="0" placeholder="e.g. 61" step="1" style="margin-top:0.4rem" type="number"/>
+<label for="vertical-cm">Vertical Jump (cm) — leave blank if unknown</label>
+<input id="vertical-cm" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="e.g. 61"/>
 </div>
 <div class="field">
-<label for="wingspan">Wingspan Relative to Height</label>
-<select id="wingspan">
-<option value="short">Short arms (wingspan &lt; height)</option>
-<option selected="" value="average">Average (wingspan ≈ height)</option>
-<option value="long">Long arms (wingspan &gt; height by 2"+)</option>
-<option value="very-long">Very long (wingspan &gt; height by 4"+)</option>
-</select>
+<label for="wingspan"><span id="ws-label">Wingspan (inches)</span> — optional</label>
+<input id="wingspan" type="text" inputmode="decimal" autocomplete="off" placeholder="Leave blank if unknown"/>
 </div>
 <div class="field">
+<label for="measured-reach"><span id="mr-label">Measured Standing Reach (inches)</span> — optional</label>
+<input id="measured-reach" type="text" inputmode="decimal" autocomplete="off" placeholder="Overrides the estimate"/>
+</div>
+<div class="field full">
 <label for="takeoff">Preferred Takeoff</label>
 <select id="takeoff">
 <option selected="" value="two">Two feet (standing / power dunk)</option>
@@ -736,6 +737,7 @@ permalink: "can-i-dunk-calculator/index.html"
 </div>
 </div>
 <button class="calc-btn" onclick="calculate()">Can I Dunk? →</button>
+<p class="calc-error" id="calc-error" role="alert" style="display:none;color:var(--red);font-size:0.88rem;margin-top:0.75rem;text-align:center"></p>
 </div>
 <div id="results">
 <div class="verdict-card anim d1" id="verdict-card">
@@ -746,7 +748,7 @@ permalink: "can-i-dunk-calculator/index.html"
 <div class="stats-row anim d2">
 <div class="stat-card">
 <div class="stat-val" id="stat-reach">—</div>
-<div class="stat-label">Standing Reach</div>
+<div class="stat-label" id="stat-reach-label">Est. Standing Reach</div>
 </div>
 <div class="stat-card">
 <div class="stat-val" id="stat-needed">—</div>
@@ -860,22 +862,36 @@ permalink: "can-i-dunk-calculator/index.html"
 </div><script>
 let currentUnit = 'imperial';
 
+function num(id) { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); return v === '' ? NaN : parseFloat(v); }
+function put(id, v, dp) { document.getElementById(id).value = isNaN(v) ? '' : String(Math.round(v * Math.pow(10, dp)) / Math.pow(10, dp)); }
 function setUnit(u, btn) {
+  if (u === currentUnit) return;
+  if (u === 'metric') {
+    const ft = num('height-ft'), inch = num('height-in');
+    if (!isNaN(ft)) put('height-cm', (ft * 12 + (isNaN(inch) ? 0 : inch)) * 2.54, 1);
+    const v = num('vertical-in'); if (!isNaN(v)) put('vertical-cm', v * 2.54, 1);
+    ['wingspan', 'measured-reach'].forEach(id => { const x = num(id); if (!isNaN(x)) put(id, x * 2.54, 1); });
+  } else {
+    const cm = num('height-cm');
+    if (!isNaN(cm)) { const tot = cm / 2.54, ft = Math.floor(tot / 12); put('height-ft', ft, 0); put('height-in', tot - ft * 12, 1); }
+    const v = num('vertical-cm'); if (!isNaN(v)) put('vertical-in', v / 2.54, 1);
+    ['wingspan', 'measured-reach'].forEach(id => { const x = num(id); if (!isNaN(x)) put(id, x / 2.54, 1); });
+  }
   currentUnit = u;
   document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  document.getElementById('height-imperial').style.display = u === 'imperial' ? '' : 'none';
+  document.getElementById('height-metric').style.display = u === 'metric' ? '' : 'none';
   document.getElementById('input-imperial').style.display = u === 'imperial' ? 'block' : 'none';
-  document.getElementById('input-metric').style.display   = u === 'metric'   ? 'block' : 'none';
+  document.getElementById('input-metric').style.display = u === 'metric' ? 'block' : 'none';
+  const w = u === 'metric' ? 'cm' : 'inches';
+  document.getElementById('ws-label').textContent = `Wingspan (${w})`;
+  document.getElementById('mr-label').textContent = `Measured Standing Reach (${w})`;
+  if (document.getElementById('results').classList.contains('visible')) calculate();
 }
 
-function L(inches) { return currentUnit === 'metric' ? (inches * 2.54).toFixed(1) + ' cm' : inches.toFixed(1) + '"'; }
+function L(inches) { return AC_REACH.fmt(inches, currentUnit); }
 function reachFmt(inches) { return currentUnit === 'metric' ? Math.round(inches * 2.54) + ' cm' : inchesToFtIn(inches); }
-// Standing reach estimate from height (inches)
-function standingReach(heightIn, wingspan) {
-  const base = heightIn * 1.335; // average ratio
-  const adj = { short: -3, average: 0, long: 3, 'very-long': 6 };
-  return base + (adj[wingspan] || 0);
-}
 
 // Rim clearance needed in inches (hand needs to be 6" above rim = 10'6" = 126")
 const RIM_HEIGHT = 120; // 10 feet in inches
@@ -894,40 +910,36 @@ function inchesToFtIn(inches) {
   return `${ft}'${inch}"`;
 }
 
+function showError(err) {
+  const e = document.getElementById('calc-error');
+  document.getElementById('results').classList.remove('visible');
+  window.acDunkResult = null;
+  e.textContent = err.msg; e.style.display = 'block';
+  const id = { height: currentUnit === 'metric' ? 'height-cm' : 'height-ft', wingspan: 'wingspan', reach: 'measured-reach', vertical: currentUnit === 'metric' ? 'vertical-cm' : 'vertical-in' }[err.field];
+  const el = document.getElementById(id); el.style.borderColor = 'var(--red)'; setTimeout(() => el.style.borderColor = '', 2000);
+}
 function calculate() {
-  let heightIn, vertIn;
-  const wingspan = document.getElementById('wingspan').value;
-  const takeoff  = document.getElementById('takeoff').value;
-
-  if (currentUnit === 'imperial') {
-    const ft = parseFloat(document.getElementById('height-ft').value) || 0;
-    const inc = parseFloat(document.getElementById('height-in').value) || 0;
-    heightIn = ft * 12 + inc;
-    vertIn   = parseFloat(document.getElementById('vertical-in').value) || null;
-  } else {
-    const cm = parseFloat(document.getElementById('height-cm').value) || 0;
-    const vcm = parseFloat(document.getElementById('vertical-cm').value) || null;
-    heightIn = cm / 2.54;
-    vertIn   = vcm ? vcm / 2.54 : null;
-  }
-
-  if (!heightIn || heightIn < 48) {
-    document.getElementById('height-ft').style.borderColor = 'var(--red)';
-    setTimeout(() => document.getElementById('height-ft').style.borderColor = '', 1500);
-    return;
-  }
+  const takeoff = document.getElementById('takeoff').value;
+  const k = currentUnit === 'metric' ? 1 / 2.54 : 1;
+  let heightIn;
+  if (currentUnit === 'metric') heightIn = num('height-cm') / 2.54;
+  else { const ft = num('height-ft'), inch = num('height-in'); heightIn = isNaN(ft) ? NaN : ft * 12 + (isNaN(inch) ? 0 : inch); }
+  let vertIn = num(currentUnit === 'metric' ? 'vertical-cm' : 'vertical-in') * k;
+  if (isNaN(vertIn)) vertIn = null;
+  const ws = num('wingspan') * k, mr = num('measured-reach') * k;
+  const err = AC_REACH.validate(heightIn, ws, mr, vertIn);
+  if (err) { showError(err); return; }
+  document.getElementById('calc-error').style.display = 'none';
 
   // One-foot takeoff adds ~3 inches on average
   const takeoffBonus = takeoff === 'one' ? 3 : 0;
+  const R0 = AC_REACH.resolve(heightIn, ws, mr);
+  const reach = R0.reach, measured = R0.source === 'measured';
+  const neededAdj = Math.max(0, AC_REACH.DUNK - reach - takeoffBonus);
 
-  const reach   = standingReach(heightIn, wingspan);
-  const needed  = DUNK_HEIGHT - reach;
-  const neededAdj = Math.max(0, needed - takeoffBonus);
-
-  // If no vertical provided, just show what's needed
-  const hasVert = vertIn !== null && !isNaN(vertIn);
+  const hasVert = vertIn !== null;
   const gap     = hasVert ? neededAdj - vertIn : null;
-  const canDunk = hasVert && gap <= 0;
+  const canDunk = hasVert && AC_REACH.met(vertIn, neededAdj, currentUnit);
 
   const resultsEl = document.getElementById('results');
   resultsEl.classList.add('visible');
@@ -947,7 +959,7 @@ function calculate() {
     emoji.textContent     = '📏';
     headline.textContent  = 'Here\'s What You Need';
     headline.style.color  = 'var(--accent)';
-    subEl.textContent     = `Based on your height, you need to jump approximately ${L(neededAdj)} to dunk${takeoff === 'one' ? ' off a one-foot approach' : ''}. Enter your vertical jump above to see exactly where you stand.`;
+    subEl.textContent     = `Based on your ${measured ? 'measured standing reach' : 'height'}, you need to jump approximately ${L(neededAdj)} to dunk${takeoff === 'one' ? ' off a one-foot approach' : ''}. Enter your vertical jump above to see exactly where you stand.`;
   } else if (canDunk) {
     emoji.textContent     = '🏀';
     headline.textContent  = 'Yes, You Can Dunk!';
@@ -974,6 +986,8 @@ function calculate() {
 
   // ── STATS ──
   document.getElementById('stat-reach').textContent  = reachFmt(reach);
+  document.getElementById('stat-reach-label').textContent = measured ? 'Measured Standing Reach' : 'Est. Standing Reach';
+  window.acDunkResult = { reach, measured, neededAdj, v: hasVert ? vertIn : null, gap, canDunk, unit: currentUnit, takeoffBonus };
   document.getElementById('stat-needed').textContent = L(neededAdj);
 
   const gapEl    = document.getElementById('stat-gap');
@@ -1080,5 +1094,9 @@ function calculate() {
   }
 }
 
+document.addEventListener('input', e => {
+  if (e.target.closest('.card') && (document.getElementById('results').classList.contains('visible') || document.getElementById('calc-error').style.display === 'block')) calculate();
+});
+document.getElementById('takeoff').addEventListener('change', () => { if (document.getElementById('results').classList.contains('visible')) calculate(); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
 </script>

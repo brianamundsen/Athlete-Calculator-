@@ -249,6 +249,40 @@
 {% endif %}
 {%- if page.fileSlug in site.calculators %}
 <script>
+/* Shared standing-reach model (Standing Reach + Can I Dunk). One source of truth. */
+window.AC_REACH={
+  RATIO:1.335, WS_FACTOR:0.5, BACKBOARD:114, RIM:120, GRAB:123, DUNK:126,
+  estimate:function(h,ws){ var r=h*this.RATIO; if(ws>0) r+=this.WS_FACTOR*(ws-h); return r; },
+  resolve:function(h,ws,measured){
+    if(measured>0) return {reach:measured, source:'measured'};
+    return {reach:this.estimate(h,ws), source: ws>0 ? 'estimated from height and wingspan' : 'estimated from height'};
+  },
+  /* Display rounding shared by labels and achievement checks: 0.1 in or 0.1 cm. */
+  disp:function(inches,unit){ return Math.round((unit==='metric'?inches*2.54:inches)*10)/10; },
+  fmt:function(inches,unit){ var v=this.disp(inches,unit); return unit==='metric' ? v.toFixed(1)+' cm' : v.toFixed(1)+'"'; },
+  need:function(target,reach){ return Math.max(0,target-reach); },
+  met:function(vert,needIn,unit){ return vert!=null && this.disp(vert,unit) >= this.disp(needIn,unit); },
+  validate:function(h,ws,measured,vert){
+    if(!(h>=48&&h<=96)) return {field:'height',msg:'Enter a height between 4 and 8 feet (122–244 cm).'};
+    if(!isNaN(ws)&&ws!==null&&(ws<h*0.85||ws>h*1.2)) return {field:'wingspan',msg:'That wingspan looks off for your height. Check the units, or leave it blank.'};
+    if(!isNaN(measured)&&measured!==null&&(measured<h*1.15||measured>h*1.5)) return {field:'reach',msg:'That standing reach looks off for your height. Check the units, or leave it blank.'};
+    if(vert!=null&&!(vert>0&&vert<=60)) return {field:'vertical',msg:'Enter a vertical jump between 1 and 60 inches (150 cm).'};
+    return null;
+  }
+};
+/* Tap reliability: on touch screens, run the calculation on pointerup so a tap that also closes the keyboard isn't lost. */
+(function(){
+  var last=0;
+  document.addEventListener('pointerup',function(e){
+    var b=e.target.closest&&e.target.closest('.calc-btn');
+    if(!b||e.pointerType==='mouse'||typeof window.calculate!=='function')return;
+    last=Date.now(); window.calculate();
+  },true);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.calc-btn');
+    if(b&&Date.now()-last<800){ e.stopPropagation(); e.preventDefault(); }
+  },true);
+})();
 /* Early-tap guard: the calculator script loads at the end of the page. A tap before it loads is queued and run once it's ready. */
 (function(){
   var pending=false;
@@ -290,10 +324,15 @@ function acShareText(){
       return s.t40.toFixed(2)+'s 40-yard dash ('+s.mph.toFixed(1)+' mph average speed)'+p;},
     '/40-yard-dash-calculator':function(){var t=acQ('#conversions-row .conv-val',0);return t?t+' electronic 40'+(pct?', '+acOrd(pct)+' percentile':''):'';},
     '/broad-jump-sprint-speed-calculator':function(){var b=acQ('#conversions-row .conv-val',0),c=acQ('#conversions-row .conv-val',1),m=typeof currentUnit!=='undefined'&&currentUnit==='metric';return pct?(m?c:b)+' broad jump, '+acOrd(pct)+' percentile':'';},
-    '/can-i-dunk-calculator':function(){var n=acTxt('stat-needed'),g=acTxt('stat-gap'),gl=acTxt('stat-gap-label');return n?n+' vertical needed to dunk'+(g?' ('+gl+': '+g+')':''):'';},
+    '/can-i-dunk-calculator':function(){var r=window.acDunkResult,A=window.AC_REACH;if(!r)return '';var u=r.unit,F=function(x){return A.fmt(x,u);},L=function(x){return u==='metric'?Math.round(x*2.54)+' cm':Math.floor(Math.round(x)/12)+"'"+(Math.round(x)%12)+'"';};
+      var s=F(r.neededAdj)+' vertical needed to dunk ('+L(r.reach)+(r.measured?' measured':' estimated')+' reach)';
+      if(r.v==null)return s;var touch=r.reach+r.v+r.takeoffBonus,c=touch-A.RIM;return s+', '+F(r.v)+' vertical = '+L(touch)+' max touch ('+(c>=0?F(c)+' above':F(-c)+' below')+' the rim)';},
     '/one-rep-max-calculator':function(){var o=acTxt('orm-big');return o?'estimated 1-rep max of '+o:'';},
     '/ras-calculator':function(){return pct?'estimated RAS of '+pct+' out of 10':'';},
-    '/standing-reach-calculator':function(){var r=acTxt('stat-reach'),g=acTxt('stat-rim');return r?r+' estimated standing reach'+(g&&g!=='Already there'?', '+g+' vertical to touch the rim':''):'';},
+    '/standing-reach-calculator':function(){var r=window.acReachResult,A=window.AC_REACH;if(!r)return '';var u=r.unit,L=function(x){return u==='metric'?Math.round(x*2.54)+' cm':Math.floor(Math.round(x)/12)+"'"+(Math.round(x)%12)+'"';},F=function(x){return A.fmt(x,u);};
+      var s=L(r.reach)+(r.measured?' measured':' estimated')+' standing reach';
+      if(r.v==null)return s+', '+F(r.rimNeed)+' vertical to touch the rim';
+      var c=r.touch-A.RIM;return s+' + '+F(r.v)+' vertical = '+L(r.touch)+' max touch ('+(c>=0?F(c)+' above':F(-c)+' below')+' the rim)'+(r.best?', '+r.best.toLowerCase()+' ✓':'');},
     '/squat-strength-calculator':function(){var a=acTxt('pred-vert-range').replace(/^Range:\s*/,'');return a?'estimated vertical of '+a:'';},
     '/vertical-jump-percentile':function(){var j=document.getElementById('jump'),v=j&&parseFloat(String(j.value).replace(',','.'));if(!pct||!v)return '';return (typeof currentUnit!=='undefined'&&currentUnit==='cm'?v+' cm':v+'"')+' vertical jump, '+acOrd(pct)+' percentile';}
   };

@@ -150,12 +150,133 @@ await t('reach: wingspan, vertical goals and metric mode', async () => {
   click(w, d, '.unit-btn', 1); set(d, { 'height-cm': '183', wingspan: '', vertical: '' }); w.calculate();
   for (const id of ['stat-reach', 'stat-rim']) assert.match(txt(d, id), /cm$/, id);
   assert.doesNotMatch(d.getElementById('results').textContent.replace(/9'6"|\d+'\d+"\)/g, ''), /\d+\.\d"/, 'no inches in metric results');
-  w.acShare(); assert.match(shared[0].text, /\d+ cm estimated standing reach, \d+ cm vertical to touch the rim/);
+  w.acShare(); assert.match(shared[0].text, /\d+ cm estimated standing reach, \d+\.\d cm vertical to touch the rim/);
   assert.deepEqual(errors, []);
 });
 await t('reach: invalid height does not show results', async () => {
   const { w, d } = await load('standing-reach-calculator');
   set(d, { 'height-ft': '12' }); w.calculate(); assert.ok(!d.getElementById('results').classList.contains('visible'));
+});
+
+// ── Standing Reach ⇄ Can I Dunk parity and boundaries ──
+async function reachRun(o, unit = 'imperial') {
+  const x = await load('standing-reach-calculator');
+  if (unit === 'metric') x.d.querySelectorAll('.unit-btn')[1].click();
+  set(x.d, o); x.w.calculate(); return x;
+}
+async function dunkRun(o, unit = 'imperial') {
+  const x = await load('can-i-dunk-calculator');
+  if (unit === 'metric') x.d.querySelectorAll('.unit-btn')[1].click();
+  set(x.d, o); x.w.calculate(); return x;
+}
+const profiles = [
+  ['short wingspan', { 'height-ft': '5', 'height-in': '11', wingspan: '68' }],
+  ['average wingspan', { 'height-ft': '5', 'height-in': '11', wingspan: '71' }],
+  ['long wingspan', { 'height-ft': '5', 'height-in': '11', wingspan: '75' }],
+  ['no wingspan', { 'height-ft': '6', 'height-in': '3' }],
+  ['measured reach', { 'height-ft': '6', 'height-in': '0', 'measured-reach': '99' }],
+];
+for (const [name, o] of profiles) {
+  await t(`parity (${name}): reach and dunk requirement identical in both tools`, async () => {
+    const a = await reachRun(o), b = await dunkRun(o);
+    assert.equal(txt(a.d, 'stat-reach'), txt(b.d, 'stat-reach'));
+    const dunkNeedReach = [...a.d.querySelectorAll('#goals .timeline-item')][3].querySelector('.goal-need').textContent;
+    assert.equal(dunkNeedReach, txt(b.d, 'stat-needed'));
+    assert.equal(a.w.acReachResult.reach, b.w.acDunkResult.reach);
+    if (o['measured-reach']) { assert.equal(txt(a.d, 'stat-reach-label'), 'Measured Standing Reach'); assert.equal(txt(b.d, 'stat-reach-label'), 'Measured Standing Reach'); }
+    else { assert.equal(txt(a.d, 'stat-reach-label'), 'Est. Standing Reach'); assert.equal(txt(b.d, 'stat-reach-label'), 'Est. Standing Reach'); }
+  });
+}
+await t('parity (metric, long wingspan): identical in both tools', async () => {
+  const o = { 'height-cm': '180', wingspan: '190' };
+  const a = await reachRun(o, 'metric'), b = await dunkRun(o, 'metric');
+  assert.equal(txt(a.d, 'stat-reach'), txt(b.d, 'stat-reach'));
+  assert.equal([...a.d.querySelectorAll('#goals .goal-need')][3].textContent, txt(b.d, 'stat-needed'));
+  assert.match(txt(b.d, 'stat-needed'), / cm$/);
+});
+await t('audit case: 5\'11" + 75" wingspan → 8\'1" reach, 29.2" to dunk in both', async () => {
+  const o = { 'height-ft': '5', 'height-in': '11', wingspan: '75' };
+  const a = await reachRun(o), b = await dunkRun(o);
+  assert.equal(txt(a.d, 'stat-reach'), "8'1\""); assert.equal(txt(b.d, 'stat-reach'), "8'1\"");
+  assert.equal(txt(b.d, 'stat-needed'), '29.2"');
+});
+await t('boundary: displayed minimum is achieved exactly (imperial)', async () => {
+  // 5'11", 71" wingspan: reach 94.785 → grab needs 28.2"
+  const at = await reachRun({ 'height-ft': '5', 'height-in': '11', wingspan: '71', vertical: '28.2' });
+  const grab = [...at.d.querySelectorAll('#goals .timeline-item')][2];
+  assert.equal(grab.querySelector('.goal-need').textContent, '28.2"'); assert.match(grab.textContent, /Grab the rim ✓/);
+  const below = await reachRun({ 'height-ft': '5', 'height-in': '11', wingspan: '71', vertical: '28.1' });
+  assert.doesNotMatch([...below.d.querySelectorAll('#goals .timeline-item')][2].textContent, /✓/);
+});
+await t('boundary: dunk yes/no at exactly the displayed requirement', async () => {
+  const base = { 'height-ft': '5', 'height-in': '11', wingspan: '71' };
+  const at = await dunkRun({ ...base, 'vertical-in': '31.2' }); assert.equal(txt(at.d, 'stat-needed'), '31.2"'); assert.match(txt(at.d, 'verdict-headline'), /Yes/);
+  const below = await dunkRun({ ...base, 'vertical-in': '31.1' }); assert.doesNotMatch(txt(below.d, 'verdict-headline'), /Yes/);
+});
+await t('boundary: metric display rounding matches achievement', async () => {
+  const x = await reachRun({ 'height-cm': '180' }, 'metric');
+  const need = [...x.d.querySelectorAll('#goals .goal-need')][1].textContent; // touch rim, e.g. "64.2 cm"
+  const v = parseFloat(need);
+  set(x.d, { vertical: String(v) }); x.w.calculate();
+  assert.match([...x.d.querySelectorAll('#goals .timeline-item')][1].textContent, /✓/);
+  set(x.d, { vertical: (v - 0.1).toFixed(1) }); x.w.calculate();
+  assert.doesNotMatch([...x.d.querySelectorAll('#goals .timeline-item')][1].textContent, /✓/);
+});
+for (const slug of ['standing-reach-calculator', 'can-i-dunk-calculator']) {
+  await t(`${slug}: switching units converts every field and refreshes results`, async () => {
+    const { w, d, shared } = await load(slug);
+    const vId = slug.startsWith('can') ? 'vertical-in' : 'vertical', vIdM = slug.startsWith('can') ? 'vertical-cm' : 'vertical';
+    set(d, { 'height-ft': '5', 'height-in': '11', wingspan: '75', [vId]: '30' }); w.calculate();
+    const before = txt(d, 'stat-reach');
+    d.querySelectorAll('.unit-btn')[1].click();
+    assert.equal(d.getElementById('height-cm').value, '180.3'); assert.equal(d.getElementById('wingspan').value, '190.5');
+    assert.equal(d.getElementById(vIdM).value, '76.2');
+    assert.match(txt(d, 'stat-reach'), /cm$/); assert.notEqual(txt(d, 'stat-reach'), before);
+    { const left = d.getElementById('results').textContent.replace(/^$/, '').match(/.{30}\d".{10}/); assert.equal(left, null, 'inch values left: ' + left); }
+    w.acShare(); assert.match(shared[0].text, / cm/); assert.doesNotMatch(shared[0].text, /\d"/);
+    d.querySelectorAll('.unit-btn')[0].click();
+    assert.equal(d.getElementById('height-ft').value, '5'); assert.equal(d.getElementById('height-in').value, '11');
+    assert.equal(d.getElementById('wingspan').value, '75'); assert.equal(txt(d, 'stat-reach'), before);
+  });
+  await t(`${slug}: invalid edit clears stale results and shows an error`, async () => {
+    const { w, d } = await load(slug);
+    set(d, { 'height-ft': '6', 'height-in': '0' }); w.calculate();
+    assert.ok(d.getElementById('results').classList.contains('visible'));
+    set(d, { wingspan: '30' }); w.calculate();
+    assert.ok(!d.getElementById('results').classList.contains('visible'), 'stale results hidden');
+    assert.match(txt(d, 'calc-error'), /wingspan/i);
+    w.acShare();
+  });
+}
+await t('reach: share includes vertical, max touch and rim clearance', async () => {
+  const { w, d, shared } = await reachRun({ 'height-ft': '6', 'height-in': '0', vertical: '26' });
+  w.acShare();
+  assert.match(shared[0].text, /8'0" estimated standing reach \+ 26\.0" vertical = 10'2" max touch \(2\.1" above the rim\), touch the rim ✓/);
+});
+await t('reach: measured reach overrides estimate and is labeled', async () => {
+  const { w, d, shared } = await reachRun({ 'height-ft': '6', 'height-in': '0', wingspan: '80', 'measured-reach': '99' });
+  assert.equal(txt(d, 'stat-reach'), "8'3\""); assert.match(txt(d, 'verdict-title'), /Measured Reach/);
+  assert.match(txt(d, 'verdict-sub'), /measured standing reach/); w.acShare(); assert.match(shared[0].text, /measured standing reach/);
+});
+await t('reach: chart covers every inch from 5\'2" to 7\'0"', async () => {
+  const { d } = await load('standing-reach-calculator');
+  const rows = [...d.querySelectorAll('.data-table tbody tr')].map(r => r.cells[0].textContent);
+  assert.equal(rows.length, 23); assert.equal(rows[0], "5'2\""); assert.equal(rows[22], "7'0\"");
+});
+await t('touch tap: pointerup runs once, follow-up click is not double-counted', async () => {
+  const { w, d } = await load('standing-reach-calculator');
+  let n = 0; const real = w.calculate; w.calculate = () => { n++; real(); };
+  set(d, { 'height-ft': '6', 'height-in': '0' });
+  const btn = d.querySelector('.calc-btn');
+  const ev = new w.Event('pointerup', { bubbles: true }); Object.defineProperty(ev, 'pointerType', { value: 'touch' }); btn.dispatchEvent(ev);
+  btn.click();
+  assert.ok(d.getElementById('results').classList.contains('visible')); assert.ok(n <= 1, `ran ${n} times`);
+});
+await t('homepage: calculator count matches cards', async () => {
+  const { d } = await load('index');
+  const n = d.querySelectorAll('.calc-card').length;
+  assert.equal(d.querySelector('.stat-val').textContent.trim(), String(n));
+  assert.match(d.querySelector('.hero-sub').textContent, /standing reach/);
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');

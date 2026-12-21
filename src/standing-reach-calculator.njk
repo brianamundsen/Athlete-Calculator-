@@ -697,11 +697,16 @@ permalink: "standing-reach-calculator/index.html"
 <input id="wingspan" type="text" inputmode="decimal" autocomplete="off" placeholder="Leave blank if unknown"/>
 </div>
 <div class="field full">
+<label for="measured-reach"><span id="mr-label">Measured Standing Reach (inches)</span> — optional, overrides the estimate</label>
+<input id="measured-reach" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 96 — leave blank to estimate"/>
+</div>
+<div class="field full">
 <label for="vertical"><span id="vert-label">Vertical Jump (inches)</span> — optional, shows which rim goals you can reach now</label>
 <input id="vertical" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="Leave blank if unknown"/>
 </div>
 </div>
 <button class="calc-btn" onclick="calculate()">Calculate My Reach →</button>
+<p class="calc-error" id="calc-error" role="alert" style="display:none;color:var(--red);font-size:0.88rem;margin-top:0.75rem;text-align:center"></p>
 </div>
 <div id="results">
 <div class="verdict-card anim d1" id="verdict-card">
@@ -710,7 +715,7 @@ permalink: "standing-reach-calculator/index.html"
 <p class="verdict-sub" id="verdict-sub">—</p>
 </div>
 <div class="stats-row anim d2">
-<div class="stat-card"><div class="stat-val" id="stat-reach">—</div><div class="stat-label">Est. Standing Reach</div></div>
+<div class="stat-card"><div class="stat-val" id="stat-reach">—</div><div class="stat-label" id="stat-reach-label">Est. Standing Reach</div></div>
 <div class="stat-card"><div class="stat-val" id="stat-ape">—</div><div class="stat-label" id="stat-ape-label">Ape Index</div></div>
 <div class="stat-card"><div class="stat-val" id="stat-rim">—</div><div class="stat-label">Vertical to Touch Rim</div></div>
 </div>
@@ -744,20 +749,31 @@ permalink: "standing-reach-calculator/index.html"
 <div class="table-scroll"><table class="data-table">
 <thead><tr><th>Height</th><th>Est. Standing Reach</th><th>Metric</th><th>Vertical to Touch Rim</th><th>Vertical to Dunk</th></tr></thead>
 <tbody>
-<tr><td>5'2"</td><td>6'11"</td><td>210 cm</td><td>37"</td><td>43"</td></tr>
-<tr><td>5'4"</td><td>7'1"</td><td>217 cm</td><td>35"</td><td>41"</td></tr>
-<tr><td>5'6"</td><td>7'4"</td><td>224 cm</td><td>32"</td><td>38"</td></tr>
-<tr><td>5'8"</td><td>7'7"</td><td>231 cm</td><td>29"</td><td>35"</td></tr>
-<tr><td>5'10"</td><td>7'9"</td><td>237 cm</td><td>27"</td><td>33"</td></tr>
-<tr><td>6'0"</td><td>8'0"</td><td>244 cm</td><td>24"</td><td>30"</td></tr>
-<tr><td>6'2"</td><td>8'3"</td><td>251 cm</td><td>21"</td><td>27"</td></tr>
-<tr><td>6'4"</td><td>8'5"</td><td>258 cm</td><td>19"</td><td>25"</td></tr>
-<tr><td>6'6"</td><td>8'8"</td><td>264 cm</td><td>16"</td><td>22"</td></tr>
-<tr><td>6'8"</td><td>8'11"</td><td>271 cm</td><td>13"</td><td>19"</td></tr>
-<tr><td>6'10"</td><td>9'1"</td><td>278 cm</td><td>11"</td><td>17"</td></tr>
-<tr><td>7'0"</td><td>9'4"</td><td>285 cm</td><td>8"</td><td>14"</td></tr>
+<tr><td>5'2"</td><td>6'11"</td><td>210 cm</td><td>37.2"</td><td>43.2"</td></tr>
+<tr><td>5'3"</td><td>7'0"</td><td>214 cm</td><td>35.9"</td><td>41.9"</td></tr>
+<tr><td>5'4"</td><td>7'1"</td><td>217 cm</td><td>34.6"</td><td>40.6"</td></tr>
+<tr><td>5'5"</td><td>7'3"</td><td>220 cm</td><td>33.2"</td><td>39.2"</td></tr>
+<tr><td>5'6"</td><td>7'4"</td><td>224 cm</td><td>31.9"</td><td>37.9"</td></tr>
+<tr><td>5'7"</td><td>7'5"</td><td>227 cm</td><td>30.6"</td><td>36.6"</td></tr>
+<tr><td>5'8"</td><td>7'7"</td><td>231 cm</td><td>29.2"</td><td>35.2"</td></tr>
+<tr><td>5'9"</td><td>7'8"</td><td>234 cm</td><td>27.9"</td><td>33.9"</td></tr>
+<tr><td>5'10"</td><td>7'9"</td><td>237 cm</td><td>26.5"</td><td>32.5"</td></tr>
+<tr><td>5'11"</td><td>7'11"</td><td>241 cm</td><td>25.2"</td><td>31.2"</td></tr>
+<tr><td>6'0"</td><td>8'0"</td><td>244 cm</td><td>23.9"</td><td>29.9"</td></tr>
+<tr><td>6'1"</td><td>8'1"</td><td>248 cm</td><td>22.5"</td><td>28.5"</td></tr>
+<tr><td>6'2"</td><td>8'3"</td><td>251 cm</td><td>21.2"</td><td>27.2"</td></tr>
+<tr><td>6'3"</td><td>8'4"</td><td>254 cm</td><td>19.9"</td><td>25.9"</td></tr>
+<tr><td>6'4"</td><td>8'5"</td><td>258 cm</td><td>18.5"</td><td>24.5"</td></tr>
+<tr><td>6'5"</td><td>8'7"</td><td>261 cm</td><td>17.2"</td><td>23.2"</td></tr>
+<tr><td>6'6"</td><td>8'8"</td><td>264 cm</td><td>15.9"</td><td>21.9"</td></tr>
+<tr><td>6'7"</td><td>8'9"</td><td>268 cm</td><td>14.5"</td><td>20.5"</td></tr>
+<tr><td>6'8"</td><td>8'11"</td><td>271 cm</td><td>13.2"</td><td>19.2"</td></tr>
+<tr><td>6'9"</td><td>9'0"</td><td>275 cm</td><td>11.9"</td><td>17.9"</td></tr>
+<tr><td>6'10"</td><td>9'1"</td><td>278 cm</td><td>10.5"</td><td>16.5"</td></tr>
+<tr><td>6'11"</td><td>9'3"</td><td>281 cm</td><td>9.2"</td><td>15.2"</td></tr>
+<tr><td>7'0"</td><td>9'4"</td><td>285 cm</td><td>7.9"</td><td>13.9"</td></tr>
 </tbody></table></div>
-<p>Estimates assume average arm length. Long arms can add 2–3 inches of reach; short arms can take 2–3 inches away.</p>
+<p>Estimates assume average arm length (wingspan equal to height). Each inch of wingspan beyond your height adds about half an inch of reach. Long arms can add 2–3 inches of reach; short arms can take 2–3 inches away.</p>
 <h2>How to Measure Your Standing Reach</h2>
 <ol>
 <li>Stand side-on to a wall in bare feet or flat shoes.</li>
@@ -794,72 +810,105 @@ permalink: "standing-reach-calculator/index.html"
 </div>
 <script>
 let currentUnit = 'imperial';
-const RIM = 120, GOALS = [
-  { label: 'Touch the backboard', target: 114, desc: 'Bottom of a regulation backboard (9\'6")' },
-  { label: 'Touch the rim', target: 120, desc: 'Fingertips on the 10-foot rim' },
-  { label: 'Grab the rim', target: 123, desc: 'Fingers over the rim, about 3" above it' },
-  { label: 'Dunk', target: 126, desc: 'Hand about 6" above the rim' },
+const R = window.AC_REACH;
+const GOALS = [
+  { label: 'Touch the backboard', target: R.BACKBOARD, desc: { imperial: 'Bottom of a regulation backboard (9\'6")', metric: 'Bottom of a regulation backboard (290 cm)' } },
+  { label: 'Touch the rim', target: R.RIM, desc: { imperial: 'Fingertips on the 10-foot rim', metric: 'Fingertips on the 305 cm rim' } },
+  { label: 'Grab the rim', target: R.GRAB, desc: { imperial: 'Fingers over the rim, about 3" above it', metric: 'Fingers over the rim, about 8 cm above it' } },
+  { label: 'Dunk', target: R.DUNK, desc: { imperial: 'Hand about 6" above the rim', metric: 'Hand about 15 cm above the rim' } },
 ];
-function num(id) { return parseFloat(String(document.getElementById(id).value || '').trim().replace(',', '.')); }
+function num(id) { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); return v === '' ? NaN : parseFloat(v); }
+function put(id, v, dp) { document.getElementById(id).value = isNaN(v) ? '' : String(Math.round(v * Math.pow(10, dp)) / Math.pow(10, dp)); }
 function setUnit(u, btn) {
+  if (u === currentUnit) return;
+  // Convert every populated field so nothing is reinterpreted in the wrong unit.
+  if (u === 'metric') {
+    const ft = num('height-ft'), inch = num('height-in');
+    if (!isNaN(ft)) put('height-cm', (ft * 12 + (isNaN(inch) ? 0 : inch)) * 2.54, 1);
+    ['wingspan', 'vertical', 'measured-reach'].forEach(id => { const v = num(id); if (!isNaN(v)) put(id, v * 2.54, 1); });
+  } else {
+    const cm = num('height-cm');
+    if (!isNaN(cm)) { const tot = cm / 2.54, ft = Math.floor(tot / 12); put('height-ft', ft, 0); put('height-in', tot - ft * 12, 1); }
+    ['wingspan', 'vertical', 'measured-reach'].forEach(id => { const v = num(id); if (!isNaN(v)) put(id, v / 2.54, 1); });
+  }
   currentUnit = u;
   document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById('height-imperial').style.display = u === 'imperial' ? '' : 'none';
   document.getElementById('height-metric').style.display = u === 'metric' ? '' : 'none';
-  document.getElementById('ws-label').textContent = u === 'metric' ? 'Wingspan (cm)' : 'Wingspan (inches)';
-  document.getElementById('vert-label').textContent = u === 'metric' ? 'Vertical Jump (cm)' : 'Vertical Jump (inches)';
+  const unitWord = u === 'metric' ? 'cm' : 'inches';
+  document.getElementById('ws-label').textContent = `Wingspan (${unitWord})`;
+  document.getElementById('vert-label').textContent = `Vertical Jump (${unitWord})`;
+  document.getElementById('mr-label').textContent = `Measured Standing Reach (${unitWord})`;
+  document.getElementById('measured-reach').placeholder = u === 'metric' ? 'e.g. 244 — leave blank to estimate' : 'e.g. 96 — leave blank to estimate';
+  if (document.getElementById('results').classList.contains('visible')) calculate();
 }
 function ftIn(inches) { const r = Math.round(inches); return Math.floor(r / 12) + "'" + (r % 12) + '"'; }
 function L(inches) { return currentUnit === 'metric' ? Math.round(inches * 2.54) + ' cm' : ftIn(inches); }
-function D(inches) { return currentUnit === 'metric' ? (inches * 2.54).toFixed(0) + ' cm' : inches.toFixed(1) + '"'; }
-function estimateReach(heightIn, wingIn) {
-  let r = heightIn * 1.335;
-  if (!isNaN(wingIn) && wingIn > 0) r += 0.5 * (wingIn - heightIn);
-  return r;
+function D(inches) { return R.fmt(inches, currentUnit); }
+function readInputs() {
+  const k = currentUnit === 'metric' ? 1 / 2.54 : 1;
+  let h;
+  if (currentUnit === 'metric') h = num('height-cm') / 2.54;
+  else { const ft = num('height-ft'), inch = num('height-in'); h = isNaN(ft) ? NaN : ft * 12 + (isNaN(inch) ? 0 : inch); }
+  const v = num('vertical') * k;
+  return { h, ws: num('wingspan') * k, mr: num('measured-reach') * k, v: isNaN(v) ? null : v };
+}
+function showError(err) {
+  const e = document.getElementById('calc-error');
+  document.getElementById('results').classList.remove('visible');
+  window.acReachResult = null;
+  if (!err) { e.style.display = 'none'; return; }
+  e.textContent = err.msg; e.style.display = 'block';
+  const id = { height: currentUnit === 'metric' ? 'height-cm' : 'height-ft', wingspan: 'wingspan', reach: 'measured-reach', vertical: 'vertical' }[err.field];
+  const el = document.getElementById(id); el.style.borderColor = 'var(--red)'; setTimeout(() => el.style.borderColor = '', 2000);
 }
 function calculate() {
-  let h, ws, v;
-  if (currentUnit === 'metric') { h = num('height-cm') / 2.54; ws = num('wingspan') / 2.54; v = num('vertical') / 2.54; }
-  else { const ft = num('height-ft'), inch = num('height-in'); h = (isNaN(ft) ? NaN : ft * 12 + (isNaN(inch) ? 0 : inch)); ws = num('wingspan'); v = num('vertical'); }
-  const bad = el => { el.style.borderColor = 'var(--red)'; setTimeout(() => el.style.borderColor = '', 1500); };
-  if (isNaN(h) || h < 48 || h > 96) { bad(document.getElementById(currentUnit === 'metric' ? 'height-cm' : 'height-ft')); return; }
-  if (!isNaN(ws) && (ws < h * 0.85 || ws > h * 1.2)) { bad(document.getElementById('wingspan')); return; }
-  const hasV = !isNaN(v) && v > 0 && v < 60;
-  const reach = estimateReach(h, ws);
-
-  const res = document.getElementById('results');
-  res.classList.add('visible');
-  res.querySelectorAll('.anim').forEach(el => { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; });
-
+  const { h, ws, mr, v } = readInputs();
+  const err = R.validate(h, ws, mr, v);
+  if (err) { showError(err); return; }
+  document.getElementById('calc-error').style.display = 'none';
+  const res = R.resolve(h, ws, mr), reach = res.reach, hasV = v !== null, measured = res.source === 'measured';
   const touch = reach + (hasV ? v : 0);
-  document.getElementById('verdict-title').textContent = L(reach) + ' Standing Reach';
-  document.getElementById('verdict-sub').textContent = hasV
-    ? `With your ${D(v)} vertical you touch about ${L(touch)} — ${touch >= RIM ? D(touch - RIM) + ' above' : D(RIM - touch) + ' below'} the rim.`
-    : `You need a ${D(Math.max(0, RIM - reach))} vertical to touch a 10-foot rim. Add your vertical jump to see which rim goals you can reach now.`;
-  document.getElementById('stat-reach').textContent = L(reach);
-  const hasWs = !isNaN(ws) && ws > 0;
-  document.getElementById('stat-ape').textContent = hasWs ? (ws - h >= 0 ? '+' : '') + D(ws - h) : '—';
-  document.getElementById('stat-ape-label').textContent = hasWs ? 'Ape Index' : 'Ape Index (add wingspan)';
-  document.getElementById('stat-rim').textContent = reach >= RIM ? 'Already there' : D(RIM - reach);
 
-  document.getElementById('goals').innerHTML = GOALS.map((g, i) => {
-    const need = Math.max(0, g.target - reach), met = hasV && v >= need;
-    return `<div class="timeline-item"><div class="timeline-num">${i + 1}</div><div class="timeline-content goal-row"><div><div class="timeline-label">${g.label}${met ? ' ✓' : ''}</div><div class="timeline-desc">${g.desc}</div></div><div class="goal-need${met ? ' goal-met' : ''}">${need === 0 ? 'No jump' : D(need)}</div></div></div>`;
-  }).join('');
+  const out = document.getElementById('results');
+  const wasVisible = out.classList.contains('visible');
+  out.classList.add('visible');
+  if (!wasVisible) out.querySelectorAll('.anim').forEach(el => { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; });
+
+  document.getElementById('verdict-title').textContent = L(reach) + (measured ? ' Measured Reach' : ' Standing Reach');
+  document.getElementById('verdict-sub').textContent = (hasV
+    ? `With your ${D(v)} vertical you touch about ${L(touch)} — ${touch >= R.RIM ? D(touch - R.RIM) + ' above' : D(R.RIM - touch) + ' below'} the rim.`
+    : `You need a ${D(R.need(R.RIM, reach))} vertical to touch a ${currentUnit === 'metric' ? '305 cm' : '10-foot'} rim. Add your vertical jump to see which rim goals you can reach now.`)
+    + (measured ? ' Using your measured standing reach.' : ` Reach ${res.source}.`);
+  document.getElementById('stat-reach').textContent = L(reach);
+  document.getElementById('stat-reach-label').textContent = measured ? 'Measured Standing Reach' : 'Est. Standing Reach';
+  const hasWs = ws > 0;
+  document.getElementById('stat-ape').textContent = hasWs ? (ws - h >= 0 ? '+' : '−') + D(Math.abs(ws - h)) : '—';
+  document.getElementById('stat-ape-label').textContent = hasWs ? 'Ape Index' : 'Ape Index (add wingspan)';
+  document.getElementById('stat-rim').textContent = reach >= R.RIM ? 'Already there' : D(R.need(R.RIM, reach));
+
+  const goals = GOALS.map(g => { const need = R.need(g.target, reach); return { g, need, met: hasV && R.met(v, need, currentUnit) }; });
+  document.getElementById('goals').innerHTML = goals.map(({ g, need, met }, i) =>
+    `<div class="timeline-item"><div class="timeline-num">${i + 1}</div><div class="timeline-content goal-row"><div><div class="timeline-label">${g.label}${met ? ' ✓' : ''}</div><div class="timeline-desc">${g.desc[currentUnit]}</div></div><div class="goal-need${met ? ' goal-met' : ''}">${need === 0 ? 'No jump' : D(need)}</div></div></div>`).join('');
 
   const comps = [
-    { label: 'Average U.S. man (5\'9")', reach: 69 * 1.335, note: 'estimated' },
-    { label: 'LeBron James (6\'8")', reach: 106.5, note: 'measured', show: { imperial: '8\'10.5"', metric: '271 cm' } },
-    { label: 'Victor Wembanyama (7\'3")', reach: 120, note: 'approx.' },
+    { label: 'Average U.S. man', h: 69, reach: R.estimate(69), note: 'estimated' },
+    { label: 'LeBron James', h: 80, reach: 106.5, note: 'measured', show: { imperial: '8\'10.5"', metric: '271 cm' } },
+    { label: 'Victor Wembanyama', h: 87, reach: 120, note: 'approx.' },
   ];
   document.getElementById('compare').innerHTML = comps.map(c => {
     const d = reach - c.reach;
-    return `<div class="timeline-item"><div class="timeline-content goal-row"><div><div class="timeline-label">${c.label}</div><div class="timeline-desc">${c.show ? c.show[currentUnit] : L(c.reach)} (${c.note})</div></div><div class="goal-need" style="color:${d >= 0 ? 'var(--accent)' : 'var(--orange)'}">${d >= 0 ? '+' : '−'}${D(Math.abs(d))}</div></div></div>`;
+    return `<div class="timeline-item"><div class="timeline-content goal-row"><div><div class="timeline-label">${c.label} (${currentUnit === 'metric' ? Math.round(c.h * 2.54) + ' cm' : ftIn(c.h)})</div><div class="timeline-desc">${c.show ? c.show[currentUnit] : L(c.reach)} (${c.note})</div></div><div class="goal-need" style="color:${d >= 0 ? 'var(--accent)' : 'var(--orange)'}">${d >= 0 ? '+' : '−'}${D(Math.abs(d))}</div></div></div>`;
   }).join('');
 
-  setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  window.acReachResult = { reach, measured, v: hasV ? v : null, touch, rimNeed: R.need(R.RIM, reach), unit: currentUnit, best: hasV ? goals.filter(x => x.met).map(x => x.g.label).pop() || null : null };
+  if (!wasVisible) setTimeout(() => out.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
   if (typeof gtag === 'function') gtag('event', 'calculator_use', { calculator: 'standing_reach' });
 }
+// Keep results current: once shown, any edit recalculates (or clears on invalid input).
+document.addEventListener('input', e => {
+  if (e.target.closest('.card') && (document.getElementById('results').classList.contains('visible') || document.getElementById('calc-error').style.display === 'block')) calculate();
+});
 document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
 </script>
