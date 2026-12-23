@@ -512,6 +512,14 @@ await t('sprint: age groups match the shared data and the 40 article', async () 
   const { d } = await load('sprint-speed-calculator');
   assert.deepEqual([...d.getElementById('age').options].map(o => o.value), SPRINT.general.map(b => b.id));
 });
+await t('sprint: first comparison card is your age group median and refreshes on change', async () => {
+  const { w, d } = await load('sprint-speed-calculator'); set(d, { 'val-40yd': '5.00' }); w.calculate();
+  assert.match(d.getElementById('results').textContent, /Your Age Group \(19–25\)[\s\S]*?5\.30s/);
+  d.getElementById('age').value = '51+'; d.getElementById('age').dispatchEvent(new w.Event('change'));
+  assert.match(d.getElementById('results').textContent, /Your Age Group \(51\+\)[\s\S]*?6\.50s/);
+  assert.ok(+d.getElementById('gauge-num').dataset.final > 80);
+  for (const f of ['sprint-speed-calculator', 'vertical-jump-percentile', 'broad-jump-sprint-speed-calculator']) assert.doesNotMatch(fs.readFileSync(`_site/${f}.html`, 'utf8'), /<span>Beginner<\/span>/, f);
+});
 await t('carryover: 4.76, 4.78 and 4.52 keep their hundredths between calculators', async () => {
   for (const t40 of ['4.76', '4.78', '4.52']) {
     const a = await load('sprint-speed-calculator'); set(a.d, { 'val-40yd': t40 }); a.w.calculate();

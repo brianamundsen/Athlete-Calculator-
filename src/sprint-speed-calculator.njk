@@ -735,7 +735,7 @@ permalink: "sprint-speed-calculator/index.html"
 <div style="background:#aaff00"></div>
 </div>
 <div class="scale-labels">
-<span>Beginner</span><span>Below Avg</span><span>Average</span><span>Athletic</span><span>Elite</span>
+<span>Below Avg</span><span>Low Avg</span><span>Average</span><span>Above Avg</span><span>Elite</span>
 </div>
 <div id="bars-wrap"></div>
 </div>
@@ -843,14 +843,14 @@ const SPRINT = {{ sprint.general | dump | safe }};
 
 const benchmarks = {
   male: {
-    "General Pop.":     [5.2,  "🧍", "#1a1e24"],
+    "General Pop.":     [5.3,  "🧍", "#1a1e24"],  // replaced at runtime by your age group's median
     "HS Athlete":       [4.88, "🏫", "#111a10"],
     "College Athlete":  [4.68, "🎓", "#10151a"],
     "NFL Combine Avg":  [4.54, "🏈", "#1a1510"],
     "Olympic Sprinter": [4.15, "⚡",  "#1a1020"],
   },
   female: {
-    "General Pop.":     [6.2,  "🧍", "#1a1e24"],
+    "General Pop.":     [6.2,  "🧍", "#1a1e24"],  // replaced at runtime by your age group's median
     "HS Athlete":       [5.65, "🏫", "#111a10"],
     "College Athlete":  [5.3,  "🎓", "#10151a"],
     "Pro Athlete":      [4.9,  "🏅", "#1a1510"],
@@ -971,7 +971,11 @@ function calculate() {
   // ── COMPARE CARDS ──
   const grid = document.getElementById('compare-grid');
   grid.innerHTML = '';
-  Object.entries(benchmarks[gender]).forEach(([name, [avgT40, icon, bg]]) => {
+  // First card = the median for your own age group and sex from the shared data (not a fixed adult number).
+  const ageMed = SPRINT.find(b => b.id === age)[gender].median;
+  const ageLbl = document.getElementById('age').selectedOptions[0].textContent;
+  const bmRows = Object.entries(benchmarks[gender]).map(([n, v]) => n === 'General Pop.' ? [`Your Age Group (${ageLbl})`, [ageMed, v[1], v[2]]] : [n, v]);
+  bmRows.forEach(([name, [avgT40, icon, bg]]) => {
     const diff = avgT40 - t40;
     const badgeHTML = diff > 0.04
       ? `<span class="badge badge-above">${diff.toFixed(2)}s faster</span>`
@@ -1042,5 +1046,6 @@ function calculate() {
   }
 }
 
+['gender', 'age'].forEach(id => document.getElementById(id).addEventListener('change', () => { if (document.getElementById('results').classList.contains('visible')) calculate(); }));
 document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
 </script>
