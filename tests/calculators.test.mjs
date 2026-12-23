@@ -378,17 +378,17 @@ await t('next: every calculator shows two recommendations after results, before 
 await t('next: measurements carry over and the next calculator auto-runs', async () => {
   const a = await reachRun({ 'height-ft': '5', 'height-in': '11', wingspan: '75', vertical: '26' });
   const href = [...a.d.querySelectorAll('.ac-next-link')].map(x => x.getAttribute('href'));
-  assert.deepEqual(href, ['/wingspan-calculator?h=71&ws=75&v=26', '/can-i-dunk-calculator?h=71&ws=75&v=26']);
+  assert.deepEqual(href, ['/wingspan-calculator?h=71&ws=75&v=26', '/can-i-dunk-calculator?h=71&ws=75&v=26&takeoff=one']);
   const ws = await loadUrl('wingspan-calculator', '?h=71&ws=75&v=26');
   assert.equal(txt(ws.d, 'stat-ape'), '+4.0"'); assert.ok(ws.d.getElementById('results').classList.contains('visible'));
-  const dk = await loadUrl('can-i-dunk-calculator', '?h=71&ws=75&v=26');
+  const dk = await loadUrl('can-i-dunk-calculator', '?h=71&ws=75&v=26');  // two-foot default when no takeoff given
   assert.equal(txt(dk.d, 'stat-reach'), "8'1\""); assert.equal(txt(dk.d, 'stat-needed'), '29.2"');
 });
 await t('next: metric input carries over as converted inches', async () => {
   const v = await load('vertical-jump-percentile'); v.d.querySelector('.unit-btn[data-unit="cm"]').click(); set(v.d, { jump: '61' }); v.w.calculate();
   assert.match(v.d.querySelector('.ac-next-link').getAttribute('href'), /\?v=24\.0?2/);
   const sp = await load('sprint-speed-calculator'); set(sp.d, { 'val-40yd': '5.00' }); sp.w.calculate();
-  assert.equal(sp.d.querySelector('.ac-next-link').getAttribute('href'), '/40-yard-dash-calculator?t40=5');
+  assert.equal(new URL('https://x' + sp.d.querySelector('.ac-next-link').getAttribute('href')).searchParams.get('t40'), '5');
   const f = await loadUrl('40-yard-dash-calculator', '?t40=5'); assert.equal(f.d.getElementById('t40').value, '5.00');
 });
 await t('next: bad query values are ignored', async () => {
@@ -531,7 +531,7 @@ await t('scale: "Elite territory" tip only appears at the Elite tier (90th+)', a
 await t('carryover: 4.76, 4.78 and 4.52 keep their hundredths between calculators', async () => {
   for (const t40 of ['4.76', '4.78', '4.52']) {
     const a = await load('sprint-speed-calculator'); set(a.d, { 'val-40yd': t40 }); a.w.calculate();
-    const href = a.d.querySelector('.ac-next-link').getAttribute('href'); assert.equal(href, `/40-yard-dash-calculator?t40=${+t40}`);
+    const href = a.d.querySelector('.ac-next-link').getAttribute('href'); assert.equal(new URL('https://x' + href).searchParams.get('t40'), String(+t40));
     const b = await loadUrl('40-yard-dash-calculator', href.split('/40-yard-dash-calculator')[1]); assert.equal(b.d.getElementById('t40').value, t40);
     const back = [...b.d.querySelectorAll('.ac-next-link')].find(x => /sprint/.test(x.getAttribute('href'))).getAttribute('href');
     const c = await loadUrl('sprint-speed-calculator', back.split('/sprint-speed-calculator')[1]); assert.equal(c.d.getElementById('val-40yd').value, t40);
@@ -598,6 +598,62 @@ await t('mini: placed right after the quick answer; bad input gives a message; b
   }
   const x = await loadUrl('vertical-jump-percentile', '?v=24&age=99-100&sex=robot');
   assert.equal(x.d.getElementById('age').value, '19-25'); assert.equal(x.d.getElementById('gender').value, 'male');
+});
+
+// ── Production smoke-test findings (carryover) ──
+const qp = href => new URL('https://x' + href).searchParams;
+const follow = async (from, idx) => { const h = from.d.querySelectorAll('.ac-next-link')[idx].getAttribute('href'); const [, slug, q] = h.match(/^\/([^?]+)(\?.*)?$/); return Object.assign(await loadUrl(slug, q || ''), { href: h }); };
+await t('smoke: Vertical → Dunk / Reach shows a friendly prompt, not a height error', async () => {
+  const v = await load('vertical-jump-percentile'); set(v.d, { jump: '28' }); v.w.calculate();
+  for (const i of [0, 1]) {
+    const x = await follow(v, i);
+    assert.ok(!x.d.getElementById('results').classList.contains('visible'));
+    assert.equal(x.d.getElementById('calc-error').style.display === 'block', false, 'no error shown');
+    assert.match(txt(x.d, 'ac-carry-note'), /We brought over your numbers\. Add your height/);
+    assert.equal(x.d.getElementById(i === 0 ? 'vertical-in' : 'vertical').value, '28');
+    set(x.d, { 'height-ft': '6', 'height-in': '0' }); x.w.calculate();
+    assert.ok(x.d.getElementById('results').classList.contains('visible')); assert.equal(x.d.getElementById('ac-carry-note'), null, 'prompt removed');
+  }
+});
+await t('smoke: Standing Reach → Dunk arrives with one-foot takeoff selected', async () => {
+  const r = await reachRun({ 'height-ft': '6', 'height-in': '0', vertical: '27' });
+  const x = await follow(r, 1); assert.equal(x.d.getElementById('takeoff').value, 'one');
+  assert.ok(x.d.getElementById('results').classList.contains('visible'));
+});
+await t('smoke: "numbers carry over" only when the destination can use them', async () => {
+  const w = await wsRun({ 'height-ft': '6', 'height-in': '0', 'ws-ft': '6', 'ws-in': '4' });
+  const links = [...w.d.querySelectorAll('.ac-next-link')];
+  assert.match(links[0].textContent, /carry over/); assert.doesNotMatch(links[1].textContent, /carry over/, 'wingspan → vertical has nothing to fill');
+  const o = await load('one-rep-max-calculator'); o.d.getElementById('lift').value = 'bench'; set(o.d, { w: '225', reps: '5', bw: '200' }); o.w.calculate();
+  const sq = await follow(o, 0);   // bench 1RM: bodyweight carries, squat max must be entered
+  assert.equal(sq.d.getElementById('bodyweight').value, '200'); assert.equal(sq.d.getElementById('squat-max').value, '');
+  assert.match(txt(sq.d, 'ac-carry-note'), /Add your squat max/);
+});
+await t('smoke: RAS → Broad Jump transfers the broad jump', async () => {
+  const r = await load('ras-calculator'); set(r.d, { htft: '6', htin: '1', wt: '205', t40: '4.55', vert: '36', broad: '122', cone: '7.05', shuttle: '4.30' }); r.w.calculate();
+  const x = await follow(r, 1); assert.equal(x.d.getElementById('bj-ft').value, '10'); assert.equal(x.d.getElementById('bj-in').value, '2');
+  assert.ok(x.d.getElementById('results').classList.contains('visible'));
+});
+await t('smoke: Back Squat 1RM → Squat Predictor transfers estimated max and bodyweight (lb and kg)', async () => {
+  const o = await load('one-rep-max-calculator'); set(o.d, { w: '225', reps: '5', bw: '200' }); o.w.calculate();
+  const orm = parseFloat(txt(o.d, 'orm-big'));
+  const x = await follow(o, 0); assert.equal(x.d.getElementById('bodyweight').value, '200'); assert.equal(x.d.getElementById('squat-max').value, String(orm));
+  assert.ok(x.d.getElementById('results').classList.contains('visible'));
+  const k = await load('one-rep-max-calculator'); k.d.querySelectorAll('.format-tab')[1].click(); set(k.d, { w: '100', reps: '5', bw: '90' }); k.w.calculate();
+  const y = await follow(k, 0); assert.equal(y.d.getElementById('bodyweight').value, '198'); assert.ok(Math.abs(+y.d.getElementById('squat-max').value - parseFloat(txt(k.d, 'orm-big')) * 2.2046) <= 1);
+});
+await t('smoke: measurements survive several hops (Reach → Wingspan → Reach → Dunk → Vertical → Dunk)', async () => {
+  let x = await reachRun({ 'height-ft': '5', 'height-in': '11', wingspan: '75', vertical: '26' });
+  x = await follow(x, 0);                      // → wingspan (h, ws)
+  x = await follow(x, 0);                      // → standing reach (h, ws, v still carried)
+  assert.equal(x.d.getElementById('vertical').value, '26');
+  x = await follow(x, 1);                      // → dunk
+  assert.equal(x.d.getElementById('wingspan').value, '75'); assert.equal(x.d.getElementById('vertical-in').value, '26');
+  x = await follow(x, 1);                      // → vertical
+  assert.equal(x.d.getElementById('jump').value, '26');
+  x = await follow(x, 0);                      // → dunk again: height and wingspan still there
+  assert.equal(x.d.getElementById('height-ft').value, '5'); assert.equal(x.d.getElementById('height-in').value, '11'); assert.equal(x.d.getElementById('wingspan').value, '75');
+  assert.equal(txt(x.d, 'stat-reach'), "8'1\"");
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');

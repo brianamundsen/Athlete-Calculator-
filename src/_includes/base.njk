@@ -283,39 +283,58 @@ window.AC_REACH={
     if(b&&Date.now()-last<800){ e.stopPropagation(); e.preventDefault(); }
   },true);
 })();
-/* Next-calculator recommendations with measurements carried over (?h= height in, ws= wingspan in, v= vertical in, t40= seconds). */
+/* Next-calculator recommendations with measurement carryover.
+   Canonical units in links: h/ws/v/bj/mr = inches, t40 = seconds, sq/bw = lb; age/sex/takeoff = option values.
+   Everything carried in (from the URL) is passed on again, so measurements survive several hops. */
 (function(){
+  var KEYS=['h','ws','v','t40','bj','sq','bw','age','sex','takeoff'];
   function n(id){var e=document.getElementById(id);if(!e)return NaN;var v=String(e.value||'').trim().replace(',','.');return v===''?NaN:parseFloat(v);}
+  function sel(id){var e=document.getElementById(id);return e?e.value:'';}
   function metric(){return typeof currentUnit!=='undefined'&&(currentUnit==='metric'||currentUnit==='cm');}
   function ftin(f,i){var a=n(f),b=n(i);return isNaN(a)?NaN:a*12+(isNaN(b)?0:b);}
   function hgt(){return metric()?n('height-cm')/2.54:ftin('height-ft','height-in');}
+  var LB=2.2046226218;
   var NEXT={
-    'vertical-jump-percentile':{get:function(){var v=n('jump');return{v:metric()?v/2.54:v};},to:[['can-i-dunk-calculator','Can I Dunk?','See if your vertical is enough to dunk'],['standing-reach-calculator','Standing Reach','See which rim goals your vertical reaches']]},
-    'standing-reach-calculator':{get:function(){var k=metric()?1/2.54:1;return{h:hgt(),ws:n('wingspan')*k,v:n('vertical')*k};},to:[['wingspan-calculator','Wingspan & Ape Index','How your arm length compares'],['can-i-dunk-calculator','Can I Dunk?','Check your dunk with a one-foot takeoff']]},
+    'vertical-jump-percentile':{get:function(){var v=n('jump');return{v:metric()?v/2.54:v,age:sel('age'),sex:sel('gender')};},to:[['can-i-dunk-calculator','Can I Dunk?','See if your vertical is enough to dunk'],['standing-reach-calculator','Standing Reach','See which rim goals your vertical reaches']]},
+    'standing-reach-calculator':{get:function(){var k=metric()?1/2.54:1;return{h:hgt(),ws:n('wingspan')*k,v:n('vertical')*k};},to:[['wingspan-calculator','Wingspan & Ape Index','How your arm length compares'],['can-i-dunk-calculator','Can I Dunk?','Check your dunk with a one-foot takeoff',{takeoff:'one'}]]},
     'wingspan-calculator':{get:function(){return{h:hgt(),ws:metric()?n('ws-cm')/2.54:ftin('ws-ft','ws-in')};},to:[['standing-reach-calculator','Standing Reach','Turn your wingspan into rim goals'],['vertical-jump-percentile','Vertical Jump Percentile','Rank the part you can train']]},
     'can-i-dunk-calculator':{get:function(){var k=metric()?1/2.54:1;return{h:hgt(),ws:n('wingspan')*k,v:n(metric()?'vertical-cm':'vertical-in')*k};},to:[['standing-reach-calculator','Standing Reach','Touch the backboard, rim, grab and dunk targets'],['vertical-jump-percentile','Vertical Jump Percentile','See how your vertical ranks']]},
-    'sprint-speed-calculator':{get:function(){return{t40:window.acSprint?+window.acSprint.t40.toFixed(2):NaN};},to:[['40-yard-dash-calculator','40-Yard Dash','Rate your 40 by position and level'],['squat-strength-calculator','Squat Strength Predictor','See how strength could change your speed']]},
-    'squat-strength-calculator':{get:function(){return{};},to:[['vertical-jump-percentile','Vertical Jump Percentile','Compare your real vertical to the prediction'],['sprint-speed-calculator','Sprint Speed','Rank your real speed']]},
-    'broad-jump-sprint-speed-calculator':{get:function(){return{};},to:[['vertical-jump-percentile','Vertical Jump Percentile','Rank your vertical power too'],['sprint-speed-calculator','Sprint Speed','Rank your actual sprint time']]},
+    'sprint-speed-calculator':{get:function(){return{t40:window.acSprint?+window.acSprint.t40.toFixed(2):NaN,age:sel('age'),sex:sel('gender')};},to:[['40-yard-dash-calculator','40-Yard Dash','Rate your 40 by position and level'],['squat-strength-calculator','Squat Strength Predictor','See how strength could change your speed']]},
+    'squat-strength-calculator':{get:function(){var k=(typeof currentUnit!=='undefined'&&currentUnit==='kg')?LB:1;return{sq:n('squat-max')*k,bw:n('bodyweight')*k,sex:sel('gender')};},to:[['vertical-jump-percentile','Vertical Jump Percentile','Compare your real vertical to the prediction'],['sprint-speed-calculator','Sprint Speed','Rank your real speed']]},
+    'broad-jump-sprint-speed-calculator':{get:function(){return{bj:metric()?n('bj-cm')/2.54:ftin('bj-ft','bj-in'),age:sel('age'),sex:sel('gender')};},to:[['vertical-jump-percentile','Vertical Jump Percentile','Rank your vertical power too'],['sprint-speed-calculator','Sprint Speed','Rank your actual sprint time']]},
     '40-yard-dash-calculator':{get:function(){return{t40:n('t40')};},to:[['nfl-combine','NFL Combine Hub','Combine averages and calculators'],['sprint-speed-calculator','Sprint Speed','Your 40 as mph, 100m and percentile']]},
-    'one-rep-max-calculator':{get:function(){return{};},to:[['squat-strength-calculator','Squat Strength Predictor','Turn your squat into jump and speed estimates'],['vertical-jump-percentile','Vertical Jump Percentile','Rank your explosive power']]},
-    'ras-calculator':{get:function(){return{t40:n('t40')};},to:[['40-yard-dash-calculator','40-Yard Dash','Rate your 40 by position'],['broad-jump-sprint-speed-calculator','Broad Jump Speed Predictor','Turn your broad jump into speed']]}
+    'one-rep-max-calculator':{get:function(){
+      var k=(typeof unit!=='undefined'&&unit==='kg')?LB:1,o={bw:n('bw')*k,sex:sel('sex')};
+      if(sel('lift')==='squat'){var e=document.getElementById('orm-big');var x=e?parseFloat(e.textContent):NaN;if(x>0)o.sq=x*k;}
+      return o;},to:[['squat-strength-calculator','Squat Strength Predictor','Turn your squat into jump and speed estimates'],['vertical-jump-percentile','Vertical Jump Percentile','Rank your explosive power']]},
+    'ras-calculator':{get:function(){var hh=ftin('htft','htin');return{h:hh,t40:n('t40'),v:n('vert'),bj:n('broad')};},to:[['40-yard-dash-calculator','40-Yard Dash','Rate your 40 by position'],['broad-jump-sprint-speed-calculator','Broad Jump Speed Predictor','Turn your broad jump into speed']]}
   };
-  var FILL={
-    'vertical-jump-percentile':function(q){if(q.v)set('jump',q.v);},
-    'standing-reach-calculator':function(q){setH(q.h);if(q.ws)set('wingspan',q.ws);if(q.v)set('vertical',q.v);},
-    'can-i-dunk-calculator':function(q){setH(q.h);if(q.ws)set('wingspan',q.ws);if(q.v)set('vertical-in',q.v);},
-    'wingspan-calculator':function(q){setH(q.h);if(q.ws){set('ws-ft',Math.floor(q.ws/12));set('ws-in',+(q.ws-Math.floor(q.ws/12)*12).toFixed(1));}},
-    'sprint-speed-calculator':function(q){if(q.t40)set('val-40yd',q.t40,2);},
-    '40-yard-dash-calculator':function(q){if(q.t40)set('t40',q.t40,2);}
-  };
+  var LABEL={h:'height',ws:'wingspan',v:'vertical jump',t40:'40 time',bj:'broad jump',sq:'squat max',bw:'bodyweight'};
   function set(id,v,dp){var e=document.getElementById(id);var x=+v;if(!e||v==null||x!==x)return;var k=Math.pow(10,dp==null?1:dp);e.value=(dp===2)?x.toFixed(2):String(Math.round(x*k)/k);}
   function setH(h){if(!(h>0))return;var f=Math.floor(h/12);set('height-ft',f);set('height-in',+(h-f*12).toFixed(1));}
+  function setSel(id,v){var el=document.getElementById(id);if(v&&el&&[].some.call(el.options,function(o){return o.value===v;}))el.value=v;}
+  // keys: what the page can use; need: what it must have before it can calculate; first: input to focus for each missing key.
+  var FILL={
+    'vertical-jump-percentile':{keys:['v'],need:['v'],first:{v:'jump'},fill:function(q){if(q.v)set('jump',q.v);}},
+    'standing-reach-calculator':{keys:['h','ws','v'],need:['h'],first:{h:'height-ft'},fill:function(q){setH(q.h);if(q.ws)set('wingspan',q.ws);if(q.v)set('vertical',q.v);}},
+    'can-i-dunk-calculator':{keys:['h','ws','v','takeoff'],need:['h'],first:{h:'height-ft'},fill:function(q){setH(q.h);if(q.ws)set('wingspan',q.ws);if(q.v)set('vertical-in',q.v);setSel('takeoff',q.takeoff);}},
+    'wingspan-calculator':{keys:['h','ws'],need:['h','ws'],first:{h:'height-ft',ws:'ws-ft'},fill:function(q){setH(q.h);if(q.ws){set('ws-ft',Math.floor(q.ws/12));set('ws-in',+(q.ws-Math.floor(q.ws/12)*12).toFixed(1));}}},
+    'sprint-speed-calculator':{keys:['t40'],need:['t40'],first:{t40:'val-40yd'},fill:function(q){if(q.t40)set('val-40yd',q.t40,2);}},
+    '40-yard-dash-calculator':{keys:['t40'],need:['t40'],first:{t40:'t40'},fill:function(q){if(q.t40)set('t40',q.t40,2);}},
+    'broad-jump-sprint-speed-calculator':{keys:['bj'],need:['bj'],first:{bj:'bj-ft'},fill:function(q){if(q.bj){var f=Math.floor(q.bj/12);set('bj-ft',f,0);set('bj-in',+(q.bj-f*12).toFixed(1));}}},
+    'squat-strength-calculator':{keys:['sq','bw'],need:['sq','bw'],first:{bw:'bodyweight',sq:'squat-max'},fill:function(q){if(q.bw)set('bodyweight',q.bw,0);if(q.sq)set('squat-max',q.sq,0);}}
+  };
   var slug=(location.pathname.replace(/\.html$/,'').replace(/\/$/,'').split('/').pop())||'';
+  var carried={};
   window.acNextLinks=function(){
-    var c=NEXT[slug];if(!c)return [];var d=c.get(),qs=[];
-    ['h','ws','v','t40'].forEach(function(k){var x=d[k];if(x>0)qs.push(k+'='+(Math.round(x*100)/100));});
-    return c.to.map(function(t){var pre=FILL[t[0]]&&qs.length;return {href:'/'+t[0]+(pre?'?'+qs.join('&'):''),title:t[1],desc:t[2],prefilled:!!pre};});
+    var c=NEXT[slug];if(!c)return [];var cur=c.get(),d={};
+    KEYS.forEach(function(k){var v=cur[k]!==undefined&&cur[k]!==''&&!(typeof cur[k]==='number'&&!(cur[k]>0))?cur[k]:carried[k];if(v!==undefined&&v!==''&&!(typeof v==='number'&&!(v>0)))d[k]=v;});
+    return c.to.map(function(t){
+      var o=Object.assign({},d,t[3]||{}),qs=[];
+      KEYS.forEach(function(k){if(o[k]!==undefined)qs.push(k+'='+(typeof o[k]==='number'?Math.round(o[k]*100)/100:encodeURIComponent(o[k])));});
+      var f=FILL[t[0]],uses=f?f.keys.filter(function(k){return k!=='takeoff'&&d[k]!==undefined;}):[];
+      return {href:'/'+t[0]+(qs.length&&f?'?'+qs.join('&'):''),title:t[1],desc:t[2],prefilled:uses.length>0};
+    });
   };
   function render(){
     var res=document.getElementById('results');if(!res||!res.classList.contains('visible'))return;
@@ -326,14 +345,27 @@ window.AC_REACH={
       if(wrap&&wrap.parentElement===res)res.insertBefore(box,wrap);else res.appendChild(box);}
     box.innerHTML='<div class="ac-next-title">Try next</div>'+links.map(function(l){return '<a class="ac-next-link" href="'+l.href+'" data-next="'+l.href.split('?')[0]+'"><strong>'+l.title+' →</strong><span>'+l.desc+(l.prefilled?' · your numbers carry over':'')+'</span></a>';}).join('');
   }
+  function note(missing,f){
+    var card=document.querySelector('.card')||document.querySelector('form');if(!card)return;
+    var el=document.getElementById('ac-carry-note');if(!el){el=document.createElement('p');el.id='ac-carry-note';el.className='ac-carry-note';card.insertBefore(el,card.firstChild);}
+    var names=missing.map(function(k){return LABEL[k];});
+    el.textContent='We brought over your numbers. Add your '+names.join(' and ')+' to see your result.';
+    var first=document.getElementById(f.first[missing[0]]);if(first){first.style.borderColor='var(--accent,#aaff00)';}
+  }
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.ac-next-link');if(a&&window.gtag)gtag('event','next_calc_click',{from:slug,to:a.getAttribute('data-next')});});
   document.addEventListener('DOMContentLoaded',function(){
-    var f=window.calculate;
-    if(typeof f==='function'&&!f.__acStub&&!f.__acNext){var w=function(){var r=f.apply(this,arguments);try{render();}catch(e){}return r;};w.__acNext=true;window.calculate=w;}
-    var p=new URLSearchParams(location.search),q={};['h','ws','v','t40'].forEach(function(k){var x=parseFloat(p.get(k));if(x>0)q[k]=x;});
-    // Optional age group / sex (from the in-article mini calculators); only accepted if it matches an existing option.
-    [['age','age'],['sex','gender']].forEach(function(k){var v=p.get(k[0]),el=document.getElementById(k[1]);if(v&&el&&[].some.call(el.options,function(o){return o.value===v;}))el.value=v;});
-    if(FILL[slug]&&Object.keys(q).length){try{FILL[slug](q);window.calculate();}catch(e){}}
+    var fn=window.calculate;
+    if(typeof fn==='function'&&!fn.__acStub&&!fn.__acNext){var w=function(){var r=fn.apply(this,arguments);try{render();var nt=document.getElementById('ac-carry-note');if(nt&&document.getElementById('results').classList.contains('visible'))nt.remove();}catch(e){}return r;};w.__acNext=true;window.calculate=w;}
+    var p=new URLSearchParams(location.search);
+    ['h','ws','v','t40','bj','sq','bw'].forEach(function(k){var x=parseFloat(p.get(k));if(x>0&&x<1000)carried[k]=x;});
+    ['age','sex','takeoff'].forEach(function(k){var v=p.get(k);if(v&&/^[a-z0-9+-]{1,12}$/i.test(v))carried[k]=v;});
+    // Optional age group / sex; only accepted if it matches an existing option.
+    [['age','age'],['sex','gender'],['sex','sex']].forEach(function(k){setSel(k[1],carried[k[0]]);});
+    var f=FILL[slug];if(!f)return;
+    var have=f.keys.filter(function(k){return carried[k]!==undefined;});if(!have.length)return;
+    try{f.fill(carried);}catch(e){}
+    var missing=f.need.filter(function(k){return carried[k]===undefined;});
+    if(missing.length)note(missing,f);else window.calculate();
   });
 })();
 /* Early-tap guard: the calculator script loads at the end of the page. A tap before it loads is queued and run once it's ready. */
@@ -354,7 +386,7 @@ window.AC_REACH={
 })();
 </script>
 {%- endif %}
-<style>.ac-next{margin:1.5rem 0 0;padding:1rem;border:1px solid var(--border,#1e2832);border-radius:12px;background:var(--surface,#0d1218)}.ac-next-title{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent,#aaff00);margin-bottom:0.6rem}.ac-next-link{display:block;padding:0.75rem 0.9rem;margin-top:0.5rem;border-radius:9px;background:rgba(170,255,0,0.06);text-decoration:none;color:var(--text,#e8edf2)}.ac-next-link strong{display:block;font-size:1rem}.ac-next-link span{display:block;font-size:0.82rem;color:var(--text-mid,#8a96a4);margin-top:0.15rem}</style>
+<style>.ac-next{margin:1.5rem 0 0;padding:1rem;border:1px solid var(--border,#1e2832);border-radius:12px;background:var(--surface,#0d1218)}.ac-next-title{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent,#aaff00);margin-bottom:0.6rem}.ac-next-link{display:block;padding:0.75rem 0.9rem;margin-top:0.5rem;border-radius:9px;background:rgba(170,255,0,0.06);text-decoration:none;color:var(--text,#e8edf2)}.ac-next-link strong{display:block;font-size:1rem}.ac-next-link span{display:block;font-size:0.82rem;color:var(--text-mid,#8a96a4);margin-top:0.15rem}.ac-carry-note{margin:0 0 0.9rem;padding:0.7rem 0.9rem;border-radius:9px;background:rgba(170,255,0,0.08);color:var(--text,#e8edf2);font-size:0.9rem}</style>
 </head>
 <body>
 {% include "nav.njk" %}
