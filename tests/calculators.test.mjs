@@ -2,6 +2,8 @@
 import { JSDOM } from 'jsdom';
 import fs from 'fs';
 import assert from 'assert/strict';
+import { createRequire } from 'module';
+const BENCH = createRequire(import.meta.url)('../src/_data/benchmarks.js').vertical;
 let fails = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function load(slug, { share = 'native' } = {}) {
@@ -391,6 +393,82 @@ await t('next: metric input carries over as converted inches', async () => {
 await t('next: bad query values are ignored', async () => {
   const x = await loadUrl('standing-reach-calculator', '?h=abc&v=-4');
   assert.equal(x.d.getElementById('height-ft').value, ''); assert.ok(!x.d.getElementById('results').classList.contains('visible'));
+});
+
+// ── Benchmark consistency ──
+const plain = f => fs.readFileSync(`_site/${f}.html`, 'utf8').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+await t('bench: vertical article tables are rendered from the shared data, with no gaps', async () => {
+  const a = plain('good-vertical-jump-by-age');
+  for (const sex of ['male', 'female']) for (const b of BENCH.bands) {
+    const [lo, g, e] = b[sex], f = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
+    assert.ok(a.includes(`${b.label} Under ${lo}" ${lo}–${f(g - 0.1)}" ${g}–${f(e - 0.1)}" ${e}"+`), `${sex} ${b.label}`);
+  }
+});
+await t('bench: calculator age groups match the article', async () => {
+  const { d } = await load('vertical-jump-percentile');
+  assert.deepEqual([...d.getElementById('age').options].map(o => o.value), BENCH.bands.map(b => b.id));
+  assert.equal(d.getElementById('age').value, '19-25');
+});
+await t('bench: calculator percentile and label at every published threshold', async () => {
+  for (const sex of ['male', 'female']) for (const b of BENCH.bands) {
+    const [lo, g, e] = b[sex];
+    for (const [v, pct, labelRe] of [[lo, 25, /Low Average/], [g, 60, /Athletically Gifted/], [e, 90, /Elite Athlete/], [lo - 0.5, null, /Below Average|Just Starting/]]) {
+      const { w, d } = await load('vertical-jump-percentile');
+      d.getElementById('gender').value = sex; d.getElementById('age').value = b.id; set(d, { jump: String(v) }); w.calculate();
+      if (pct !== null) assert.equal(d.getElementById('gauge-num').dataset.final, String(pct), `${sex} ${b.id} ${v}" → ${pct}th`);
+      else assert.ok(+d.getElementById('gauge-num').dataset.final < 25, `${sex} ${b.id} below average`);
+      assert.match(txt(d, 'verdict'), labelRe, `${sex} ${b.id} ${v}"`);
+    }
+  }
+});
+await t('bench: article per-age tables (14–17) agree with the shared bands', async () => {
+  const a = plain('good-vertical-jump-by-age');
+  const band = age => BENCH.bands.find(b => { const [x, y] = b.id.split('-').map(Number); return age >= x && age <= (y || 99); });
+  for (const age of [14, 15, 16, 17]) for (const [sex, word] of [['male', 'Males'], ['female', 'Females']]) {
+    const m = a.match(new RegExp(`${age}-Year-Old ${word} .*?50th \\(Average\\) (\\d+)–(\\d+)"`)); assert.ok(m, `${age} ${sex}`);
+    const mid = (+m[1] + +m[2]) / 2, [lo, g] = band(age)[sex];
+    assert.ok(mid >= lo && mid < g, `${age} ${sex} median ${mid}" inside average range ${lo}–${g}"`);
+  }
+});
+await t('bench: young athletes never get adult-only feedback', async () => {
+  for (const age of ['13-14', '15-16']) {
+    const { w, d } = await load('vertical-jump-percentile');
+    d.getElementById('age').value = age; set(d, { jump: '30' }); w.calculate();
+    assert.doesNotMatch(txt(d, 'verdict-sub'), /pros|scholarship|combine/i); assert.match(txt(d, 'verdict-sub'), /aged 1[35]/);
+  }
+});
+await t('bench: changing age or gender refreshes results; first card is your age group', async () => {
+  const { w, d } = await load('vertical-jump-percentile');
+  set(d, { jump: '20' }); w.calculate(); const p1 = d.getElementById('gauge-num').dataset.final;
+  d.getElementById('age').value = '13-14'; d.getElementById('age').dispatchEvent(new w.Event('change'));
+  assert.notEqual(d.getElementById('gauge-num').dataset.final, p1);
+  assert.match(d.getElementById('compare-grid').textContent, /Your Age Group \(13–14\)/);
+});
+await t('bench: percentiles are labeled as estimates', async () => {
+  for (const f of ['vertical-jump-percentile', 'sprint-speed-calculator', 'broad-jump-sprint-speed-calculator', '40-yard-dash-calculator'])
+    assert.match(fs.readFileSync(`_site/${f}.html`, 'utf8'), />EST\. PERCENTILE</, f);
+});
+await t('bench: 40-yard age table has no gaps between categories', async () => {
+  const a = plain('average-40-yard-dash-times'), i = a.indexOf('What Counts as Fast by Age Group');
+  const rows = [...a.slice(i, i + 1500).matchAll(/(\d+[–+][\d ]*years) Over ([\d.]+)s ([\d.]+)–([\d.]+)s ([\d.]+)–([\d.]+)s Under ([\d.]+)s/g)];
+  assert.equal(rows.length, 6);
+  for (const r of rows) { assert.equal(r[2], r[4], r[1] + ' below/average meet'); assert.equal(+r[6], +(+r[3] - 0.01).toFixed(2), r[1] + ' average/athletic meet'); assert.equal(r[5], r[7], r[1] + ' athletic/elite meet'); }
+});
+await t('bench: 40-yard calculator matches the article position tables', async () => {
+  const a = plain('average-40-yard-dash-times'), html = fs.readFileSync('_site/40-yard-dash-calculator.html', 'utf8');
+  const POS = new Function(html.match(/(const POS = \{[\s\S]*?\n\};)/)[1] + ' return POS;')();
+  for (const [name, k] of [['Cornerback', 'CB'], ['Wide Receiver', 'WR'], ['Running Back', 'RB'], ['Safety', 'S'], ['Linebacker', 'LB'], ['Tight End', 'TE'], ['Defensive End', 'DE'], ['Quarterback', 'QB'], ['Defensive Tackle', 'DT'], ['Center', 'C']]) {
+    const m = a.match(new RegExp(`${name} ([\\d.]+)s ([\\d.]+)s ([\\d.]+)s`)); assert.ok(m, name);
+    assert.equal(+m[1], POS[k].nfl[0], name + ' avg'); assert.equal(+m[3], POS[k].nfl[1], name + ' elite');
+  }
+});
+await t('units: broad jump, squat and 1RM convert values and refresh on unit switch', async () => {
+  { const { w, d } = await load('broad-jump-sprint-speed-calculator'); set(d, { 'bj-ft': '8', 'bj-in': '0' }); w.calculate(); const p = d.getElementById('gauge-num').dataset.final;
+    d.querySelectorAll('.unit-btn')[1].click(); assert.equal(d.getElementById('bj-cm').value, '243.8'); assert.equal(d.getElementById('gauge-num').dataset.final, p); }
+  { const { w, d } = await load('squat-strength-calculator'); set(d, { bodyweight: '180', 'squat-max': '315' }); w.calculate(); const v = txt(d, 'pred-vert-range');
+    d.querySelectorAll('.unit-btn')[1].click(); assert.equal(d.getElementById('bodyweight').value, '81.6'); assert.match(txt(d, 'pred-vert-range'), /cm$/); }
+  { const { w, d } = await load('one-rep-max-calculator'); set(d, { w: '225', reps: '5', bw: '200' }); w.calculate();
+    d.querySelectorAll('.format-tab')[1].click(); assert.equal(d.getElementById('w').value, '102.1'); assert.match(txt(d, 'orm-big'), /kg$/); }
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');

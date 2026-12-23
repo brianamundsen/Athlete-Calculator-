@@ -717,7 +717,7 @@ permalink: "broad-jump-sprint-speed-calculator/index.html"
 <path class="gauge-track" d="M 20 130 A 110 110 0 0 1 240 130"></path>
 <path class="gauge-fill" d="M 20 130 A 110 110 0 0 1 240 130" id="gauge-path" stroke="var(--accent)" stroke-dasharray="345" stroke-dashoffset="345"></path>
 <text fill="var(--accent)" font-family="'Barlow Condensed', sans-serif" font-size="62" font-weight="900" id="gauge-num" text-anchor="middle" x="130" y="108">—</text>
-<text fill="var(--text-muted)" font-family="'DM Mono', monospace" font-size="10" letter-spacing="2" text-anchor="middle" x="130" y="128">PERCENTILE</text>
+<text fill="var(--text-muted)" font-family="'DM Mono', monospace" font-size="10" letter-spacing="2" text-anchor="middle" x="130" y="128">EST. PERCENTILE</text>
 </svg>
 <div class="verdict" id="verdict">—</div>
 <div class="verdict-sub" id="verdict-sub">—</div>
@@ -802,13 +802,19 @@ permalink: "broad-jump-sprint-speed-calculator/index.html"
 </div><script>
 var currentUnit = 'imperial';
 
+function acN(id){var v=String(document.getElementById(id).value||'').trim().replace(',','.');return v===''?NaN:parseFloat(v);}
+function acPut(id,v,dp){document.getElementById(id).value=isNaN(v)?'':String(Math.round(v*Math.pow(10,dp))/Math.pow(10,dp));}
 function setUnit(u, btn) {
   var i, btns = document.querySelectorAll('.unit-btn');
+  if (u === currentUnit) return;
+  if (u === 'metric') { var ft = acN('bj-ft'), inch = acN('bj-in'); if (!isNaN(ft) || !isNaN(inch)) acPut('bj-cm', ((isNaN(ft) ? 0 : ft) * 12 + (isNaN(inch) ? 0 : inch)) * 2.54, 1); }
+  else { var cm = acN('bj-cm'); if (!isNaN(cm)) { var t = cm / 2.54, f = Math.floor(t / 12); acPut('bj-ft', f, 0); acPut('bj-in', t - f * 12, 1); } }
   currentUnit = u;
   for (i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); }
   btn.classList.add('active');
   document.getElementById('input-imperial').style.display = (u === 'imperial') ? 'block' : 'none';
   document.getElementById('input-metric').style.display   = (u === 'metric')   ? 'block' : 'none';
+  if (document.getElementById('results').classList.contains('visible')) calculate();
 }
 
 function getInches() {

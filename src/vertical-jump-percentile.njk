@@ -756,10 +756,9 @@ permalink: "vertical-jump-percentile/index.html"
 <div class="field">
 <label for="age">Age Group</label>
 <select id="age">
-<option value="teen">Teen (13–17)</option>
-<option selected="" value="adult">Adult (18–34)</option>
-<option value="master">Master (35–50)</option>
-<option value="senior">Senior (51+)</option>
+{%- for b in benchmarks.vertical.bands %}
+<option value="{{ b.id }}"{% if b.id == benchmarks.vertical.defaultBand %} selected=""{% endif %}>{{ b.label | replace(" years", "") }}</option>
+{%- endfor %}
 </select>
 </div>
 <div class="jump-input-wrap">
@@ -781,7 +780,7 @@ permalink: "vertical-jump-percentile/index.html"
 <path class="gauge-track" d="M 20 130 A 110 110 0 0 1 240 130"></path>
 <path class="gauge-fill" d="M 20 130 A 110 110 0 0 1 240 130" id="gauge-path" stroke="var(--accent)" stroke-dasharray="345" stroke-dashoffset="345"></path>
 <text fill="var(--accent)" font-family="'Barlow Condensed', sans-serif" font-size="62" font-weight="900" id="gauge-num" text-anchor="middle" x="130" y="108">—</text>
-<text fill="var(--text-muted)" font-family="'DM Mono', monospace" font-size="10" letter-spacing="2" text-anchor="middle" x="130" y="128">PERCENTILE</text>
+<text fill="var(--text-muted)" font-family="'DM Mono', monospace" font-size="10" letter-spacing="2" text-anchor="middle" x="130" y="128">EST. PERCENTILE</text>
 </svg>
 <div class="verdict" id="verdict">—</div>
 <div class="verdict-sub" id="verdict-sub">—</div>
@@ -876,27 +875,16 @@ permalink: "vertical-jump-percentile/index.html"
 // ─── DATA ───────────────────────────────────────────────────────────────────
 // percentile breakpoints [inches] for adult males (general population)
 // Source: exercise science literature + NSCA norms
-const norms = {
-  male: {
-    teen:   [8,11,13,16,18,20,22,24,27,30,34],
-    adult:  [9,12,14,17,19,21,23,26,29,32,38],
-    master: [7,10,12,14,16,18,20,22,25,28,32],
-    senior: [5, 7, 9,11,13,15,17,19,21,24,28],
-  },
-  female: {
-    teen:   [5, 7, 9,11,13,15,17,19,21,23,27],
-    adult:  [5, 7, 9,11,13,15,17,19,21,23,27],
-    master: [4, 6, 8,10,11,13,15,17,19,21,25],
-    senior: [3, 4, 6, 8, 9,11,12,14,16,18,22],
-  }
-};
+// Shared benchmark data (src/_data/benchmarks.js) — same source as the Good Vertical Jump by Age article.
+const AC_BENCH = {{ benchmarks.vertical | dump | safe }};
+const norms = AC_BENCH.norms;
 // Corresponding percentile labels
-const pctBreaks = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95];
+const pctBreaks = AC_BENCH.pcts;
 
 // Comparison benchmarks [avg inches, label, icon, bg]
 const benchmarks = {
   male: {
-    "General Population": [19, "🧍", "#1e2832"],
+    "General Population": [19, "🧍", "#1e2832"],  // replaced at runtime by your age group's median
     "High School Athlete": [24, "🏫", "#1a2010"],
     "College Athlete":     [28, "🎓", "#101a20"],
     "NBA Average":         [28, "🏀", "#1a1020"],
@@ -914,7 +902,7 @@ const benchmarks = {
 const verdicts = [
   { min: 0,  max: 10, label: "Just Starting Out",  color: "#ff4d4d", sub: "Everyone starts somewhere. The potential for gains is huge." },
   { min: 10, max: 25, label: "Below Average",       color: "#ff7a00", sub: "A focused training block can move you significantly." },
-  { min: 25, max: 40, label: "Slightly Below Average", color: "#ffd600", sub: "You're just under the middle. Small improvements make a big difference." },
+  { min: 25, max: 40, label: "Low Average",          color: "#ffd600", sub: "Inside the typical range for your age, in its lower half. Small improvements make a big difference." },
   { min: 40, max: 60, label: "Average",            color: "#9dff00", sub: "You're right in the middle of the pack — a solid base to build on." },
   { min: 60, max: 75, label: "Athletically Gifted", color: "#aaff00", sub: "You're in the top 25–40% of the comparison group." },
   { min: 75, max: 90, label: "Highly Explosive",   color: "#aaff00", sub: "Top 10–25%. Scholarship territory — genuinely impressive." },
@@ -935,12 +923,28 @@ function setUnit(u, btn) {
     else             input.value = (val / 2.54).toFixed(1);
   }
   input.placeholder = u === 'in' ? 'e.g. 24' : 'e.g. 61';
+  if (document.getElementById('results').classList.contains('visible')) calculate();
 }
 
 function toInches(val) {
   return currentUnit === 'cm' ? val / 2.54 : val;
 }
 
+// Feedback that fits the athlete's age group. Percentiles are estimates against untrained norms for that age and sex.
+function subFor(v, pct, age, gender) {
+  const group = `${gender === 'male' ? 'males' : 'females'} aged ${age.replace('-', '–').replace('+', ' and over')}`;
+  const youth = age === '13-14' || age === '15-16', hs = age === '17-18', older = age === '36-50' || age === '51+';
+  if (pct >= 90) return youth ? `Top 10% of ${group}. Exceptional for your age — keep developing with smart, age-appropriate training.`
+    : hs ? `Top 10% of ${group}. Recruiting-level explosiveness for your age.`
+    : older ? `Top 10% of ${group}. Outstanding power for your age group.`
+    : `Top 10% of ${group}. Elite explosive power.`;
+  if (pct >= 75) return youth ? `Top 10–25% of ${group}. Well ahead of most of your age group.`
+    : hs ? `Top 10–25% of ${group}. Strong enough to stand out at tryouts and camps.`
+    : older ? `Top 10–25% of ${group}. Very well preserved power for your age.`
+    : `Top 10–25% of ${group}. Genuinely explosive.`;
+  if (pct >= 60) return `Top 25–40% of ${group}. Above the typical range.`;
+  return v.sub;
+}
 function getPercentile(inches, gender, age) {
   const breaks = norms[gender][age];
   if (inches <= breaks[0]) return pctBreaks[0] * (inches / breaks[0]);
@@ -1029,18 +1033,23 @@ function calculate() {
   // ── VERDICT ──
   document.getElementById('verdict').textContent  = v.label;
   document.getElementById('verdict').style.color  = color;
-  document.getElementById('verdict-sub').textContent = v.sub;
+  document.getElementById('verdict-sub').textContent = subFor(v, pct, age, gender);
 
   // ── COMPARISON CARDS ──
   const grid = document.getElementById('compare-grid');
-  const bm   = benchmarks[gender];
+  const bm   = Object.assign({}, benchmarks[gender]);
+  // First card = your own age group's median from the shared data (not a fixed adult number).
+  const med = norms[gender][age][pctBreaks.indexOf(50)];
+  delete bm["General Population"];
+  const ageLabel = document.getElementById('age').selectedOptions[0].textContent;
+  const bmOrdered = Object.assign({ [`Your Age Group (${ageLabel})`]: [med, "🧍", "#1e2832"] }, bm);
   grid.innerHTML = '';
-  Object.entries(bm).forEach(([name, [avg, icon, bg]]) => {
+  Object.entries(bmOrdered).forEach(([name, [avg, icon, bg]]) => {
     const diff  = inches - avg;
     const you   = `${jumpRaw}${currentUnit === 'in' ? '"' : 'cm'}`;
     const avgFmt = currentUnit === 'in'
       ? `${avg}" avg`
-      : `${(avg * 2.54).toFixed(0)}cm avg`;
+      : `${(avg * 2.54).toFixed(1)} cm avg`;
 
     const card = document.createElement('div');
     card.className = 'compare-card';
@@ -1122,6 +1131,7 @@ function calculate() {
 }
 
 // Allow Enter key
+['gender', 'age'].forEach(id => document.getElementById(id).addEventListener('change', () => { if (document.getElementById('results').classList.contains('visible')) calculate(); }));
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter') calculate();
 });

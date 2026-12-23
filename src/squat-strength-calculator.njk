@@ -912,12 +912,18 @@ permalink: "squat-strength-calculator/index.html"
 </div><script>
 let currentUnit = 'lbs';
 
+function acN(id){var v=String(document.getElementById(id).value||'').trim().replace(',','.');return v===''?NaN:parseFloat(v);}
+function acPut(id,v,dp){document.getElementById(id).value=isNaN(v)?'':String(Math.round(v*Math.pow(10,dp))/Math.pow(10,dp));}
 function setUnit(u, btn) {
+  if (u === currentUnit) return;
+  var k = u === 'kg' ? 0.45359237 : 1 / 0.45359237;
+  ['bodyweight', 'squat-max'].forEach(function (id) { var v = acN(id); if (!isNaN(v)) acPut(id, v * k, 1); });
   currentUnit = u;
   document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById('bodyweight').placeholder = u === 'lbs' ? 'e.g. 185' : 'e.g. 84';
   document.getElementById('squat-max').placeholder  = u === 'lbs' ? 'e.g. 275' : 'e.g. 125';
+  if (document.getElementById('results').classList.contains('visible')) calculate();
 }
 
 function toLbs(val) { return currentUnit === 'kg' ? val * 2.20462 : val; }

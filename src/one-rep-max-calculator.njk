@@ -808,11 +808,17 @@ jsonld: |-
 </div>
 </div><script>
 let unit = 'lb';
+function acN(id){var v=String(document.getElementById(id).value||'').trim().replace(',','.');return v===''?NaN:parseFloat(v);}
+function acPut(id,v,dp){document.getElementById(id).value=isNaN(v)?'':String(Math.round(v*Math.pow(10,dp))/Math.pow(10,dp));}
 function setUnit(u, btn) {
+  if (u === unit) return;
+  var k = u === 'kg' ? 0.45359237 : 1 / 0.45359237;
+  ['w', 'bw'].forEach(function (id) { var v = acN(id); if (!isNaN(v)) acPut(id, v * k, 1); });
   unit = u;
   document.querySelectorAll('.format-tab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   document.querySelectorAll('.unit-lbl').forEach(el => el.textContent = u);
+  if (document.getElementById('results').classList.contains('visible')) calculate();
 }
 
 // Strength levels as × bodyweight: lower bounds for HS athlete, college athlete, strong, elite
