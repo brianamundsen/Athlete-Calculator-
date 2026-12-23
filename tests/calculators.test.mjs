@@ -354,6 +354,44 @@ await t('wingspan: missing or implausible wingspan shows an error, clears result
   assert.ok(!d.getElementById('results').classList.contains('visible')); assert.match(txt(d, 'calc-error'), /wingspan/i);
   set(d, { 'ws-ft': '9', 'ws-in': '0' }); w.calculate(); assert.match(txt(d, 'calc-error'), /looks off/);
 });
+
+// ── Next-calculator recommendations ──
+async function loadUrl(slug, qs) {
+  const html = fs.readFileSync(`_site/${slug}.html`, 'utf8');
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: `https://athletecalculator.com/${slug}${qs}`,
+    beforeParse(w) { w.HTMLElement.prototype.scrollIntoView = () => {}; } });
+  await wait(60); return { w: dom.window, d: dom.window.document };
+}
+await t('next: every calculator shows two recommendations after results, before the newsletter', async () => {
+  for (const [slug, c] of Object.entries(cases)) {
+    const { w, d } = await load(slug); set(d, c.inputs); w.calculate(); await wait(50);
+    const box = d.getElementById('ac-next'); assert.ok(box, slug + ' has next box');
+    assert.equal(box.querySelectorAll('.ac-next-link').length, 2, slug);
+    const res = d.getElementById('results'), all = [...res.querySelectorAll('*')];
+    assert.ok(all.indexOf(box) < all.indexOf(res.querySelector('.ml-embedded')), slug + ' next box before newsletter');
+    w.calculate(); assert.equal(d.querySelectorAll('#ac-next').length, 1, slug + ' no duplicate box');
+  }
+});
+await t('next: measurements carry over and the next calculator auto-runs', async () => {
+  const a = await reachRun({ 'height-ft': '5', 'height-in': '11', wingspan: '75', vertical: '26' });
+  const href = [...a.d.querySelectorAll('.ac-next-link')].map(x => x.getAttribute('href'));
+  assert.deepEqual(href, ['/wingspan-calculator?h=71&ws=75&v=26', '/can-i-dunk-calculator?h=71&ws=75&v=26']);
+  const ws = await loadUrl('wingspan-calculator', '?h=71&ws=75&v=26');
+  assert.equal(txt(ws.d, 'stat-ape'), '+4.0"'); assert.ok(ws.d.getElementById('results').classList.contains('visible'));
+  const dk = await loadUrl('can-i-dunk-calculator', '?h=71&ws=75&v=26');
+  assert.equal(txt(dk.d, 'stat-reach'), "8'1\""); assert.equal(txt(dk.d, 'stat-needed'), '29.2"');
+});
+await t('next: metric input carries over as converted inches', async () => {
+  const v = await load('vertical-jump-percentile'); v.d.querySelector('.unit-btn[data-unit="cm"]').click(); set(v.d, { jump: '61' }); v.w.calculate();
+  assert.match(v.d.querySelector('.ac-next-link').getAttribute('href'), /\?v=24\.0?2/);
+  const sp = await load('sprint-speed-calculator'); set(sp.d, { 'val-40yd': '5.00' }); sp.w.calculate();
+  assert.equal(sp.d.querySelector('.ac-next-link').getAttribute('href'), '/40-yard-dash-calculator?t40=5');
+  const f = await loadUrl('40-yard-dash-calculator', '?t40=5'); assert.equal(f.d.getElementById('t40').value, '5.00');
+});
+await t('next: bad query values are ignored', async () => {
+  const x = await loadUrl('standing-reach-calculator', '?h=abc&v=-4');
+  assert.equal(x.d.getElementById('height-ft').value, ''); assert.ok(!x.d.getElementById('results').classList.contains('visible'));
+});
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');
 });
