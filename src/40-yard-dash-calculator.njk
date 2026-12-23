@@ -813,20 +813,8 @@ function setTiming(t, btn) {
 
 // Position benchmarks in electronic seconds: [average (50th pct), elite (top 10%)]
 // NFL: combine averages by position. HS: midpoint of varsity average range + elite cutoff.
-const POS = {
-  ALL: { name: 'All positions',          nfl: [4.54, 4.30], hs: [4.88, 4.60] },
-  WR:  { name: 'Wide Receiver',          nfl: [4.48, 4.30], hs: [4.775, 4.50] },
-  CB:  { name: 'Cornerback',             nfl: [4.47, 4.30], hs: [4.775, 4.50] },
-  RB:  { name: 'Running Back',           nfl: [4.49, 4.33], hs: [4.825, 4.55] },
-  S:   { name: 'Safety',                 nfl: [4.53, 4.37], hs: [4.90, 4.60] },
-  LB:  { name: 'Linebacker',             nfl: [4.68, 4.46], hs: [4.90, 4.60] },
-  QB:  { name: 'Quarterback',            nfl: [4.83, 4.60], hs: [4.95, 4.65] },
-  TE:  { name: 'Tight End',              nfl: [4.70, 4.50], hs: [4.95, 4.68] },
-  DE:  { name: 'Defensive End',          nfl: [4.74, 4.50], hs: [4.975, 4.70] },
-  DT:  { name: 'Defensive Tackle',       nfl: [4.99, 4.65], hs: [5.25, 4.95] },
-  OL:  { name: 'Offensive Guard/Tackle', nfl: [5.10, 4.80], hs: [5.40, 5.00] },
-  C:   { name: 'Center',                 nfl: [5.15, 4.85], hs: [5.40, 5.00] },
-};
+// Shared position benchmarks (src/_data/sprint.js).
+const POS = {{ sprint.positions | dump | safe }};
 const LEVEL_NAME = { nfl: 'NFL combine', hs: 'high school varsity' };
 
 // Standard normal CDF (Abramowitz-Stegun approximation)
@@ -857,11 +845,11 @@ function getColor(pct) {
 const verdicts = [
   { max: 10,  label: 'Well Below Average' },
   { max: 25,  label: 'Below Average' },
-  { max: 40,  label: 'Slightly Below Average' },
-  { max: 60,  label: 'Right Around Average' },
+  { max: 40,  label: 'Low Average' },
+  { max: 60,  label: 'Average' },
   { max: 75,  label: 'Above Average' },
-  { max: 90,  label: 'Fast' },
-  { max: 97,  label: 'Elite Speed' },
+  { max: 90,  label: 'Excellent' },
+  { max: 97,  label: 'Elite' },
   { max: 101, label: 'Exceptional — Top 3%' },
 ];
 

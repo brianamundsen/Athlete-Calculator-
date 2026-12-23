@@ -306,10 +306,10 @@ window.AC_REACH={
     'standing-reach-calculator':function(q){setH(q.h);if(q.ws)set('wingspan',q.ws);if(q.v)set('vertical',q.v);},
     'can-i-dunk-calculator':function(q){setH(q.h);if(q.ws)set('wingspan',q.ws);if(q.v)set('vertical-in',q.v);},
     'wingspan-calculator':function(q){setH(q.h);if(q.ws){set('ws-ft',Math.floor(q.ws/12));set('ws-in',+(q.ws-Math.floor(q.ws/12)*12).toFixed(1));}},
-    'sprint-speed-calculator':function(q){if(q.t40)set('val-40yd',q.t40.toFixed(2));},
-    '40-yard-dash-calculator':function(q){if(q.t40)set('t40',q.t40.toFixed(2));}
+    'sprint-speed-calculator':function(q){if(q.t40)set('val-40yd',q.t40,2);},
+    '40-yard-dash-calculator':function(q){if(q.t40)set('t40',q.t40,2);}
   };
-  function set(id,v){var e=document.getElementById(id);if(e&&v===v&&v!=null)e.value=String(Math.round(v*10)/10===+v?v:Math.round(v*10)/10);}
+  function set(id,v,dp){var e=document.getElementById(id);var x=+v;if(!e||v==null||x!==x)return;var k=Math.pow(10,dp==null?1:dp);e.value=(dp===2)?x.toFixed(2):String(Math.round(x*k)/k);}
   function setH(h){if(!(h>0))return;var f=Math.floor(h/12);set('height-ft',f);set('height-in',+(h-f*12).toFixed(1));}
   var slug=(location.pathname.replace(/\.html$/,'').replace(/\/$/,'').split('/').pop())||'';
   window.acNextLinks=function(){

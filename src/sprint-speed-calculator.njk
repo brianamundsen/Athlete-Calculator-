@@ -587,7 +587,7 @@ jsonld: |-
         "name": "What is a good 40 yard dash time?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "For adult males, a 40-yard dash time of 5.0 to 5.4 seconds is average for the general population. Under 4.7 seconds is considered athletic, and under 4.5 seconds is elite. The NFL combine average is around 4.54 seconds, with elite skill players running 4.3 or faster."
+          "text": "For men aged 19 to 25, an electronically timed 40-yard dash of about 5.2 to 5.4 seconds is average for the general population; physically active college men average about 5.2 seconds. Under about 4.85 seconds is the top 10% of the general population. The NFL combine average is around 4.54 seconds, with elite skill players running 4.3 or faster."
         }
       },
       {
@@ -619,7 +619,7 @@ jsonld: |-
         "name": "What is the average sprint speed for a person?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The average untrained adult male can sprint at around 10 to 13 mph, equivalent to a 40-yard dash of 5.0 to 5.5 seconds. The average untrained adult female sprints at around 8 to 11 mph. Trained athletes typically reach 15 to 20 mph at peak speed."
+          "text": "An average young adult man covers 40 yards at about 15 to 16 mph on average (a 5.2 to 5.4 second 40), and an average young adult woman at about 13 mph (about 6.2 seconds). Top speed during the sprint is higher than that average. Trained athletes typically reach 15 to 20 mph at peak speed."
         }
       },
       {
@@ -692,10 +692,9 @@ permalink: "sprint-speed-calculator/index.html"
 <div class="field">
 <label for="age">Age Group</label>
 <select id="age">
-<option value="teen">Teen (13–17)</option>
-<option selected="" value="adult">Adult (18–34)</option>
-<option value="master">Master (35–50)</option>
-<option value="senior">Senior (51+)</option>
+{%- for b in sprint.general %}
+<option value="{{ b.id }}"{% if b.id == sprint.defaultBand %} selected=""{% endif %}>{{ b.label | replace(" years", "") }}</option>
+{%- endfor %}
 </select>
 </div>
 <div class="field full" id="input-40yd">
@@ -770,7 +769,7 @@ permalink: "sprint-speed-calculator/index.html"
 </tr>
 </thead>
 <tbody>
-<tr><td>General Population</td><td>5.0–5.4s</td><td>5.8–6.2s</td><td>4.7s+</td></tr>
+<tr><td>General Population (19–25)</td><td>5.2–5.4s</td><td>6.1–6.3s</td><td>Under 4.85s (men)</td></tr>
 <tr><td>High School Athlete</td><td>4.8–5.1s</td><td>5.5–5.9s</td><td>4.6s+</td></tr>
 <tr><td>College Athlete</td><td>4.6–4.9s</td><td>5.3–5.6s</td><td>4.4s+</td></tr>
 <tr class="highlight"><td>NFL Combine Avg</td><td>4.54s</td><td>—</td><td>4.3s+</td></tr>
@@ -787,7 +786,7 @@ permalink: "sprint-speed-calculator/index.html"
 <h2>Frequently Asked Questions</h2>
 <div class="faq-item">
 <div class="faq-q">What is a good 40 yard dash time?</div>
-<div class="faq-a">For adult males, a 40-yard dash time of 5.0 to 5.4 seconds is average for the general population. Under 4.7 seconds is considered athletic, and under 4.5 seconds is elite. The NFL combine average is around 4.54 seconds, with elite skill players running 4.3 or faster.</div>
+<div class="faq-a">For men aged 19 to 25, an electronically timed 40-yard dash of about 5.2 to 5.4 seconds is average for the general population; physically active college men average about 5.2 seconds. Under about 4.85 seconds is the top 10% of the general population. The NFL combine average is around 4.54 seconds, with elite skill players running 4.3 or faster.</div>
 </div>
 <div class="faq-item">
 <div class="faq-q">What is the average 40 yard dash time for a high school athlete?</div>
@@ -803,7 +802,7 @@ permalink: "sprint-speed-calculator/index.html"
 </div>
 <div class="faq-item">
 <div class="faq-q">What is the average sprint speed for a person?</div>
-<div class="faq-a">The average untrained adult male can sprint at around 10 to 13 mph, equivalent to a 40-yard dash of 5.0 to 5.5 seconds. The average untrained adult female sprints at around 8 to 11 mph. Trained athletes typically reach 15 to 20 mph at peak speed.</div>
+<div class="faq-a">An average young adult man covers 40 yards at about 15 to 16 mph on average (a 5.2 to 5.4 second 40), and an average young adult woman at about 13 mph (about 6.2 seconds). Top speed during the sprint is higher than that average. Trained athletes typically reach 15 to 20 mph at peak speed.</div>
 </div>
 <div class="faq-item">
 <div class="faq-q">How can I improve my sprint speed?</div>
@@ -837,23 +836,10 @@ function getMph(t40)  { return (36.576 / t40) * 2.23694; }
 function get100m(t40) { return t40 * (91.44 / 36.576); }
 function getMs(t40)   { return 36.576 / t40; }
 
-const pctBreaks = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95];
 
 // 40yd times at each percentile — index 0 = slowest (5th pct), index 10 = fastest (95th pct)
-const norms = {
-  male: {
-    teen:   [7.2, 6.7, 6.2, 5.9, 5.6, 5.3, 5.0, 4.8, 4.6, 4.45, 4.3],
-    adult:  [6.8, 6.3, 5.8, 5.5, 5.2, 5.0, 4.8, 4.65, 4.5, 4.38, 4.25],
-    master: [7.5, 7.0, 6.5, 6.1, 5.8, 5.5, 5.2, 5.0, 4.8, 4.6, 4.45],
-    senior: [8.5, 7.9, 7.2, 6.8, 6.4, 6.0, 5.7, 5.4, 5.1, 4.85, 4.65],
-  },
-  female: {
-    teen:   [8.5, 8.0, 7.4, 7.0, 6.6, 6.3, 6.0, 5.7, 5.4, 5.1, 4.9],
-    adult:  [8.0, 7.5, 6.9, 6.5, 6.2, 5.9, 5.6, 5.3, 5.1, 4.9, 4.7],
-    master: [8.8, 8.3, 7.7, 7.2, 6.8, 6.5, 6.1, 5.8, 5.5, 5.2, 5.0],
-    senior: [10.0, 9.2, 8.4, 7.9, 7.4, 7.0, 6.6, 6.2, 5.8, 5.5, 5.2],
-  }
-};
+// Shared sprint data (src/_data/sprint.js) — same source as the Average 40 Yard Dash Times article.
+const SPRINT = {{ sprint.general | dump | safe }};
 
 const benchmarks = {
   male: {
@@ -873,27 +859,26 @@ const benchmarks = {
 };
 
 const verdicts = [
-  { max: 10,  label: "Just Starting Out",     color: "#ff4d4d", sub: "Speed is highly trainable. Most people see dramatic gains in the first 8 weeks of focused sprint work." },
+  { max: 10,  label: "Well Below Average",     color: "#ff4d4d", sub: "Speed is highly trainable. Most people see dramatic gains in the first 8 weeks of focused sprint work." },
   { max: 25,  label: "Below Average",         color: "#ff9000", sub: "Your acceleration mechanics are your biggest opportunity. Small form improvements pay off fast at this level." },
-  { max: 40,  label: "Slightly Below Average", color: "#ffd600", sub: "You're just under the middle of the pack. Targeted speed work can move you past average quickly." },
+  { max: 40,  label: "Low Average", color: "#ffd600", sub: "You're just under the middle of the pack. Targeted speed work can move you past average quickly." },
   { max: 60,  label: "Average",               color: "#9dff00", sub: "You're right in the middle of the pack — a solid athletic base to build on." },
-  { max: 75,  label: "Athletically Fast",     color: "#aaff00", sub: "Top 25–40%. This is genuine speed that shows up at a combine or tryout." },
-  { max: 90,  label: "Highly Explosive",      color: "#aaff00", sub: "Top 10–25%. You would turn heads on most tracks, fields, or athletic evaluations." },
-  { max: 97,  label: "Elite Speed",           color: "#00cfff", sub: "Top 10%. This is college combine territory. You're a legitimate speed threat at any level." },
-  { max: 101, label: "Exceptional — Top 3%",  color: "#ffffff", sub: "Professional-level speed. This is genuinely rare and places you among the fastest people alive." },
+  { max: 75,  label: "Above Average",     color: "#aaff00", sub: "Top 25–40% for your age and sex. Faster than most." },
+  { max: 90,  label: "Excellent",      color: "#aaff00", sub: "Top 10–25% for your age and sex. Speed that stands out." },
+  { max: 97,  label: "Elite",           color: "#00cfff", sub: "Top 10% for your age and sex. Genuinely fast." },
+  { max: 101, label: "Exceptional — Top 3%",  color: "#ffffff", sub: "Top 3% for your age and sex. Rare speed." },
 ];
 
+// Standard normal CDF (Abramowitz–Stegun)
+function phi(z) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
+// Faster (lower) electronic 40 time → higher percentile. Capped 1–99: the model isn't precise in the tails.
 function getPercentile(t40, gender, age) {
-  const breaks = norms[gender][age];
-  if (t40 >= breaks[0]) return Math.max(1, pctBreaks[0] * (breaks[0] / t40) * 0.75);
-  if (t40 <= breaks[breaks.length - 1]) return Math.min(99.5, 95 + (breaks[breaks.length-1] - t40) * 6);
-  for (let i = 0; i < breaks.length - 1; i++) {
-    if (t40 <= breaks[i] && t40 > breaks[i + 1]) {
-      const t = (breaks[i] - t40) / (breaks[i] - breaks[i + 1]);
-      return pctBreaks[i] + t * (pctBreaks[i + 1] - pctBreaks[i]);
-    }
-  }
-  return 50;
+  const g = SPRINT.find(b => b.id === age)[gender];
+  return Math.max(1, Math.min(99, phi((g.median - t40) / g.sd) * 100));
 }
 
 function getColor(pct) {
