@@ -113,10 +113,20 @@ permalink: "methodology/index.html"
 <h2>Sprint Benchmarks</h2>
 <p>Our sprint speed calculator and our <a class="inline-link" href="/average-40-yard-dash-times">average 40-yard dash times</a> guide share one data set, with separate groups that aren't mixed together:</p>
 <ul>
-<li><strong>General population</strong> (untrained and recreationally active people), by age group and sex. Large published norms for this group don't exist, so these are estimates. The anchor is a study of physically active college students who averaged about 5.21 seconds (men) and 6.12 seconds (women) electronically (<em>Journal of Strength and Conditioning Research</em>, 2007). Because the general population also includes untrained people, our medians are a little slower (5.3 s for men 19–25, 6.2 s for women) with a wider spread. Other age groups are scaled from that anchor. Percentiles assume a bell-shaped spread around the median and are capped at the 1st and 99th.</li>
-<li><strong>Football players by position</strong> — NFL Combine averages and high school varsity estimates — are a separate population, used only by the 40-yard dash calculator's position comparisons.</li>
+<li><strong>General population</strong> (untrained and recreationally active people), by age group and sex. Large published 40-yard norms for this group don't exist, so these are estimates, and we say so on every page that uses them.</li>
+<li><strong>Football players by position</strong> — NFL Combine averages and high school varsity estimates — are a separate population, used only by the 40-yard dash calculator's position comparisons. They are never mixed into the general-population percentiles.</li>
 </ul>
-<p>Speeds in mph are converted to a 40 time first, so a higher top speed always means a faster estimated 40 and a higher percentile.</p>
+<h3>How the age-group estimates were built</h3>
+<ul>
+<li><strong>Adults 19–25 (the anchor):</strong> physically active college students averaged about 5.21 seconds (men, SD 0.24) and 6.12 seconds (women, SD 0.31) electronically (<em>Journal of Strength and Conditioning Research</em>, 2007). The general population also includes untrained people, so our medians are slightly slower (5.30 s men, 6.20 s women) and the spread is wider (SD 0.35 s men, 0.45 s women).</li>
+<li><strong>Ages 13–18:</strong> based on electronically timed 20-meter sprints in a 2026 school sample (<em>Frontiers in Sports and Active Living</em>), where 16-year-old boys averaged about 3.3 seconds and girls about 3.75 seconds. We converted 20 m to 40 yards with the velocity model below, which gives about 5.2–5.4 s for 16-year-old boys and 5.9–6.1 s for girls before allowing for untrained teens. Boys improve steadily through 18; girls level off after about 15. Ages 15, 16 and 17 are interpolated between age-group midpoints. Spreads are wider than for adults because maturation varies so much at these ages.</li>
+<li><strong>Ages 26–51+:</strong> no general-population 40 data exists for older adults. We used the decline seen in masters sprinters (roughly 0.6% slower per year) plus a larger allowance for lower activity, so these medians are deliberately conservative and the spreads widen with age.</li>
+<li><strong>Percentiles:</strong> each group is modeled as a bell curve around its median using the spread above. Your percentile is the share of that curve slower than you, capped at the 1st and 99th. All articles and calculators read the same numbers.</li>
+<li><strong>Trained athletes:</strong> older versions of our 16–17 tables put the 90th percentile near 4.5–4.65 s. That reflects trained football players, not the average teen, so those times now appear only in the athlete rows and position comparisons.</li>
+<li><strong>High school football:</strong> the largest published data set (McKay et al., 2020, 7,478 players) has its percentile tables behind a paywall. We have not bought access, so our position estimates are labeled as estimates.</li>
+</ul>
+<h3>100m and top-speed conversions</h3>
+<p>There is no validated published formula that converts a 40-yard dash to a 100m time, so we don't use a fixed multiplier. Instead we model a sprint the way biomechanics research does: speed rises toward a top speed along a curve. A time constant describes how quickly you reach that top speed. NFL Combine analysis puts it at about 0.77 seconds (Clark et al., 2019); we allow 0.77–1.0 s, since non-athletes accelerate less sharply. For 100m we add track reaction time (about 0.15 s, because track timing starts at the gun) and 0–10% speed loss over the last 50 meters. The result is a range, not a single number. A 5.00 s 40 corresponds to roughly 12.1–12.8 s for 100m and a top speed of about 19–20 mph. Faster runners get a smaller ratio between the two, because acceleration takes up less of their 100m. Converting a measured top speed back to a 40 uses the same model, so a higher top speed always means a faster estimated 40.</p>
 <h2>Hand Timing vs. Electronic Timing</h2>
 <p>How a 40 is timed changes the result more than most people expect, so we treat timing methods separately:</p>
 <ul>
@@ -127,7 +137,7 @@ permalink: "methodology/index.html"
 <p>Our sprint speed calculator converts times by distance only and does not apply a timing correction, so enter an electronic time there when you have one.</p>
 <h2>Estimates and Their Limits</h2>
 <ul>
-<li><strong>Speed conversions:</strong> mph and m/s figures from a 40-yard time are your average speed over the full distance. Your top speed is higher, because you start from zero. 100m times converted from a 40 are estimates.</li>
+<li><strong>Speed conversions:</strong> average speed is your 40 distance divided by your time. Top speed and 100m figures are estimated ranges from the velocity model described above.</li>
 <li><strong>Rim goals:</strong> the standing reach calculator uses a 10-foot rim with the bottom of the backboard at 9'6", a rim grab at about 10'3" and a dunk at about 10'6". With a wingspan entered, we add about half of the difference between wingspan and height to the 1.335 × height estimate.</li>
 <li><strong>Dunk calculations:</strong> we assume your hand must reach about 10 feet 6 inches, 6 inches above the rim. The vertical you need is that target minus your standing reach.</li>
 <li><strong>Strength-based predictions:</strong> squat-based vertical and sprint estimates show the typical result for athletes at your relative strength. Training age, technique, squat depth, bodyweight and genetics all change the real outcome.</li>

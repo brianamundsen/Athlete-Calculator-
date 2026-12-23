@@ -781,17 +781,14 @@ chart:
 <thead>
 <tr>
 <th>40-Yard Dash</th>
-<th>Equivalent 100m Time</th>
+<th>Estimated 100m Time</th>
 <th>Level</th>
 </tr>
 </thead>
 <tbody>
-<tr><td>5.0s</td><td>~13.6s</td><td>Recreational athlete</td></tr>
-<tr><td>4.7s</td><td>~12.8s</td><td>Good high school sprinter</td></tr>
-<tr><td>4.5s</td><td>~12.2s</td><td>Good college sprinter</td></tr>
-<tr class="fast"><td>4.3s</td><td>~11.7s</td><td>Competitive college / sub-elite</td></tr>
-<tr class="elite"><td>4.15s</td><td>~11.3s</td><td">Elite / Olympic qualifying range</td"></tr>
-<tr class="elite"><td>Under 4.0s</td><td>~10.8s</td><td>World-class sprinter</td></tr>
+{%- for r in sprint.trackRows %}
+<tr{% if loop.index > 4 %} class="elite"{% elif loop.index == 4 %} class="fast"{% endif %}><td>{{ r.t40 }}s</td><td>{{ r.t100 }}</td><td>{{ r.level }}</td></tr>
+{%- endfor %}
 </tbody>
 </table></div>
 <h3>Baseball</h3>
@@ -834,24 +831,24 @@ chart:
 <a href="#dash-age-17">Age 17</a>
 </div>
 <h3 id="dash-age-15">Age 15</h3>
-<p>The average 40-yard dash for a 15-year-old male is 5.4 to 5.8 seconds; for females it's 6.0 to 6.6 seconds. At 15 — sophomore year — recruiting is still mostly ahead of you, so this is the age to establish a clean baseline and start building.</p>
+<p>The average electronic 40-yard dash for a 15-year-old male in the general population is about {{ sprint.ages[15].male.average }}; for females it's about {{ sprint.ages[15].female.average }} (estimates — trained athletes are listed separately below). At 15 — sophomore year — recruiting is still mostly ahead of you, so this is the age to establish a clean baseline and start building.</p>
 <div class="pct-wrap">
 <div class="pct-title">40-Yard Dash Percentiles — 15-Year-Old Males</div>
-<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">Over 6.5s</div></div>
-<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">5.9–6.4s</div></div>
-<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">5.4–5.8s</div></div>
-<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">5.0–5.3s</div></div>
-<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">4.8–5.0s</div></div>
-<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">Under 4.8s</div></div>
+<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">{{ sprint.ages[15].male.ladder[0][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">{{ sprint.ages[15].male.ladder[1][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">{{ sprint.ages[15].male.ladder[2][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">{{ sprint.ages[15].male.ladder[3][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">{{ sprint.ages[15].male.ladder[4][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">{{ sprint.ages[15].male.ladder[5][1] }}</div></div>
 </div>
 <div class="pct-wrap">
 <div class="pct-title">40-Yard Dash Percentiles — 15-Year-Old Females</div>
-<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">Over 7.2s</div></div>
-<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">6.6–7.1s</div></div>
-<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">6.0–6.5s</div></div>
-<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">5.5–5.9s</div></div>
-<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">5.2–5.4s</div></div>
-<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">Under 5.2s</div></div>
+<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">{{ sprint.ages[15].female.ladder[0][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">{{ sprint.ages[15].female.ladder[1][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">{{ sprint.ages[15].female.ladder[2][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">{{ sprint.ages[15].female.ladder[3][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">{{ sprint.ages[15].female.ladder[4][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">{{ sprint.ages[15].female.ladder[5][1] }}</div></div>
 </div>
 <div class="table-scroll"><table class="data-table">
 <thead><tr><th>Position/Sport (Age 15)</th><th>Avg</th><th>Good</th><th>Elite</th><th>Soccer/BB Only</th></tr></thead>
@@ -864,28 +861,28 @@ chart:
 <tr><td>Soccer (Field Player)</td><td>5.15–5.35s</td><td>4.95–5.10s</td><td>Under 4.88s</td><td>5.8–6.1s</td></tr>
 <tr><td>Basketball (Guard)</td><td>5.05–5.25s</td><td>4.85–4.98s</td><td>Under 4.80s</td><td>5.6–5.9s</td></tr>
 <tr><td>Track (Sprinter)</td><td>4.88–5.08s</td><td>4.70–4.85s</td><td>Under 4.65s</td><td>5.3–5.6s</td></tr>
-<tr><td>General / Untrained</td><td>5.50–5.90s</td><td>5.10–5.40s</td><td>—</td><td>6.2–6.7s</td></tr>
+<tr><td>General / Untrained</td><td>{{ sprint.ages[15].male.average }}</td><td>{{ sprint.ages[15].male.good }}</td><td>—</td><td>{{ sprint.ages[15].female.average }}</td></tr>
 </tbody>
 </table></div>
 <h3 id="dash-age-16">Age 16</h3>
-<p>The average 40-yard dash for a 16-year-old male is 5.2 to 5.6 seconds; for females it's 5.8 to 6.4 seconds. Sophomore-to-junior year is when recruiting attention starts to build, and it's one of the highest-leverage training windows for speed development.</p>
+<p>The average electronic 40-yard dash for a 16-year-old male in the general population is about {{ sprint.ages[16].male.average }}; for females it's about {{ sprint.ages[16].female.average }} (estimates — trained athletes are listed separately below). Sophomore-to-junior year is when recruiting attention starts to build, and it's one of the highest-leverage training windows for speed development.</p>
 <div class="pct-wrap">
 <div class="pct-title">40-Yard Dash Percentiles — 16-Year-Old Males</div>
-<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">Over 6.1s</div></div>
-<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">5.7–6.0s</div></div>
-<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">5.2–5.6s</div></div>
-<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">4.9–5.1s</div></div>
-<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">4.7–4.85s</div></div>
-<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">Under 4.6s</div></div>
+<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">{{ sprint.ages[16].male.ladder[0][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">{{ sprint.ages[16].male.ladder[1][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">{{ sprint.ages[16].male.ladder[2][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">{{ sprint.ages[16].male.ladder[3][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">{{ sprint.ages[16].male.ladder[4][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">{{ sprint.ages[16].male.ladder[5][1] }}</div></div>
 </div>
 <div class="pct-wrap">
 <div class="pct-title">40-Yard Dash Percentiles — 16-Year-Old Females</div>
-<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">Over 7.0s</div></div>
-<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">6.4–6.9s</div></div>
-<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">5.8–6.3s</div></div>
-<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">5.3–5.7s</div></div>
-<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">5.0–5.2s</div></div>
-<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">Under 5.0s</div></div>
+<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">{{ sprint.ages[16].female.ladder[0][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">{{ sprint.ages[16].female.ladder[1][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">{{ sprint.ages[16].female.ladder[2][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">{{ sprint.ages[16].female.ladder[3][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">{{ sprint.ages[16].female.ladder[4][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">{{ sprint.ages[16].female.ladder[5][1] }}</div></div>
 </div>
 <div class="table-scroll"><table class="data-table">
 <thead><tr><th>Position/Sport (Age 16)</th><th>Avg</th><th>Good</th><th>Elite</th><th>Soccer/BB Only</th></tr></thead>
@@ -898,28 +895,28 @@ chart:
 <tr><td>Soccer (Field Player)</td><td>4.88–5.08s</td><td>4.68–4.82s</td><td>Under 4.68s</td><td>5.4–5.7s</td></tr>
 <tr><td>Basketball (Guard)</td><td>4.72–4.92s</td><td>4.60–4.72s</td><td>Under 4.58s</td><td>5.2–5.5s</td></tr>
 <tr><td>Track (Sprinter)</td><td>4.58–4.78s</td><td>4.45–4.58s</td><td>Under 4.42s</td><td>5.0–5.3s</td></tr>
-<tr><td>General / Untrained</td><td>5.20–5.60s</td><td>4.85–5.15s</td><td>—</td><td>5.8–6.4s</td></tr>
+<tr><td>General / Untrained</td><td>{{ sprint.ages[16].male.average }}</td><td>{{ sprint.ages[16].male.good }}</td><td>—</td><td>{{ sprint.ages[16].female.average }}</td></tr>
 </tbody>
 </table></div>
 <h3 id="dash-age-17">Age 17</h3>
-<p>The average 40-yard dash for a 17-year-old male is 5.0 to 5.4 seconds; for females it's 5.6 to 6.2 seconds. Junior year is the primary recruiting evaluation window for most sports, so a verified time at 17 carries the most weight with college scouts.</p>
+<p>The average electronic 40-yard dash for a 17-year-old male in the general population is about {{ sprint.ages[17].male.average }}; for females it's about {{ sprint.ages[17].female.average }} (estimates — trained athletes are listed separately below). Junior year is the primary recruiting evaluation window for most sports, so a verified time at 17 carries the most weight with college scouts.</p>
 <div class="pct-wrap">
 <div class="pct-title">40-Yard Dash Percentiles — 17-Year-Old Males</div>
-<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">Over 5.9s</div></div>
-<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">5.5–5.8s</div></div>
-<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">5.0–5.3s</div></div>
-<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">4.7–4.9s</div></div>
-<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">4.5–4.65s</div></div>
-<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">Under 4.5s</div></div>
+<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">{{ sprint.ages[17].male.ladder[0][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">{{ sprint.ages[17].male.ladder[1][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">{{ sprint.ages[17].male.ladder[2][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">{{ sprint.ages[17].male.ladder[3][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">{{ sprint.ages[17].male.ladder[4][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">{{ sprint.ages[17].male.ladder[5][1] }}</div></div>
 </div>
 <div class="pct-wrap">
 <div class="pct-title">40-Yard Dash Percentiles — 17-Year-Old Females</div>
-<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">Over 6.8s</div></div>
-<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">6.2–6.7s</div></div>
-<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">5.6–6.1s</div></div>
-<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">5.1–5.5s</div></div>
-<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">4.85–5.0s</div></div>
-<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">Under 4.85s</div></div>
+<div class="pct-row"><div class="pct-label">10th percentile (slow)</div><div class="pct-track"><div class="pct-fill" style="width:20%;background:#ff4d4d"></div></div><div class="pct-val">{{ sprint.ages[17].female.ladder[0][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">25th percentile</div><div class="pct-track"><div class="pct-fill" style="width:35%;background:#ff9000"></div></div><div class="pct-val">{{ sprint.ages[17].female.ladder[1][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">50th (Average)</div><div class="pct-track"><div class="pct-fill" style="width:50%;background:#ffd600"></div></div><div class="pct-val">{{ sprint.ages[17].female.ladder[2][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">75th percentile</div><div class="pct-track"><div class="pct-fill" style="width:68%;background:#9dff00"></div></div><div class="pct-val">{{ sprint.ages[17].female.ladder[3][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">90th percentile</div><div class="pct-track"><div class="pct-fill" style="width:82%;background:#aaff00"></div></div><div class="pct-val">{{ sprint.ages[17].female.ladder[4][1] }}</div></div>
+<div class="pct-row"><div class="pct-label">95th percentile (elite)</div><div class="pct-track"><div class="pct-fill" style="width:95%;background:#00cfff"></div></div><div class="pct-val">{{ sprint.ages[17].female.ladder[5][1] }}</div></div>
 </div>
 <div class="table-scroll"><table class="data-table">
 <thead><tr><th>Position/Sport (Age 17)</th><th>Avg</th><th>Good</th><th>Elite</th><th>Soccer/BB Only</th></tr></thead>
@@ -932,7 +929,7 @@ chart:
 <tr><td>Soccer (Field Player)</td><td>4.78–4.98s</td><td>4.58–4.72s</td><td>Under 4.58s</td><td>5.3–5.6s</td></tr>
 <tr><td>Basketball (Guard)</td><td>4.62–4.82s</td><td>4.50–4.62s</td><td>Under 4.48s</td><td>5.1–5.4s</td></tr>
 <tr><td>Track (Sprinter)</td><td>4.48–4.68s</td><td>4.35–4.48s</td><td>Under 4.32s</td><td>4.9–5.2s</td></tr>
-<tr><td>General / Untrained</td><td>5.10–5.50s</td><td>4.75–5.05s</td><td>—</td><td>5.8–6.3s</td></tr>
+<tr><td>General / Untrained</td><td>{{ sprint.ages[17].male.average }}</td><td>{{ sprint.ages[17].male.good }}</td><td>—</td><td>{{ sprint.ages[17].female.average }}</td></tr>
 </tbody>
 </table></div>
 <h2>How to Improve Your 40 Yard Dash Time</h2>

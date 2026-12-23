@@ -37,7 +37,7 @@ function optinAfterResults(d) {
 const cases = {
   'sprint-speed-calculator': { inputs: { 'val-40yd': '5.00' }, expect: d => {
       const c = d.getElementById('conversions-row').textContent.replace(/\s+/g, ' ');
-      assert.match(c, /5\.00s 40-Yard Dash /); assert.doesNotMatch(c, /40-Yard Dash \(est\.\)/); assert.match(c, /12\.50s 100m \(est\.\)/); assert.match(c, /16\.4 mph Avg Speed/);
+      assert.match(c, /5\.00s 40-Yard Dash /); assert.doesNotMatch(c, /40-Yard Dash \(est\.\)/); assert.match(c, /12\.1–12\.8s\s*100m \(est\.\)/); assert.match(c, /19\.3–20\.4\s*mph Top Speed \(est\.\)/); assert.match(c, /16\.4 mph Avg Speed/);
       assert.equal(d.getElementById('gauge-num').dataset.final, '80'); assert.equal(txt(d, 'verdict'), 'Excellent'); },
     share: /5\.00s 40-yard dash \(16\.4 mph average speed\), 80th percentile — "Excellent"/ },
   '40-yard-dash-calculator': { inputs: { t40: '4.80' }, expect: d => assert.notEqual(txt(d, 'verdict'), '—'), share: /4\.80s electronic 40, \d+(st|nd|rd|th) percentile/ },
@@ -76,9 +76,9 @@ await t('sprint: repeated calculations and all input modes', async () => {
   for (const v of ['5.00', '4.40', '6.20', '5.00']) { set(d, { 'val-40yd': v }); w.calculate(); }
   await wait(1400); assert.equal(d.getElementById('gauge-num').dataset.final, '80');
   w.setFormat('100m', d.querySelectorAll('.format-tab')[1]); set(d, { 'val-100m': '12.50' }); w.calculate();
-  assert.match(d.getElementById('conversions-row').textContent, /5\.00s/);
+  assert.match(d.getElementById('conversions-row').textContent, /5\.02s\s*40-Yard Dash \(est\.\)/, '12.50 100m → model 40: ' + d.getElementById('conversions-row').textContent.replace(/\s+/g, ' '));
   w.setFormat('mph', d.querySelectorAll('.format-tab')[2]); set(d, { 'val-mph': '19.3' }); w.calculate();
-  assert.match(d.getElementById('conversions-row').textContent, /4\.99s/, 'top speed 19.3 mph -> 4.99s 40 (avg speed = 85% of top)');
+  assert.match(d.getElementById('conversions-row').textContent, /5\.01–5\.23s\s*40-Yard Dash \(est\.\)/, d.getElementById("conversions-row").textContent.replace(/\s+/g, " "));
   w.setFormat('40yd', d.querySelectorAll('.format-tab')[0]); set(d, { 'val-40yd': '5,00' }); w.calculate();
   assert.match(d.getElementById('conversions-row').textContent, /16\.4/, 'comma decimal accepted');
   assert.deepEqual(errors, []);
@@ -143,9 +143,9 @@ await t('sprint: measured peak mph is kept and estimates are labeled', async () 
   const { w, d, shared } = await load('sprint-speed-calculator');
   w.setFormat('mph', d.querySelectorAll('.format-tab')[2]); set(d, { 'val-mph': '19.3' }); w.calculate(); await wait(1400);
   const c = d.getElementById('conversions-row').textContent.replace(/\s+/g, ' ');
-  assert.match(c, /19\.3 mph Peak \(measured\)/); assert.match(c, /4\.99s 40-Yard Dash \(est\.\)/);
+  assert.match(c, /19\.3 mph Peak \(measured\)/); assert.match(c, /5\.01–5\.23s\s*40-Yard Dash \(est\.\)/);
   assert.match(c, /100m \(est\.\)/); assert.match(c, /mph Avg Speed \(est\.\)/);
-  w.acShare(); assert.match(shared[0].text, /19\.3 mph measured top speed \(est\. 4\.99s 40-yard dash\)/);
+  w.acShare(); assert.match(shared[0].text, /19\.3 mph measured top speed \(est\. 5\.12s 40-yard dash\)/);
 });
 
 await t('reach: wingspan, vertical goals and metric mode', async () => {
@@ -516,7 +516,7 @@ await t('sprint: first comparison card is your age group median and refreshes on
   const { w, d } = await load('sprint-speed-calculator'); set(d, { 'val-40yd': '5.00' }); w.calculate();
   assert.match(d.getElementById('results').textContent, /Your Age Group \(19–25\)[\s\S]*?5\.30s/);
   d.getElementById('age').value = '51+'; d.getElementById('age').dispatchEvent(new w.Event('change'));
-  assert.match(d.getElementById('results').textContent, /Your Age Group \(51\+\)[\s\S]*?6\.50s/);
+  assert.match(d.getElementById('results').textContent, /Your Age Group \(51\+\)[\s\S]*?6\.80s/);
   assert.ok(+d.getElementById('gauge-num').dataset.final > 80);
   for (const f of ['sprint-speed-calculator', 'vertical-jump-percentile', 'broad-jump-sprint-speed-calculator']) assert.doesNotMatch(fs.readFileSync(`_site/${f}.html`, 'utf8'), /<span>Beginner<\/span>/, f);
 });
@@ -654,6 +654,41 @@ await t('smoke: measurements survive several hops (Reach → Wingspan → Reach 
   x = await follow(x, 0);                      // → dunk again: height and wingspan still there
   assert.equal(x.d.getElementById('height-ft').value, '5'); assert.equal(x.d.getElementById('height-in').value, '11'); assert.equal(x.d.getElementById('wingspan').value, '75');
   assert.equal(txt(x.d, 'stat-reach'), "8'1\"");
+});
+
+// ── Sprint velocity model ──
+const SM = new Function('return ' + SPRINT.modelSource)();
+await t('model: 100 m estimate is a range, not a fixed multiplier, and widens sensibly', async () => {
+  for (const t40 of [4.2, 4.5, 5.0, 5.5, 6.5]) {
+    const [lo, hi] = SM.t100Range(t40); assert.ok(lo < hi, `${t40}`); assert.ok(hi - lo > 0.4 && hi - lo < 1.2, `${t40} spread ${hi - lo}`);
+    assert.ok(Math.abs(lo / t40 - hi / t40) > 0.05, 'not a single multiplier');
+  }
+  const ratios = [4.3, 5.0, 6.0].map(t => SM.t100Mid(t) / t); assert.ok(ratios[0] < ratios[1] && ratios[1] < ratios[2], 'ratio grows for slower runners (longer acceleration share)');
+});
+await t('model: faster 40 → faster 100 m and higher top speed; higher top speed → faster 40', async () => {
+  let p100 = 0, pTop = 99;
+  for (let t = 4.1; t <= 7.0; t += 0.1) { const m = SM.t100Mid(t), v = SM.topSpeedRange(t)[0]; assert.ok(m > p100 && v < pTop, t.toFixed(1)); p100 = m; pTop = v; }
+  let p40 = 99; for (let mph = 12; mph <= 25; mph++) { const t = SM.t40FromTopMid(mph * 0.44704); assert.ok(t < p40, mph + ' mph'); p40 = t; }
+  for (const t of [4.4, 5.0, 6.0]) assert.ok(Math.abs(SM.t40From100(SM.t100Mid(t)) - t) < 0.005, 'round trip ' + t);
+});
+await t('model: NFL anchor — combine τ 0.77 s gives realistic top speeds', async () => {
+  const mph = SM.topSpeedRange(4.4).map(v => v * 2.23694); assert.ok(mph[0] > 21.5 && mph[0] < 23.5, mph.join());
+});
+await t('model: article track table and 40 calculator use the model', async () => {
+  const a = plain('average-40-yard-dash-times');
+  for (const r of SPRINT.trackRows) assert.ok(a.includes(`${r.t40}s ${r.t100} ${r.level}`), r.t40);
+  assert.doesNotMatch(a, /~13\.6s/);
+  const f = await loadUrl('40-yard-dash-calculator', '?t40=4.76');
+  assert.match(f.d.getElementById('results').textContent, /11\.5–12\.1s\s*100m \(est\.\)/);
+});
+await t('model: article age 15–17 ladders and general rows come from the shared data', async () => {
+  const a = plain('average-40-yard-dash-times');
+  for (const age of [15, 16, 17]) for (const [sex, word] of [['male', 'Males'], ['female', 'Females']]) {
+    const L = SPRINT.ages[age][sex].ladder;
+    assert.ok(a.includes(`40-Yard Dash Percentiles — ${age}-Year-Old ${word} ` + L.map(x => `${x[0]} ${x[1]}`).join(' ')), `${age} ${sex}`);
+    for (let i = 1; i < L.length; i++) assert.ok(parseFloat(L[i][1].replace(/[^\d.]/g, '')) < parseFloat(L[i - 1][1].replace(/[^\d.]/g, '')), 'ladder gets faster');
+  }
+  assert.ok(SPRINT.ages[16].male.median < SPRINT.ages[15].male.median && SPRINT.ages[17].male.median < SPRINT.ages[16].male.median, 'boys keep improving');
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');

@@ -895,7 +895,7 @@ function calculate() {
   const conv = [
     [t.toFixed(2) + 's', timing === 'hand' ? 'Electronic Equiv.' : 'Electronic 40'],
     [mph(t).toFixed(1), 'Avg mph'],
-    [(t * 2.5).toFixed(1) + 's', '100m Equiv.'],
+    [window.AC_SPRINT_MODEL.t100Range(t).map(x => x.toFixed(1)).join('–') + 's', '100m (est.)'],
   ];
   if (speedScore) conv.push([speedScore.toFixed(1), 'Speed Score']);
   document.getElementById('conversions-row').innerHTML = conv.map(([val, label]) =>

@@ -249,6 +249,8 @@
 {% endif %}
 {%- if page.fileSlug in site.calculators %}
 <script>
+/* Shared sprint velocity model (src/_data/sprint.js → modelSource): 40 ⇄ 100 m and top speed conversions. */
+window.AC_SPRINT_MODEL = {{ sprint.modelSource | safe }};
 /* Shared standing-reach model (Standing Reach + Can I Dunk). One source of truth. */
 window.AC_REACH={
   RATIO:1.335, WS_FACTOR:0.5, BACKBOARD:114, RIM:120, GRAB:123, DUNK:126,

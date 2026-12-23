@@ -811,7 +811,7 @@ permalink: "sprint-speed-calculator/index.html"
 </div>
 </div><script>
 let currentFormat = '40yd';
-const TOP_TO_AVG = 0.85;
+const SM = window.AC_SPRINT_MODEL;  // shared velocity-curve model (see methodology)
 const RANGES = { '40yd': [3.5, 10], '100m': [9, 25], 'mph': [6, 30] };
 function parseNum(v) { return parseFloat(String(v || '').trim().replace(',', '.')); }
 
@@ -827,13 +827,13 @@ function setFormat(fmt, btn) {
 // All internal calcs use 40yd seconds as base (lower = faster = better)
 function to40yd(val, fmt) {
   if (fmt === '40yd') return val;
-  if (fmt === '100m') return val * (36.576 / 91.44);
-  // Top speed -> 40 time: average 40-yd velocity is ~85% of max velocity (athlete accelerates from zero)
-  if (fmt === 'mph')  return 36.576 / (val * 0.44704 * TOP_TO_AVG);
+  // 100 m and top speed are converted with the velocity-curve model (midpoint of its estimate range).
+  if (fmt === '100m') return SM.t40From100(val);
+  if (fmt === 'mph')  return SM.t40FromTopMid(val * 0.44704);
 }
 
 function getMph(t40)  { return (36.576 / t40) * 2.23694; }
-function get100m(t40) { return t40 * (91.44 / 36.576); }
+function get100m(t40) { return SM.t100Mid(t40); }
 function getMs(t40)   { return 36.576 / t40; }
 
 
@@ -945,13 +945,16 @@ function calculate() {
       <div class="conv-label">${label}</div>
     </div>`;
   let cells = '';
+  const r100 = SM.t100Range(t40), rTop = SM.topSpeedRange(t40).map(v => v * 2.23694);
+  const span = (a, d, u) => `${a[0].toFixed(d)}–${a[1].toFixed(d)}${u}`;
   if (currentFormat === 'mph') cells += cell(rawVal.toFixed(1), 'mph Peak (measured)');
-  cells += cell(t40.toFixed(2) + 's', '40-Yard Dash' + est('40yd'));
-  cells += cell(t100.toFixed(2) + 's', '100m' + est('100m'));
+  if (currentFormat === 'mph') { const r40 = SM.t40FromTop(rawVal * 0.44704); cells += cell(span(r40, 2, 's'), '40-Yard Dash (est.)'); }
+  else cells += cell(t40.toFixed(2) + 's', '40-Yard Dash' + est('40yd'));
+  cells += currentFormat === '100m' ? cell(rawVal.toFixed(2) + 's', '100m') : cell(span(r100, 1, 's'), '100m (est.)');
+  if (currentFormat !== 'mph') cells += cell(span(rTop, 1, ''), 'mph Top Speed (est.)');
   cells += cell(mph.toFixed(1), 'mph Avg Speed' + (currentFormat === 'mph' ? ' (est.)' : ''));
-  if (currentFormat !== 'mph') cells += cell(ms.toFixed(2), 'm/s Avg');
   document.getElementById('conversions-row').innerHTML = cells;
-  window.acSprint = { format: currentFormat, raw: rawVal, t40: t40, t100: t100, mph: mph };
+  window.acSprint = { format: currentFormat, raw: rawVal, t40: t40, t100: t100, t100r: r100, top: rTop, mph: mph };
 
   // ── GAUGE ──
   const gaugeNum  = document.getElementById('gauge-num');
