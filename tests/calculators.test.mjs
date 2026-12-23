@@ -520,6 +520,14 @@ await t('sprint: first comparison card is your age group median and refreshes on
   assert.ok(+d.getElementById('gauge-num').dataset.final > 80);
   for (const f of ['sprint-speed-calculator', 'vertical-jump-percentile', 'broad-jump-sprint-speed-calculator']) assert.doesNotMatch(fs.readFileSync(`_site/${f}.html`, 'utf8'), /<span>Beginner<\/span>/, f);
 });
+await t('scale: "Elite territory" tip only appears at the Elite tier (90th+)', async () => {
+  for (const [slug, inp, hi] of [['sprint-speed-calculator', { 'val-40yd': '5.00' }, { 'val-40yd': '4.70' }], ['vertical-jump-percentile', { jump: '26' }, { jump: '32' }]]) {
+    const a = await load(slug); set(a.d, inp); a.w.calculate(); assert.ok(+a.d.getElementById('gauge-num').dataset.final < 90);
+    assert.doesNotMatch(a.d.getElementById('results').textContent, /Elite territory/, slug + ' below 90');
+    const b = await load(slug); set(b.d, hi); b.w.calculate(); assert.ok(+b.d.getElementById('gauge-num').dataset.final >= 90);
+    assert.match(b.d.getElementById('results').textContent, /Elite territory/, slug + ' at 90+');
+  }
+});
 await t('carryover: 4.76, 4.78 and 4.52 keep their hundredths between calculators', async () => {
   for (const t40 of ['4.76', '4.78', '4.52']) {
     const a = await load('sprint-speed-calculator'); set(a.d, { 'val-40yd': t40 }); a.w.calculate();
