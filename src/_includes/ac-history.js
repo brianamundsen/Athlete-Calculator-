@@ -32,6 +32,7 @@
     }
     return String(v);
   }
+  function ord(n) { n = Math.round(+n); var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function day(iso) { var d = new Date(iso); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function dateLabel(iso, short) {
     var d = new Date(iso);
@@ -198,7 +199,7 @@
     s += '<text x="' + (W - R) + '" y="' + (H - 6) + '" class="ac-hc-ax" text-anchor="end">' + esc(dateLabel(list[list.length - 1].d, true)) + '</text>';
     s += '<polyline points="' + pts + '" class="ac-hc-line"/>';
     list.forEach(function (e, i) {
-      var lab = dateLabel(e.d) + ': ' + fmt(e.val, rec.cu, u) + (e.pct != null ? ' · ' + Math.round(e.pct) + 'th pct' : '');
+      var lab = dateLabel(e.d) + ': ' + fmt(e.val, rec.cu, u) + (e.pct != null ? ' · ' + ord(e.pct) + ' percentile' : '');
       s += '<g class="ac-hc-pt" tabindex="0" data-tip="' + esc(lab) + '"><circle cx="' + x(i).toFixed(1) + '" cy="' + y(e.val).toFixed(1) + '" r="13" class="ac-hc-hit"/>' +
         '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(e.val).toFixed(1) + '" r="4.5" class="ac-hc-dot"/><title>' + esc(lab) + '</title></g>';
     });
@@ -302,7 +303,7 @@
       list.slice().reverse().forEach(function (e) {
         var bits = (e.inputs || []).filter(function (x) { return x[1]; }).map(function (x) { return esc(x[0]) + ': ' + esc(x[1]); }).join(' · ');
         var res = (e.results || []).map(function (x) { return esc(x[0]) + ' ' + esc(x[1]) + (x[2] ? ' <span class="ac-kind ac-kind--' + x[2] + ' ac-kind--sm">' + KIND[x[2]] + '</span>' : ''); }).join(' · ');
-        h += '<li data-id="' + esc(e.id) + '"><div class="ac-mr-main"><strong>' + esc(fmt(e.val, e.cu, e.u)) + '</strong>' + (e.pct != null ? '<span class="ac-mr-pct">' + Math.round(e.pct) + 'th percentile</span>' : '') +
+        h += '<li data-id="' + esc(e.id) + '"><div class="ac-mr-main"><strong>' + esc(fmt(e.val, e.cu, e.u)) + '</strong>' + (e.pct != null ? '<span class="ac-mr-pct">' + ord(e.pct) + ' percentile</span>' : '') +
           (e.tier ? '<span class="ac-mr-tier">' + esc(e.tier) + '</span>' : '') + '<button type="button" class="ac-mr-del" data-del="' + esc(e.id) + '" aria-label="Delete result from ' + esc(dateLabel(e.d)) + '">Delete</button></div>' +
           '<div class="ac-mr-meta">' + esc(dateLabel(e.d)) + ' · benchmarks v' + esc(e.bv) + (e.u === 'metric' ? ' · metric' : '') + '</div>' +
           (bits ? '<div class="ac-mr-meta">' + bits + '</div>' : '') + (res ? '<div class="ac-mr-meta">' + res + '</div>' : '') + '</li>';

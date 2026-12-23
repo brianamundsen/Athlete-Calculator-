@@ -821,7 +821,8 @@ await t('my results: lists saved results, deletes one, clears all, empty state',
   assert.equal(d.querySelectorAll('.ac-mr-group').length, 2);
   assert.match(root(), /Vertical Jump Percentile Vertical jump Measured Latest 27\.0" Personal best 27\.0" Since first \+12\.5% better/);
   assert.ok(d.querySelector('.ac-mr-group .ac-hc-svg'), 'chart with 3 sessions');
-  assert.match(root(), /80th percentile/); assert.match(root(), /benchmarks v2026\.12/);
+  assert.match(root(), /80th percentile/);
+  assert.doesNotMatch(root(), /\d(1th|2th|3th) percentile/); assert.match(root(), /benchmarks v2026\.12/);
   d.querySelector('[data-del]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   assert.equal(hist(w).length, 3); assert.equal(d.querySelectorAll('.ac-mr-list li').length, 3);
   d.getElementById('ac-mr-clear').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -833,6 +834,12 @@ await t('my results: clear all respects cancel', async () => {
   const { w, d } = await load('my-results', { seed, confirm: false });
   d.getElementById('ac-mr-clear').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   assert.equal(hist(w).length, 1);
+});
+await t('my results: percentile ordinals read correctly', async () => {
+  const seed = [72, 51, 63, 11, 12].map((p, i) => old({ c: 'vertical-jump-percentile', k: 'vertical', label: 'Vertical jump', kind: 'measured', val: 20 + i, cu: 'in', better: 'higher', bv: '2026.12', grp: '', pct: p, d: `2026-06-0${i + 1}T12:00:00.000Z` }));
+  const { d } = await load('my-results', { seed }); const x = spaced(d.getElementById('ac-myresults'));
+  for (const o of ['72nd', '51st', '63rd', '11th', '12th']) assert.match(x, new RegExp(o + ' percentile'));
+  assert.doesNotMatch(x, /(?<!1)[123]th percentile/);
 });
 await t('my results: corrupt storage does not break pages', async () => {
   const { d, errors } = await load('my-results', { seed: '{not json' });
