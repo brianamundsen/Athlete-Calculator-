@@ -1,0 +1,53 @@
+{#- Compact in-article calculator. Set miniType = "vertical" or "sprint" before including. Uses the same shared data as the full calculators. -#}
+{%- set isV = miniType == "vertical" -%}
+{%- set bands = benchmarks.vertical.bands if isV else sprint.general -%}
+{%- set defBand = benchmarks.vertical.defaultBand if isV else sprint.defaultBand -%}
+<div class="mini-calc" id="mini-calc" data-type="{{ miniType }}">
+<div class="mini-calc-title">{{ "Rank Your Vertical Jump" if isV else "Rank Your 40-Yard Dash" }}</div>
+<div class="mini-calc-row">
+<label>Age<select id="mc-age">{% for b in bands %}<option value="{{ b.id }}"{% if b.id == defBand %} selected{% endif %}>{{ b.label | replace(" years", "") }}</option>{% endfor %}</select></label>
+<label>Sex<select id="mc-sex"><option value="male">Male</option><option value="female">Female</option></select></label>
+<label>{{ "Vertical (in)" if isV else "40 time (s, electronic)" }}<input id="mc-val" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="{{ 'e.g. 24' if isV else 'e.g. 5.00' }}"></label>
+</div>
+<button type="button" class="mini-calc-btn" id="mc-go">Calculate My Ranking →</button>
+<div class="mini-calc-out" id="mc-out" role="status" aria-live="polite"></div>
+</div>
+<style>
+.mini-calc{margin:1.5rem 0;padding:1.1rem;border:1px solid var(--accent,#aaff00);border-radius:12px;background:var(--surface,#0d1218)}
+.mini-calc-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.3rem;text-transform:uppercase;margin-bottom:.7rem}
+.mini-calc-row{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:.6rem}
+.mini-calc-row label{display:flex;flex-direction:column;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mid,#8a96a4);gap:.3rem}
+.mini-calc-row select,.mini-calc-row input{font-size:1rem;padding:.6rem;border-radius:8px;border:1px solid var(--border,#1e2832);background:var(--bg,#080c10);color:var(--text,#e8edf2);min-width:0}
+.mini-calc-btn{margin-top:.8rem;width:100%;padding:.8rem;border:0;border-radius:9px;background:var(--accent,#aaff00);color:#080c10;font-weight:800;font-size:1rem;cursor:pointer}
+.mini-calc-out:empty{display:none}.mini-calc-out{margin-top:.9rem;font-size:.95rem;line-height:1.5}
+.mini-calc-out .mc-big{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.6rem;color:var(--accent,#aaff00)}
+.mini-calc-out a{color:var(--accent,#aaff00)}
+@media(max-width:560px){.mini-calc-row{grid-template-columns:1fr 1fr}.mini-calc-row label:last-child{grid-column:1/-1}}
+</style>
+<script>
+(function(){
+  var TYPE = "{{ miniType }}";
+  var V = {{ benchmarks.vertical | dump | safe }}, S = {{ sprint.general | dump | safe }};
+  var SCALE = [[10,'Well Below Average'],[25,'Below Average'],[40,'Low Average'],[60,'Average'],[75,'Above Average'],[90,'Excellent'],[97,'Elite'],[101,'Exceptional — Top 3%']];
+  function phi(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
+  // Same math as the full calculators (vertical-jump-percentile / sprint-speed-calculator).
+  function vertPct(x,sex,age){var b=V.norms[sex][age],P=V.pcts;if(x<=b[0])return P[0]*(x/b[0]);if(x>=b[b.length-1])return Math.min(99.5,95+(x-b[b.length-1])*0.5);
+    for(var i=0;i<b.length-1;i++)if(x>=b[i]&&x<b[i+1])return P[i]+(x-b[i])/(b[i+1]-b[i])*(P[i+1]-P[i]);return 50;}
+  function sprPct(t,sex,age){var g=S.filter(function(b){return b.id===age;})[0][sex];return Math.max(1,Math.min(99,phi((g.median-t)/g.sd)*100));}
+  function ord(n){var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+  window.acMiniCalc=function(){
+    var age=document.getElementById('mc-age').value,sex=document.getElementById('mc-sex').value,raw=String(document.getElementById('mc-val').value||'').trim().replace(',','.'),x=parseFloat(raw),out=document.getElementById('mc-out');
+    var ok=TYPE==='vertical'?(x>0&&x<=60):(x>=3.8&&x<=12);
+    if(!ok){out.innerHTML='Enter '+(TYPE==='vertical'?'a vertical jump in inches (e.g. 24).':'an electronic 40 time in seconds (e.g. 5.00).');return null;}
+    var pct=Math.round(TYPE==='vertical'?vertPct(x,sex,age):sprPct(x,sex,age)),label=SCALE.filter(function(s){return pct<s[0];})[0][1];
+    var ageLbl=document.getElementById('mc-age').selectedOptions[0].textContent,who=(sex==='male'?'males':'females')+' aged '+ageLbl;
+    var full=TYPE==='vertical'?'/vertical-jump-percentile?v='+x+'&age='+encodeURIComponent(age)+'&sex='+sex:'/sprint-speed-calculator?t40='+x.toFixed(2)+'&age='+encodeURIComponent(age)+'&sex='+sex;
+    out.innerHTML='<span class="mc-big">'+ord(pct)+' percentile · '+label+'</span><br>Estimated against untrained '+who+'. <a href="'+full+'" data-mini="'+TYPE+'">See your full breakdown and comparisons →</a>';
+    if(window.gtag)gtag('event','mini_calc_use',{calculator:TYPE,percentile:pct});
+    return {pct:pct,label:label,href:full};
+  };
+  document.getElementById('mc-go').addEventListener('click',window.acMiniCalc);
+  document.getElementById('mc-val').addEventListener('keydown',function(e){if(e.key==='Enter')window.acMiniCalc();});
+  document.getElementById('mc-out').addEventListener('click',function(e){var a=e.target.closest('a[data-mini]');if(a&&window.gtag)gtag('event','mini_calc_full_click',{calculator:TYPE});});
+})();
+</script>

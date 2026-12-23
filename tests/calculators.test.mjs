@@ -563,6 +563,42 @@ await t('units: broad jump, squat and 1RM convert values and refresh on unit swi
   { const { w, d } = await load('one-rep-max-calculator'); set(d, { w: '225', reps: '5', bw: '200' }); w.calculate();
     d.querySelectorAll('.format-tab')[1].click(); assert.equal(d.getElementById('w').value, '102.1'); assert.match(txt(d, 'orm-big'), /kg$/); }
 });
+
+// ── In-article mini calculators ──
+async function mini(slug, vals) {
+  const { w, d } = await load(slug);
+  if (vals.age) d.getElementById('mc-age').value = vals.age; if (vals.sex) d.getElementById('mc-sex').value = vals.sex;
+  d.getElementById('mc-val').value = vals.v; d.getElementById('mc-go').click(); return { w, d, out: d.getElementById('mc-out') };
+}
+await t('mini: vertical article — same result as the full calculator, link prefills age/sex', async () => {
+  for (const [v, age, sex] of [['24', '19-25', 'male'], ['14', '13-14', 'male'], ['18', '17-18', 'female'], ['12', '51+', 'female']]) {
+    const m = await mini('good-vertical-jump-by-age', { v, age, sex });
+    const href = m.out.querySelector('a').getAttribute('href');
+    const full = await loadUrl('vertical-jump-percentile', href.split('vertical-jump-percentile')[1]);
+    assert.equal(full.d.getElementById('age').value, age); assert.equal(full.d.getElementById('gender').value, sex); assert.equal(full.d.getElementById('jump').value, v);
+    const pct = full.d.getElementById('gauge-num').dataset.final, label = txt(full.d, 'verdict');
+    assert.match(m.out.textContent, new RegExp(`^${pct}(st|nd|rd|th) percentile · ${label}`), `${v}" ${age} ${sex}`);
+  }
+});
+await t('mini: 40 article — same result as the full calculator, hundredths kept', async () => {
+  for (const [v, age, sex] of [['5.00', '19-25', 'male'], ['4.76', '17-18', 'male'], ['6.12', '19-25', 'female'], ['6.50', '51+', 'male']]) {
+    const m = await mini('average-40-yard-dash-times', { v, age, sex });
+    const href = m.out.querySelector('a').getAttribute('href');
+    const full = await loadUrl('sprint-speed-calculator', href.split('sprint-speed-calculator')[1]);
+    assert.equal(full.d.getElementById('age').value, age); assert.equal(full.d.getElementById('gender').value, sex); assert.equal(full.d.getElementById('val-40yd').value, v);
+    const pct = full.d.getElementById('gauge-num').dataset.final, label = txt(full.d, 'verdict');
+    assert.match(m.out.textContent, new RegExp(`^${pct}(st|nd|rd|th) percentile · ${label}`), `${v}s ${age} ${sex}`);
+  }
+});
+await t('mini: placed right after the quick answer; bad input gives a message; bad age param ignored', async () => {
+  for (const f of ['good-vertical-jump-by-age', 'average-40-yard-dash-times']) {
+    const h = plain(f); const qa = h.indexOf('Quick answer'), mc = h.indexOf('Calculate My Ranking'), h2 = h.indexOf('NFL Combine 40 Yard Dash Times by Position') > 0 && f.startsWith('average') ? h.indexOf('NFL Combine 40 Yard Dash Times by Position') : h.indexOf('The Short Answer by Age Group');
+    assert.ok(qa > 0 && qa < mc && mc < h2, f + ' order');
+    const m = await mini(f, { v: 'abc' }); assert.match(m.out.textContent, /^Enter /); assert.equal(m.out.querySelector('a'), null);
+  }
+  const x = await loadUrl('vertical-jump-percentile', '?v=24&age=99-100&sex=robot');
+  assert.equal(x.d.getElementById('age').value, '19-25'); assert.equal(x.d.getElementById('gender').value, 'male');
+});
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');
 });

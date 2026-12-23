@@ -331,6 +331,8 @@ window.AC_REACH={
     var f=window.calculate;
     if(typeof f==='function'&&!f.__acStub&&!f.__acNext){var w=function(){var r=f.apply(this,arguments);try{render();}catch(e){}return r;};w.__acNext=true;window.calculate=w;}
     var p=new URLSearchParams(location.search),q={};['h','ws','v','t40'].forEach(function(k){var x=parseFloat(p.get(k));if(x>0)q[k]=x;});
+    // Optional age group / sex (from the in-article mini calculators); only accepted if it matches an existing option.
+    [['age','age'],['sex','gender']].forEach(function(k){var v=p.get(k[0]),el=document.getElementById(k[1]);if(v&&el&&[].some.call(el.options,function(o){return o.value===v;}))el.value=v;});
     if(FILL[slug]&&Object.keys(q).length){try{FILL[slug](q);window.calculate();}catch(e){}}
   });
 })();
