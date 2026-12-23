@@ -858,6 +858,62 @@ await t('home: calculator cards label measured, modeled and estimated data and m
   assert.doesNotMatch(h, /4 age groups/); assert.doesNotMatch(h, /Auto-converts all speed formats/);
   assert.match(h, /7 age groups, ages 13 to 51\+/);
 });
+
+// ── Share cards ──
+for (const [slug, c] of Object.entries(cases)) {
+  await t(`card: ${slug} builds story and square cards from the result`, async () => {
+    const { w, d, errors } = await load(slug);
+    set(d, c.inputs); w.calculate(); await wait(1400);
+    if (slug === 'can-i-dunk-calculator') set(d, { 'vertical-in': '30' }), w.calculate(), await wait(100);
+    assert.ok([...d.querySelectorAll('button')].some(b => /Create Share Card/.test(b.textContent)), 'button present');
+    const data = w.acCard.data(); assert.ok(!data.err, data.err);
+    const rec = w.acHistory.current();
+    assert.equal(data.kind, rec.kind); assert.ok(data.value && data.label && data.calc && data.url === 'athletecalculator.com/' + slug);
+    assert.ok(data.results.length <= 3);
+    for (const key of ['story', 'square']) {
+      const [W, H] = w.acCard.SIZES[key], ops = w.acCard.plan(data, key), texts = ops.filter(o => o.t === 'text').map(o => o.text);
+      assert.ok(texts.includes(data.value), 'big value'); assert.ok(texts.includes(data.url), 'site url');
+      assert.ok(ops.some(o => o.t === 'pill' && o.text === data.kindLabel), 'measured/estimated/modeled label');
+      if (data.pct != null) { assert.ok(texts.includes(String(data.pct)) && texts.includes('EST. PERCENTILE')); assert.ok(ops.some(o => o.t === 'gauge' && o.pct === data.pct)); }
+      for (const o of ops) { const y = o.y != null ? o.y : 0; assert.ok(y >= 0 && y <= H, `${o.t} inside ${key} card (y=${y})`); if (o.x != null) assert.ok(o.x >= 0 && o.x <= W); }
+      for (const o of ops.filter(o => o.t === 'row')) assert.ok(o.label && o.value, 'rows have label and value');
+    }
+    assert.deepEqual(errors, []);
+  });
+}
+await t('card: estimated outputs are marked on the card; inputs never say "Not sure"', async () => {
+  const { w, d } = await load('broad-jump-sprint-speed-calculator');
+  set(d, { 'bj-ft': '9', 'bj-in': '4' }); w.calculate(); await wait(100);
+  const r = w.acCard.data().results;
+  assert.deepEqual([...r.map(x => x[0])], ['Predicted 40 (est.)', 'Predicted speed (est.)']);
+  const o = await load('one-rep-max-calculator'); set(o.d, { w: '275', reps: '4', bw: '190' }); o.w.calculate(); await wait(100);
+  const od = o.w.acCard.data(); assert.equal(od.kindLabel, 'ESTIMATED'); assert.deepEqual([...od.results[0]], ['Set', '275 lb × 4 reps']);
+});
+await t('card: shows personal best / change vs last saved test', async () => {
+  const { w, d } = await load('sprint-speed-calculator');
+  set(d, { 'val-40yd': '5.10' }); w.calculate(); await wait(60); d.getElementById('ac-hist-save').click();
+  set(d, { 'val-40yd': '4.95' }); w.calculate(); await wait(60);
+  assert.equal(w.acCard.data().compare, 'New personal best');
+  set(d, { 'val-40yd': '5.20' }); w.calculate(); await wait(60);
+  assert.equal(w.acCard.data().compare, '−2.0% worse vs last test');
+});
+await t('card: asks for a result first, and for a vertical on Can I Dunk', async () => {
+  const { w } = await load('vertical-jump-percentile');
+  assert.match(w.acCard.data().err, /Calculate your result first/);
+  const k = await load('can-i-dunk-calculator'); set(k.d, { 'height-ft': '6', 'height-in': '0' }); k.w.calculate(); await wait(100);
+  assert.match(k.w.acCard.data().err, /Add your vertical jump to make a share card/);
+});
+await t('card: modal opens, switches format, closes; degrades without canvas', async () => {
+  const { w, d, errors } = await load('vertical-jump-percentile');
+  set(d, { jump: '28' }); w.calculate(); await wait(100);
+  await w.acCard();
+  const m = d.getElementById('ac-card'); assert.ok(m.classList.contains('open'));
+  assert.match(d.getElementById('ac-card-msg').textContent, /can’t draw images|Drawing/, 'jsdom has no canvas: friendly message');
+  d.querySelector('[data-card=square]').click(); await wait(20);
+  assert.ok(d.querySelector('[data-card=square]').classList.contains('on'));
+  d.querySelector('[data-card=close]').click(); assert.ok(!m.classList.contains('open'));
+  assert.deepEqual(errors, []);
+});
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');
 });

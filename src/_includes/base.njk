@@ -394,6 +394,9 @@ window.AC_REACH={
 <script>
 {%- if page.fileSlug == "my-results" %}window.AC_HIST_CFG = {{ site.history | dump | safe }};{% endif %}
 {% include "ac-history.js" %}
+{%- if page.fileSlug in site.calculators %}
+{% include "ac-sharecard.js" %}
+{%- endif %}
 </script>
 <style>.ac-hist{margin:1.5rem 0 0;padding:1rem;border:1px solid var(--border,#1e2832);border-radius:12px;background:var(--surface,#0d1218);text-align:left}
 .ac-hist-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.75rem}
@@ -421,6 +424,20 @@ window.AC_REACH={
 .ac-hc-dot{fill:#aaff00;stroke:#0d1218;stroke-width:2}.ac-hc-hit{fill:transparent;cursor:pointer}
 .ac-hc-pt.on .ac-hc-dot,.ac-hc-pt:hover .ac-hc-dot,.ac-hc-pt:focus .ac-hc-dot{r:6}
 .ac-hc-pt:focus{outline:none}
+.ac-card-wrap{position:fixed;inset:0;z-index:1000;background:rgba(4,6,8,.86);display:none;align-items:center;justify-content:center;padding:12px}
+.ac-card-wrap.open{display:flex}
+.ac-card-box{width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;background:#0f1419;border:1px solid #1e2832;border-radius:16px;padding:14px;gap:10px;color:#e8edf2;font-family:'DM Sans',sans-serif}
+.ac-card-top{display:flex;justify-content:space-between;align-items:center}.ac-card-top strong{font-size:1rem}
+.ac-card-x{background:none;border:0;color:#8a96a4;font-size:1.2rem;min-width:44px;min-height:44px;cursor:pointer}
+.ac-card-tabs{display:flex;gap:6px}.ac-card-tabs button{flex:1;min-height:42px;border-radius:9px;border:1px solid #1e2832;background:none;color:#8a96a4;font-weight:700;cursor:pointer}
+.ac-card-tabs button.on{border-color:#aaff00;color:#aaff00;background:rgba(170,255,0,.08)}
+.ac-card-prev{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.ac-card-prev img{display:block;max-width:100%;max-height:58vh;border-radius:10px;border:1px solid #1e2832}
+.ac-card-msg{margin:0;padding:1rem;text-align:center;color:#8a96a4;font-size:.92rem}
+.ac-card-btns{display:flex;gap:8px}.ac-card-btns button{flex:1;min-height:48px;border-radius:10px;border:0;font-weight:800;font-size:1rem;cursor:pointer}
+#ac-card-share{background:#aaff00;color:#080c10}#ac-card-dl{background:rgba(170,255,0,.12);color:#aaff00}
+.ac-card-wrap.is-err .ac-card-btns,.ac-card-wrap.is-err .ac-card-tabs{display:none}
+.ac-card-note{margin:0;text-align:center;font-size:.75rem;color:#5a6470}
 .ac-hc-tip{margin-top:.3rem;font-size:.8rem;color:var(--text,#e8edf2);min-height:1.2em}
 @media (max-width:420px){.ac-hist-row{grid-template-columns:1fr}.ac-hist-row em{grid-column:1}}</style>
 {%- endif %}
@@ -435,7 +452,7 @@ window.AC_REACH={
 {%- set acUpdated = page | lastUpdated(updated) -%}
 {%- set acByline -%}<div class="ac-byline{% if acIsCalc %} ac-byline--center{% endif %}">{% if acIsCalc %}<span>Benchmarks reviewed by <a href="/about#author">{{ site.author.name }}</a>, {{ site.author.role }}</span><span><a href="/methodology">How we calculate this</a></span>{% else %}<span>By <a href="/about#author">{{ site.author.name }}</a>, {{ site.author.role }}</span>{% endif %}{% if acUpdated %}<span>Updated <time datetime="{{ acUpdated | isoDate }}">{{ acUpdated | readableDate }}</time></span>{% endif %}</div>{%- endset -%}
 {%- set acPro = site.proLinks[acSlug] if acIsCalc else null -%}
-{%- set acProBlock -%}{% if acIsCalc %}{% if page.fileSlug == "wingspan-calculator" %}<p class="ac-retest" style="max-width:720px;margin:1.5rem auto 0;padding:0.9rem 1.1rem;border:1px solid var(--border,#1e2832);border-radius:10px;font-size:0.88rem;line-height:1.5;color:var(--text-mid,#8a96a4)"><strong style="color:var(--accent,#aaff00)">When to remeasure:</strong> Adult wingspan doesn't change with training, so one accurate measurement is enough. Measure twice, back flat against a wall, and use the longer number. If you're still growing, remeasure every 3–6 months — arm length and height don't always grow at the same rate, so your ape index can shift during growth spurts.</p>{% else %}<p class="ac-retest" style="max-width:720px;margin:1.5rem auto 0;padding:0.9rem 1.1rem;border:1px solid var(--border,#1e2832);border-radius:10px;font-size:0.88rem;line-height:1.5;color:var(--text-mid,#8a96a4)"><strong style="color:var(--accent,#aaff00)">When to retest:</strong> Test again every 6–8 weeks under the same conditions (same surface, warm-up and timing method) so your results are comparable. Bookmark this page to track your progress.</p>{% endif %}<div class="ac-share" style="text-align:center;margin:1rem auto 0"><button type="button" onclick="acShare()" style="background:var(--accent,#aaff00);color:#080c10;border:0;border-radius:8px;padding:0.75rem 1.4rem;font-weight:800;font-size:0.95rem;cursor:pointer">Share My Results ↗</button></div><script>
+{%- set acProBlock -%}{% if acIsCalc %}{% if page.fileSlug == "wingspan-calculator" %}<p class="ac-retest" style="max-width:720px;margin:1.5rem auto 0;padding:0.9rem 1.1rem;border:1px solid var(--border,#1e2832);border-radius:10px;font-size:0.88rem;line-height:1.5;color:var(--text-mid,#8a96a4)"><strong style="color:var(--accent,#aaff00)">When to remeasure:</strong> Adult wingspan doesn't change with training, so one accurate measurement is enough. Measure twice, back flat against a wall, and use the longer number. If you're still growing, remeasure every 3–6 months — arm length and height don't always grow at the same rate, so your ape index can shift during growth spurts.</p>{% else %}<p class="ac-retest" style="max-width:720px;margin:1.5rem auto 0;padding:0.9rem 1.1rem;border:1px solid var(--border,#1e2832);border-radius:10px;font-size:0.88rem;line-height:1.5;color:var(--text-mid,#8a96a4)"><strong style="color:var(--accent,#aaff00)">When to retest:</strong> Test again every 6–8 weeks under the same conditions (same surface, warm-up and timing method) so your results are comparable. Bookmark this page to track your progress.</p>{% endif %}<div class="ac-share" style="text-align:center;margin:1rem auto 0"><button type="button" onclick="acShare()" style="background:var(--accent,#aaff00);color:#080c10;border:0;border-radius:8px;padding:0.75rem 1.4rem;font-weight:800;font-size:0.95rem;cursor:pointer;margin:0.25rem">Share My Results ↗</button><button type="button" onclick="acCard()" style="background:rgba(170,255,0,0.1);color:var(--accent,#aaff00);border:1px solid rgba(170,255,0,0.45);border-radius:8px;padding:0.75rem 1.4rem;font-weight:800;font-size:0.95rem;cursor:pointer;margin:0.25rem">Create Share Card ⬇</button></div><script>
 function acTxt(id){var e=document.getElementById(id);if(!e)return '';var v=(e.dataset&&e.dataset.final!=null)?e.dataset.final:e.textContent;v=String(v).trim();return v==='—'?'':v;}
 function acQ(sel,i){var n=document.querySelectorAll(sel);return n[i]?n[i].textContent.trim():'';}
 function acOrd(n){n=Math.round(+n);var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}

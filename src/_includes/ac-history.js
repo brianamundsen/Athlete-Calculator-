@@ -277,7 +277,11 @@
     if (!EX[slug] || !res || !res.classList.contains('visible')) return;
     lastRec = current(slug); panel(lastRec);
   };
-  window.acHistory = { load: load, store: store, current: function () { return current(slug); }, save: function () { return lastRec && !lastRec.err ? save(lastRec) : false; }, fmt: fmt, KIND: KIND };
+  function compare(rec) {
+    var list = series(load(), rec), others = list.filter(function (e) { return e.sig !== rec.sig; }), prev = others[others.length - 1], pb = best(others, rec);
+    return { prev: prev || null, change: prev && rec.better ? changeText(rec, rec, prev) : null, newPb: !!(pb && isBetter(rec, rec, pb)), sessions: list.length + (list.some(function (e) { return e.sig === rec.sig; }) ? 0 : 1) };
+  }
+  window.acHistory = { load: load, store: store, current: function () { return current(slug); }, save: function () { return lastRec && !lastRec.err ? save(lastRec) : false; }, fmt: fmt, KIND: KIND, ord: ord, compare: compare, dateLabel: dateLabel };
 
   /* ---------- My Results page ---------- */
   function renderPage(root) {
