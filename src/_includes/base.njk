@@ -251,6 +251,7 @@
 <script>
 /* Shared sprint velocity model (src/_data/sprint.js → modelSource): 40 ⇄ 100 m and top speed conversions. */
 window.AC_SPRINT_MODEL = {{ sprint.modelSource | safe }};
+window.AC_HIST_CFG = {{ site.history | dump | safe }};
 /* Shared standing-reach model (Standing Reach + Can I Dunk). One source of truth. */
 window.AC_REACH={
   RATIO:1.335, WS_FACTOR:0.5, BACKBOARD:114, RIM:120, GRAB:123, DUNK:126,
@@ -328,6 +329,7 @@ window.AC_REACH={
   };
   var slug=(location.pathname.replace(/\.html$/,'').replace(/\/$/,'').split('/').pop())||'';
   var carried={};
+  window.acInputs=function(){var c=NEXT[slug];try{return c?c.get():{};}catch(e){return {};}};
   window.acNextLinks=function(){
     var c=NEXT[slug];if(!c)return [];var cur=c.get(),d={};
     KEYS.forEach(function(k){var v=cur[k]!==undefined&&cur[k]!==''&&!(typeof cur[k]==='number'&&!(cur[k]>0))?cur[k]:carried[k];if(v!==undefined&&v!==''&&!(typeof v==='number'&&!(v>0)))d[k]=v;});
@@ -357,7 +359,7 @@ window.AC_REACH={
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.ac-next-link');if(a&&window.gtag)gtag('event','next_calc_click',{from:slug,to:a.getAttribute('data-next')});});
   document.addEventListener('DOMContentLoaded',function(){
     var fn=window.calculate;
-    if(typeof fn==='function'&&!fn.__acStub&&!fn.__acNext){var w=function(){var r=fn.apply(this,arguments);try{render();var nt=document.getElementById('ac-carry-note');if(nt&&document.getElementById('results').classList.contains('visible'))nt.remove();}catch(e){}return r;};w.__acNext=true;window.calculate=w;}
+    if(typeof fn==='function'&&!fn.__acStub&&!fn.__acNext){var w=function(){var r=fn.apply(this,arguments);try{if(window.acHistoryAfter)window.acHistoryAfter();}catch(e){}try{render();var nt=document.getElementById('ac-carry-note');if(nt&&document.getElementById('results').classList.contains('visible'))nt.remove();}catch(e){}return r;};w.__acNext=true;window.calculate=w;}
     var p=new URLSearchParams(location.search);
     ['h','ws','v','t40','bj','sq','bw'].forEach(function(k){var x=parseFloat(p.get(k));if(x>0&&x<1000)carried[k]=x;});
     ['age','sex','takeoff'].forEach(function(k){var v=p.get(k);if(v&&/^[a-z0-9+-]{1,12}$/i.test(v))carried[k]=v;});
@@ -387,6 +389,40 @@ window.AC_REACH={
   window.addEventListener('error',function(e){ if(window.gtag&&/calculate|is not defined/.test(e.message||'')) gtag('event','calc_error',{message:e.message}); });
 })();
 </script>
+{%- endif %}
+{%- if page.fileSlug in site.calculators or page.fileSlug == "my-results" %}
+<script>
+{%- if page.fileSlug == "my-results" %}window.AC_HIST_CFG = {{ site.history | dump | safe }};{% endif %}
+{% include "ac-history.js" %}
+</script>
+<style>.ac-hist{margin:1.5rem 0 0;padding:1rem;border:1px solid var(--border,#1e2832);border-radius:12px;background:var(--surface,#0d1218);text-align:left}
+.ac-hist-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.75rem}
+.ac-hist-title,.ac-hc-head{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent,#aaff00)}
+.ac-kind{display:inline-block;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:1px;text-transform:uppercase;padding:.2rem .5rem;border-radius:999px;border:1px solid;white-space:nowrap;vertical-align:middle}
+.ac-kind--measured{color:#aaff00;border-color:rgba(170,255,0,.45);background:rgba(170,255,0,.08)}
+.ac-kind--estimated{color:#ffc35a;border-color:rgba(255,195,90,.45);background:rgba(255,195,90,.08)}
+.ac-kind--modeled{color:#7cc4ff;border-color:rgba(124,196,255,.45);background:rgba(124,196,255,.08)}
+.ac-kind--sm{font-size:.55rem;padding:.05rem .35rem}
+.ac-hist-save{display:block;width:100%;min-height:46px;border:0;border-radius:9px;background:var(--accent,#aaff00);color:#080c10;font-weight:800;font-size:1rem;cursor:pointer}
+.ac-hist-save:disabled{background:rgba(170,255,0,.12);color:var(--accent,#aaff00);cursor:default}
+.ac-hist-cmp{margin-top:.75rem;display:grid;gap:.4rem}
+.ac-hist-row{display:grid;grid-template-columns:7.5rem 1fr;gap:.1rem .75rem;padding:.55rem .7rem;border-radius:8px;background:rgba(255,255,255,.03);align-items:baseline}
+.ac-hist-row span{font-size:.78rem;color:var(--text-mid,#8a96a4)}
+.ac-hist-row strong{font-size:1.05rem;color:var(--text,#e8edf2)}
+.ac-hist-row em{grid-column:2;font-style:normal;font-size:.8rem;color:var(--text-mid,#8a96a4)}
+.ac-hist-pb{color:var(--accent,#aaff00)}
+.ac-hist-msg,.ac-hist-note,.ac-hist-foot{margin:.7rem 0 0;font-size:.82rem;line-height:1.5;color:var(--text-mid,#8a96a4)}
+.ac-hist-foot a{color:var(--accent,#aaff00);text-decoration:none;white-space:nowrap}
+.ac-hc{margin-top:.9rem}.ac-hc-head{display:flex;justify-content:space-between;margin-bottom:.3rem}.ac-hc-better{color:var(--text-mid,#8a96a4)}
+.ac-hc-svg{display:block;width:100%;height:auto;overflow:visible}
+.ac-hc-grid{stroke:rgba(255,255,255,.09);stroke-width:1}
+.ac-hc-ax{fill:#8a96a4;font-family:'DM Mono',monospace;font-size:10px}
+.ac-hc-line{fill:none;stroke:#aaff00;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ac-hc-dot{fill:#aaff00;stroke:#0d1218;stroke-width:2}.ac-hc-hit{fill:transparent;cursor:pointer}
+.ac-hc-pt.on .ac-hc-dot,.ac-hc-pt:hover .ac-hc-dot,.ac-hc-pt:focus .ac-hc-dot{r:6}
+.ac-hc-pt:focus{outline:none}
+.ac-hc-tip{margin-top:.3rem;font-size:.8rem;color:var(--text,#e8edf2);min-height:1.2em}
+@media (max-width:420px){.ac-hist-row{grid-template-columns:1fr}.ac-hist-row em{grid-column:1}}</style>
 {%- endif %}
 <style>.ac-next{margin:1.5rem 0 0;padding:1rem;border:1px solid var(--border,#1e2832);border-radius:12px;background:var(--surface,#0d1218)}.ac-next-title{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent,#aaff00);margin-bottom:0.6rem}.ac-next-link{display:block;padding:0.75rem 0.9rem;margin-top:0.5rem;border-radius:9px;background:rgba(170,255,0,0.06);text-decoration:none;color:var(--text,#e8edf2)}.ac-next-link strong{display:block;font-size:1rem}.ac-next-link span{display:block;font-size:0.82rem;color:var(--text-mid,#8a96a4);margin-top:0.15rem}.ac-carry-note{margin:0 0 0.9rem;padding:0.7rem 0.9rem;border-radius:9px;background:rgba(170,255,0,0.08);color:var(--text,#e8edf2);font-size:0.9rem}</style>
 </head>

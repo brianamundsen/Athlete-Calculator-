@@ -8,7 +8,24 @@ module.exports = {
     bio: "Brian Amundsen is a sports performance coach and athlete assessment specialist with decades of experience in athletic development, speed training and performance testing. He serves as Director of Performance at Parisi Speed School and has developed athlete evaluation software used by sports performance facilities. He created Athlete Calculator to make practical performance data accessible to athletes, parents and coaches. He reviews the benchmarks behind every calculator on this site and writes its training guidance.",
   },
   calculators: ["vertical-jump-percentile", "40-yard-dash-calculator", "ras-calculator", "one-rep-max-calculator", "sprint-speed-calculator", "squat-strength-calculator", "can-i-dunk-calculator", "broad-jump-sprint-speed-calculator", "standing-reach-calculator", "wingspan-calculator"],
-  nonArticles: ["index", "articles", "about", "contact", "privacy-policy", "sitemap", "methodology"],
+  nonArticles: ["index", "articles", "about", "contact", "privacy-policy", "sitemap", "methodology", "my-results"],
+
+  // Local result history (My Results). `v` is the benchmark/methodology version for each calculator.
+  // Bump it whenever benchmarks, percentile curves or prediction formulas change, so a changed percentile
+  // or estimate is never shown as athletic improvement. Results are stored only in the visitor's browser.
+  history: {
+    "vertical-jump-percentile": { name: "Vertical Jump Percentile", v: "2026.12" },
+    "40-yard-dash-calculator": { name: "40-Yard Dash", v: "2026.12b" },
+    "sprint-speed-calculator": { name: "Sprint Speed Percentile", v: "2026.12b" },
+    "broad-jump-sprint-speed-calculator": { name: "Broad Jump Speed Predictor", v: "2026.12" },
+    "squat-strength-calculator": { name: "Squat Strength Predictor", v: "2026.12" },
+    "one-rep-max-calculator": { name: "1 Rep Max", v: "2026.12" },
+    "ras-calculator": { name: "RAS Calculator", v: "2026.12" },
+    "can-i-dunk-calculator": { name: "Can I Dunk?", v: "2026.12" },
+    "standing-reach-calculator": { name: "Standing Reach", v: "2026.12" },
+    "wingspan-calculator": { name: "Wingspan & Ape Index", v: "2026.12" },
+  },
+
 
   // Manual AdSense display units on calculator pages (base.njk). Placed below
   // the calculator/results and before the FAQ — never between inputs and results.

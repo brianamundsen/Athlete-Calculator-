@@ -1,5 +1,6 @@
 <nav>
   <a class="nav-brand" href="/">Athlete<span>Calc</span></a>
+  <a href="/my-results" class="nav-myresults"{% if navActive == 'my-results' %} aria-current="page"{% endif %} style="margin-left:auto;font-family:'DM Mono',monospace;font-size:0.66rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;color:#080c10;background:#aaff00;padding:0.45rem 0.75rem;border-radius:999px;text-decoration:none;white-space:nowrap;line-height:1">My Results</a>
   <div class="nav-links">
     <a href="/">Home</a>
     <a href="/articles"{% if navActive == 'articles' %} class="active"{% endif %}>Articles</a>

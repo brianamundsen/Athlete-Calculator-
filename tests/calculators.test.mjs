@@ -7,13 +7,14 @@ const BENCH = createRequire(import.meta.url)('../src/_data/benchmarks.js').verti
 const SPRINT = createRequire(import.meta.url)('../src/_data/sprint.js');
 let fails = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms));
-async function load(slug, { share = 'native' } = {}) {
+async function load(slug, { share = 'native', seed = null, confirm = true } = {}) {
   const html = fs.readFileSync(`_site/${slug}.html`, 'utf8');
   const errors = [], shared = [];
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: `https://athletecalculator.com/${slug}`,
     beforeParse(w) {
       w.HTMLElement.prototype.scrollIntoView = () => {};
-      w.alert = () => {}; w.prompt = () => {};
+      w.alert = () => {}; w.prompt = () => {}; w.confirm = () => confirm;
+      if (seed) w.localStorage.setItem('ac_history_v1', typeof seed === 'string' ? seed : JSON.stringify(seed));
       w.addEventListener('error', e => errors.push(e.message));
       const nav = {};
       if (share === 'native') nav.share = d => { shared.push(d); return Promise.resolve(); };
@@ -689,6 +690,166 @@ await t('model: article age 15–17 ladders and general rows come from the share
     for (let i = 1; i < L.length; i++) assert.ok(parseFloat(L[i][1].replace(/[^\d.]/g, '')) < parseFloat(L[i - 1][1].replace(/[^\d.]/g, '')), 'ladder gets faster');
   }
   assert.ok(SPRINT.ages[16].male.median < SPRINT.ages[15].male.median && SPRINT.ages[17].male.median < SPRINT.ages[16].male.median, 'boys keep improving');
+});
+
+// ── Local result history (My Results) ──
+const hist = w => JSON.parse(w.localStorage.getItem('ac_history_v1') || '[]');
+function spaced(node) { if (!node) return ''; const out = [], tw = node.ownerDocument.createTreeWalker(node, 4); while (tw.nextNode()) out.push(tw.currentNode.nodeValue); return out.join(' ').replace(/\s+/g, ' ').trim(); }
+const panelText = d => spaced(d.getElementById('ac-hist'));
+async function calcSave(w, d, vals, save = true) { set(d, vals); w.calculate(); await wait(60); if (save) { const b = d.getElementById('ac-hist-save'); if (b && !b.disabled) b.click(); } }
+for (const [slug, c] of Object.entries(cases)) {
+  await t(`history: ${slug} saves date, inputs, units, results, percentile and version`, async () => {
+    const { w, d, errors } = await load(slug);
+    set(d, c.inputs); w.calculate(); await wait(1400);
+    const res = d.getElementById('results'), box = d.getElementById('ac-hist'), all = [...res.querySelectorAll('*')];
+    assert.ok(box && res.contains(box), 'history panel inside results');
+    const ml = res.querySelector('.ml-embedded'), nx = d.getElementById('ac-next');
+    if (ml) assert.ok(all.indexOf(box) < all.indexOf(ml), 'before newsletter');
+    if (nx) assert.ok(all.indexOf(box) < all.indexOf(nx), 'before next-calculator links');
+    if (slug === 'can-i-dunk-calculator') set(d, { 'vertical-in': '30' });
+    d.getElementById('ac-hist-save').click();
+    const h = hist(w); assert.equal(h.length, 1);
+    const e = h[0];
+    for (const f of ['id', 'd', 'c', 'k', 'label', 'kind', 'val', 'cu', 'u', 'inputs', 'results', 'bv']) assert.ok(e[f] !== undefined && e[f] !== '', `${f} missing`);
+    assert.equal(e.c, slug); assert.ok(['measured', 'estimated', 'modeled'].includes(e.kind)); assert.ok(!isNaN(Date.parse(e.d)));
+    assert.equal(e.bv, createRequire(import.meta.url)('../src/_data/site.js').history[slug].v);
+    if (d.getElementById('gauge-num') && !['ras-calculator', 'squat-strength-calculator'].includes(slug)) assert.ok(typeof e.pct === 'number', 'percentile saved');
+    assert.match(panelText(d), /Saved to My Results ✓/); assert.match(panelText(d), /no account/);
+    assert.deepEqual(errors, []);
+  });
+}
+await t('history: repeated calculations and repeated taps never duplicate a save', async () => {
+  const { w, d } = await load('vertical-jump-percentile');
+  for (let i = 0; i < 3; i++) { await calcSave(w, d, { jump: '24' }); d.getElementById('ac-hist-save').click(); }
+  assert.equal(hist(w).length, 1);
+  assert.equal(d.getElementById('ac-hist-save').disabled, true);
+  await calcSave(w, d, { jump: '25' }, false); assert.equal(hist(w).length, 1, 'calculating alone never saves');
+});
+await t('history: previous result, personal best and % improvement (higher is better)', async () => {
+  const { w, d } = await load('vertical-jump-percentile');
+  await calcSave(w, d, { jump: '24' }); await calcSave(w, d, { jump: '22' }); await calcSave(w, d, { jump: '28' });
+  const p = panelText(d);
+  assert.match(p, /Previous 22\.0" .*\+27\.3% better/); assert.match(p, /Personal best 28\.0" New personal best/);
+  await calcSave(w, d, { jump: '26' }, false);
+  assert.match(panelText(d), /Previous 28\.0" .*−7\.1% worse/); assert.match(panelText(d), /Personal best 28\.0" .*−7\.1% worse vs best/);
+});
+await t('history: faster times count as improvement (lower is better)', async () => {
+  const { w, d } = await load('sprint-speed-calculator');
+  await calcSave(w, d, { 'val-40yd': '5.00' }); await calcSave(w, d, { 'val-40yd': '4.80' }, false);
+  assert.match(panelText(d), /Previous 5\.00s .*\+4\.0% better/); assert.match(panelText(d), /New personal best/);
+  assert.match(panelText(d), /Percentile 80 → \d+/);
+});
+await t('history: progress chart appears only after three saved sessions', async () => {
+  const { w, d } = await load('vertical-jump-percentile');
+  await calcSave(w, d, { jump: '24' }); assert.equal(d.querySelector('#ac-hist .ac-hc-svg'), null);
+  await calcSave(w, d, { jump: '26' }); assert.equal(d.querySelector('#ac-hist .ac-hc-svg'), null);
+  await calcSave(w, d, { jump: '27' });
+  const svg = d.querySelector('#ac-hist .ac-hc-svg'); assert.ok(svg, 'chart after 3');
+  assert.equal(svg.querySelectorAll('.ac-hc-dot').length, 3);
+  const pts = svg.querySelectorAll('.ac-hc-pt'); pts[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  assert.match(d.querySelector('#ac-hist .ac-hc-tip').textContent, /24\.0"/);
+});
+await t('history: chart puts faster times higher', async () => {
+  const { w, d } = await load('sprint-speed-calculator');
+  for (const v of ['5.20', '5.00', '4.90']) await calcSave(w, d, { 'val-40yd': v });
+  const ys = [...d.querySelectorAll('#ac-hist .ac-hc-dot')].map(c => +c.getAttribute('cy'));
+  assert.ok(ys[0] > ys[1] && ys[1] > ys[2], ys.join());
+});
+const old = (o) => Object.assign({ id: 'x' + Math.random(), d: '2026-06-01T12:00:00.000Z', inputs: [], results: [], u: 'imperial', tier: '', sig: 'old' + Math.random() }, o);
+await t('history: estimated results from older benchmark versions are not compared', async () => {
+  const seed = [old({ c: 'one-rep-max-calculator', k: '1rm-squat', label: 'Back Squat 1RM', kind: 'estimated', val: 200, cu: 'lb', better: 'higher', bv: '2025.01', grp: 'male', pct: null })];
+  const { w, d } = await load('one-rep-max-calculator', { seed });
+  await calcSave(w, d, { w: '225', reps: '5', bw: '200' }, false);
+  const p = panelText(d);
+  assert.doesNotMatch(p, /Previous/); assert.doesNotMatch(p, /better/);
+  assert.match(p, /1 earlier result was calculated with older benchmarks or formulas, so it isn't compared/);
+  assert.match(p, /Estimated/);
+});
+await t('history: measured results compare across versions but percentiles do not', async () => {
+  const seed = [old({ c: 'vertical-jump-percentile', k: 'vertical', label: 'Vertical jump', kind: 'measured', val: 20, cu: 'in', better: 'higher', bv: '2025.01', grp: '19-25|male', pct: 99 })];
+  const { w, d } = await load('vertical-jump-percentile', { seed });
+  await calcSave(w, d, { jump: '24' }, false);
+  const p = panelText(d);
+  assert.match(p, /Previous 20\.0" .*\+20\.0% better/);
+  assert.doesNotMatch(p, /Percentile 99/); assert.match(p, /percentiles aren't/);
+});
+await t('history: percentiles from a different age group are not compared', async () => {
+  const { w, d } = await load('vertical-jump-percentile');
+  await calcSave(w, d, { jump: '24' }); set(d, { age: '36-50' }); await calcSave(w, d, { jump: '24' }, false);
+  assert.doesNotMatch(panelText(d), /Percentile \d+ → /); assert.match(panelText(d), /different age group or sex/);
+});
+await t('history: 40 time, 100m and top speed are kept as separate metrics', async () => {
+  const { w, d } = await load('sprint-speed-calculator');
+  await calcSave(w, d, { 'val-40yd': '5.00' });
+  w.setFormat('mph', d.querySelectorAll('.format-tab')[2]); await calcSave(w, d, { 'val-mph': '19.3' }, false);
+  assert.doesNotMatch(panelText(d), /Previous/);
+  const r = w.acHistory.current(); assert.equal(r.k, 'top'); assert.equal(r.better, 'higher');
+  assert.ok(r.results.some(x => /40/.test(x[0]) && x[2] === 'estimated'), 'converted 40 labeled estimated');
+});
+await t('history: predicted outputs are labeled estimated; measured inputs stay measured', async () => {
+  const { w, d } = await load('squat-strength-calculator');
+  await calcSave(w, d, { bodyweight: '180', 'squat-max': '315' }, false);
+  const r = w.acHistory.current(); assert.equal(r.kind, 'measured');
+  assert.ok(r.results.length === 2 && r.results.every(x => x[2] === 'estimated'));
+  const b = await load('broad-jump-sprint-speed-calculator'); await calcSave(b.w, b.d, { 'bj-ft': '9', 'bj-in': '6' }, false);
+  const rb = b.w.acHistory.current(); assert.equal(rb.kind, 'measured'); assert.ok(rb.results.every(x => x[2] === 'estimated'));
+  const o = await load('one-rep-max-calculator'); await calcSave(o.w, o.d, { w: '300', reps: '1', bw: '200' }, false);
+  assert.equal(o.w.acHistory.current().kind, 'measured', 'a true 1-rep max is measured');
+  const ras = await load('ras-calculator'); await calcSave(ras.w, ras.d, cases['ras-calculator'].inputs, false);
+  assert.equal(ras.w.acHistory.current().kind, 'modeled');
+  const reach = await load('standing-reach-calculator'); await calcSave(reach.w, reach.d, { 'height-ft': '6', 'height-in': '0' }, false);
+  assert.equal(reach.w.acHistory.current().kind, 'estimated');
+});
+await t('history: Can I Dunk asks for a vertical instead of saving a non-result', async () => {
+  const { w, d } = await load('can-i-dunk-calculator');
+  await calcSave(w, d, { 'height-ft': '6', 'height-in': '0' }, false);
+  assert.equal(d.getElementById('ac-hist-save'), null); assert.match(panelText(d), /Add your vertical jump to save/);
+});
+await t('history: metric users see metric values', async () => {
+  const { w, d } = await load('vertical-jump-percentile');
+  click(w, d, '.unit-btn[data-unit="cm"]'); await calcSave(w, d, { jump: '61' });
+  const e = hist(w)[0]; assert.equal(e.u, 'metric'); assert.ok(Math.abs(e.val - 24.02) < 0.01, 'stored in inches');
+  await calcSave(w, d, { jump: '66' }, false); assert.match(panelText(d), /Previous 61\.0 cm/);
+});
+await t('my results: lists saved results, deletes one, clears all, empty state', async () => {
+  const v = await load('vertical-jump-percentile');
+  for (const j of ['24', '26', '27']) await calcSave(v.w, v.d, { jump: j });
+  const s = await load('sprint-speed-calculator', { seed: v.w.localStorage.getItem('ac_history_v1') });
+  await calcSave(s.w, s.d, { 'val-40yd': '5.00' });
+  const { w, d, errors } = await load('my-results', { seed: s.w.localStorage.getItem('ac_history_v1') });
+  const root = () => spaced(d.getElementById('ac-myresults'));
+  assert.equal(d.querySelectorAll('.ac-mr-group').length, 2);
+  assert.match(root(), /Vertical Jump Percentile Vertical jump Measured Latest 27\.0" Personal best 27\.0" Since first \+12\.5% better/);
+  assert.ok(d.querySelector('.ac-mr-group .ac-hc-svg'), 'chart with 3 sessions');
+  assert.match(root(), /80th percentile/); assert.match(root(), /benchmarks v2026\.12/);
+  d.querySelector('[data-del]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  assert.equal(hist(w).length, 3); assert.equal(d.querySelectorAll('.ac-mr-list li').length, 3);
+  d.getElementById('ac-mr-clear').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  assert.equal(hist(w).length, 0); assert.match(root(), /No saved results yet/);
+  assert.deepEqual(errors, []);
+});
+await t('my results: clear all respects cancel', async () => {
+  const seed = [old({ c: 'vertical-jump-percentile', k: 'vertical', label: 'Vertical jump', kind: 'measured', val: 20, cu: 'in', better: 'higher', bv: '2026.12', grp: '', pct: 50 })];
+  const { w, d } = await load('my-results', { seed, confirm: false });
+  d.getElementById('ac-mr-clear').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  assert.equal(hist(w).length, 1);
+});
+await t('my results: corrupt storage does not break pages', async () => {
+  const { d, errors } = await load('my-results', { seed: '{not json' });
+  assert.match(d.getElementById('ac-myresults').textContent, /No saved results yet/); assert.deepEqual(errors, []);
+});
+await t('nav: every page links to My Results; page is noindex and out of the sitemap', async () => {
+  for (const f of fs.readdirSync('_site').filter(f => f.endsWith('.html') && !f.startsWith('google') && f !== '404.html')) {
+    assert.match(fs.readFileSync('_site/' + f, 'utf8'), /<a href="\/my-results"[^>]*>My Results<\/a>/, f);
+  }
+  assert.match(fs.readFileSync('_site/my-results.html', 'utf8'), /<meta name="robots" content="noindex, follow">/);
+  assert.doesNotMatch(fs.readFileSync('_site/sitemap.xml', 'utf8'), /my-results/);
+});
+await t('home: calculator cards label measured, modeled and estimated data and match features', async () => {
+  const h = plain('index');
+  assert.match(h, /Measured published test results/); assert.equal((fs.readFileSync('_site/index.html', 'utf8').match(/class="calc-card-data"/g) || []).length, 10);
+  assert.doesNotMatch(h, /4 age groups/); assert.doesNotMatch(h, /Auto-converts all speed formats/);
+  assert.match(h, /7 age groups, ages 13 to 51\+/);
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');

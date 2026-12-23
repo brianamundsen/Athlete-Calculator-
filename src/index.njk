@@ -298,6 +298,13 @@ pageStyle: |-
       margin-bottom: 0.75rem;
     }
   
+    .calc-card-data { font-size: 0.74rem; color: var(--text-mid); line-height: 1.7; margin: 0 0 0.9rem; }
+    .kd { display: inline-block; font-family: var(--font-mono, monospace); font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.05rem 0.4rem; border-radius: 999px; border: 1px solid; vertical-align: 1px; }
+    .kd-m { color: #aaff00; border-color: rgba(170,255,0,0.45); }
+    .kd-e { color: #ffc35a; border-color: rgba(255,195,90,0.45); }
+    .kd-o { color: #7cc4ff; border-color: rgba(124,196,255,0.45); }
+    .kd-legend { font-size: 0.82rem; color: var(--text-mid); line-height: 1.9; margin: -0.5rem 0 1.25rem; }
+    .kd-legend a { color: var(--accent); text-decoration: none; }
     .calc-card-desc {
       font-size: 0.85rem;
       color: var(--text-mid);
@@ -750,7 +757,7 @@ permalink: "index.html"
 <div class="hero-inner">
 <p class="eyebrow anim">Free Athletic Performance Tools</p>
 <h1 class="anim d1">Know Your<span class="line2">Numbers</span></h1>
-<p class="hero-sub anim d2">Free calculators for your vertical jump, standing reach, wingspan, 40-yard dash, sprint speed, squat, 1-rep max, broad jump and RAS — see exactly where you rank, from the general population to elite athletes and pros.</p>
+<p class="hero-sub anim d2">Free calculators for your vertical jump, standing reach, wingspan, 40-yard dash, sprint speed, squat, 1-rep max, broad jump and RAS — see exactly where you rank, from the general population to elite athletes and pros. Save your results on your device to track progress, with no account needed.</p>
 <div class="hero-stats anim d3">
 <div class="stat">
 <div class="stat-val">{{ site.calculators.length }}</div>
@@ -771,6 +778,7 @@ permalink: "index.html"
 <h2 class="section-title">The <span>Calculators</span></h2>
 <span class="section-sub">Free · Instant · No signup</span>
 </div>
+<p class="kd-legend"><span class="kd kd-m">Measured</span> published test results, like NFL Combine times. <span class="kd kd-o">Modeled</span> percentiles and conversions from statistical models built on those results. <span class="kd kd-e">Estimated</span> benchmarks or predictions we derive where no large published data set exists. <a href="/methodology">How we build each one →</a></p>
 <div class="calc-grid">
 <div class="calc-card">
 <div class="calc-card-icon">🏀</div>
@@ -779,11 +787,12 @@ permalink: "index.html"
 <p class="calc-card-desc">Enter your vertical jump and instantly see where you rank against the general population, high school athletes, college players, and pros.</p>
 <ul class="calc-card-features">
 <li>Male &amp; female norms</li>
-<li>4 age groups</li>
+<li>7 age groups, ages 13 to 51+</li>
 <li>Inches or centimeters</li>
 <li>Compare to NBA, college, HS averages</li>
 <li>Training tip based on your level</li>
 </ul>
+<p class="calc-card-data">Percentiles <span class="kd kd-o">Modeled</span> · teen and 36+ norms <span class="kd kd-e">Estimated</span></p>
 <a class="calc-card-btn" href="/vertical-jump-percentile">Calculate My Vertical →</a>
 </div>
 <div class="calc-card">
@@ -798,6 +807,7 @@ permalink: "index.html"
 <li>Speed Score from bodyweight</li>
 <li>See which NFL positions you'd match</li>
 </ul>
+<p class="calc-card-data">NFL averages <span class="kd kd-m">Measured</span> · high school <span class="kd kd-e">Estimated</span> · percentile <span class="kd kd-o">Modeled</span></p>
 <a class="calc-card-btn" href="/40-yard-dash-calculator">Rate My 40 →</a>
 </div>
 <div class="calc-card">
@@ -807,11 +817,12 @@ permalink: "index.html"
 <p class="calc-card-desc">Enter your 40-yard dash, 100m time, or top speed in mph and find out how you rank against athletes at every level — from recreational to elite.</p>
 <ul class="calc-card-features">
 <li>40-yd, 100m, or mph input</li>
-<li>Auto-converts all speed formats</li>
-<li>Compare to NFL combine averages</li>
+<li>7 age groups, ages 13 to 51+</li>
+<li>Estimated 100m and top-speed ranges</li>
+<li>Compare to HS, college and NFL averages</li>
 <li>Male &amp; female norms</li>
-<li>Personalized speed training tip</li>
 </ul>
+<p class="calc-card-data">Age norms <span class="kd kd-e">Estimated</span> · 100m and top speed <span class="kd kd-o">Modeled</span></p>
 <a class="calc-card-btn" href="/sprint-speed-calculator">Calculate My Speed →</a>
 </div>
 <div class="calc-card">
@@ -826,6 +837,7 @@ permalink: "index.html"
 <li>Back, front, or box squat</li>
 <li>lbs or kg</li>
 </ul>
+<p class="calc-card-data">Vertical and 40 predictions <span class="kd kd-e">Estimated</span></p>
 <a class="calc-card-btn" href="/squat-strength-calculator">Predict My Performance →</a>
 </div>
 <div class="calc-card">
@@ -835,11 +847,12 @@ permalink: "index.html"
 <p class="calc-card-desc">Enter your height and vertical jump to find out instantly — and if not, exactly how many inches away you are and what it will take to get there.</p>
 <ul class="calc-card-features">
 <li>Instant yes or no answer</li>
-<li>Accounts for arm length &amp; wingspan</li>
+<li>Accounts for wingspan or measured reach</li>
 <li>One-foot vs two-foot takeoff</li>
 <li>Progress bar showing how close you are</li>
 <li>Personalized training timeline</li>
 </ul>
+<p class="calc-card-data">Reach <span class="kd kd-e">Estimated</span> unless you enter a measured reach</p>
 <a class="calc-card-btn" href="/can-i-dunk-calculator">Can I Dunk? →</a>
 </div>
 <div class="calc-card">
@@ -849,10 +862,12 @@ permalink: "index.html"
 <p class="calc-card-desc">Estimate your standing reach from your height and wingspan, then see the vertical you need to touch the rim, grab it and dunk.</p>
 <ul class="calc-card-features">
 <li>Height and wingspan based estimate</li>
+<li>Or enter your measured reach</li>
 <li>Rim touch, rim grab and dunk targets</li>
 <li>Compare your reach to NBA players</li>
 <li>Imperial and metric</li>
 </ul>
+<p class="calc-card-data">Reach <span class="kd kd-e">Estimated</span> from height and wingspan, or use your measured reach</p>
 <a class="calc-card-btn" href="/standing-reach-calculator">Find My Reach →</a>
 </div>
 <div class="calc-card">
@@ -866,6 +881,7 @@ permalink: "index.html"
 <li>Compare to SGA, Kawhi, Giannis and Wemby</li>
 <li>Extra reach from your arm length</li>
 </ul>
+<p class="calc-card-data">Your measurements · NBA comparisons <span class="kd kd-m">Measured</span></p>
 <a class="calc-card-btn" href="/wingspan-calculator">Find My Ape Index →</a>
 </div>
 <div class="calc-card">
@@ -880,6 +896,7 @@ permalink: "index.html"
 <li>Male &amp; female norms</li>
 <li>Personalized training tip</li>
 </ul>
+<p class="calc-card-data">40 prediction <span class="kd kd-e">Estimated</span> · percentile <span class="kd kd-o">Modeled</span></p>
 <a class="calc-card-btn" href="/broad-jump-sprint-speed-calculator">Predict My Speed →</a>
 </div>
 <div class="calc-card">
@@ -893,6 +910,7 @@ permalink: "index.html"
 <li>Grades for size, speed, explosion, agility, strength</li>
 <li>Shows your biggest area to improve</li>
 </ul>
+<p class="calc-card-data">Score <span class="kd kd-o">Modeled</span> — an estimate, not an official RAS</p>
 <a class="calc-card-btn" href="/ras-calculator">Calculate My RAS →</a>
 </div>
 <div class="calc-card">
@@ -906,6 +924,7 @@ permalink: "index.html"
 <li>Strength level by bodyweight</li>
 <li>Pounds or kilograms</li>
 </ul>
+<p class="calc-card-data">1RM <span class="kd kd-e">Estimated</span> from formulas (a 1-rep set is measured)</p>
 <a class="calc-card-btn" href="/one-rep-max-calculator">Estimate My 1RM →</a>
 </div>
 </div>
