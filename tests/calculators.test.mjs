@@ -378,7 +378,7 @@ await t('next: every calculator shows two recommendations after results, before 
 await t('next: measurements carry over and the next calculator auto-runs', async () => {
   const a = await reachRun({ 'height-ft': '5', 'height-in': '11', wingspan: '75', vertical: '26' });
   const href = [...a.d.querySelectorAll('.ac-next-link')].map(x => x.getAttribute('href'));
-  assert.deepEqual(href, ['/wingspan-calculator?h=71&ws=75&v=26', '/can-i-dunk-calculator?h=71&ws=75&v=26']);
+  assert.deepEqual(href, ['/wingspan-calculator?h=71&ws=75&v=26', '/can-i-dunk-calculator?h=71&ws=75&v=26&tk=one']);
   const ws = await loadUrl('wingspan-calculator', '?h=71&ws=75&v=26');
   assert.equal(txt(ws.d, 'stat-ape'), '+4.0"'); assert.ok(ws.d.getElementById('results').classList.contains('visible'));
   const dk = await loadUrl('can-i-dunk-calculator', '?h=71&ws=75&v=26');
@@ -388,8 +388,89 @@ await t('next: metric input carries over as converted inches', async () => {
   const v = await load('vertical-jump-percentile'); v.d.querySelector('.unit-btn[data-unit="cm"]').click(); set(v.d, { jump: '61' }); v.w.calculate();
   assert.match(v.d.querySelector('.ac-next-link').getAttribute('href'), /\?v=24\.0?2/);
   const sp = await load('sprint-speed-calculator'); set(sp.d, { 'val-40yd': '5.00' }); sp.w.calculate();
-  assert.equal(sp.d.querySelector('.ac-next-link').getAttribute('href'), '/40-yard-dash-calculator?t40=5');
+  assert.equal(sp.d.querySelector('.ac-next-link').getAttribute('href'), '/40-yard-dash-calculator?t40=5.00&sx=m');
   const f = await loadUrl('40-yard-dash-calculator', '?t40=5'); assert.equal(f.d.getElementById('t40').value, '5.00');
+});
+// ── Regression: independent production smoke test, 2026-12-23 ──
+const hrefs = d => [...d.querySelectorAll('.ac-next-link')].map(x => x.getAttribute('href'));
+const linkText = d => [...d.querySelectorAll('.ac-next-link')].map(x => x.textContent);
+await t('precision: 40-yard times keep hundredths from Sprint Speed to 40-Yard Dash and back', async () => {
+  for (const tm of ['4.76', '4.78', '4.52', '4.41', '5.05', '4.99']) {
+    const sp = await load('sprint-speed-calculator'); set(sp.d, { 'val-40yd': tm }); sp.w.calculate();
+    const to40 = hrefs(sp.d)[0]; assert.match(to40, new RegExp(`t40=${tm.replace('.', '\\.')}(&|$)`), `sprint link for ${tm}`);
+    const f = await loadUrl('40-yard-dash-calculator', to40.split('?')[1] ? '?' + to40.split('?')[1] : '');
+    assert.equal(f.d.getElementById('t40').value, tm, `40-yard field for ${tm}`);
+    const back = hrefs(f.d)[1]; assert.match(back, new RegExp(`t40=${tm.replace('.', '\\.')}(&|$)`), `40-yard link back for ${tm}`);
+    const s2 = await loadUrl('sprint-speed-calculator', '?' + back.split('?')[1]);
+    assert.equal(s2.d.getElementById('val-40yd').value, tm, `sprint field for ${tm}`);
+    assert.equal(s2.w.acSprint.t40.toFixed(2), tm, `sprint calculation uses ${tm}`);
+  }
+});
+await t('precision: RAS 40 time transfers with hundredths', async () => {
+  const r = await load('ras-calculator'); set(r.d, cases['ras-calculator'].inputs); set(r.d, { t40: '4.76' }); r.w.calculate();
+  const to = hrefs(r.d)[0]; assert.match(to, /t40=4\.76/);
+  const f = await loadUrl('40-yard-dash-calculator', '?' + to.split('?')[1]); assert.equal(f.d.getElementById('t40').value, '4.76'); assert.equal(f.d.getElementById('wt').value, '205');
+});
+await t('incomplete transfer: prefill what arrived, ask for the rest, no validation error', async () => {
+  const dk = await loadUrl('can-i-dunk-calculator', '?v=26');
+  assert.equal(dk.d.getElementById('vertical-in').value, '26');
+  assert.ok(!dk.d.getElementById('results').classList.contains('visible'), 'did not run');
+  assert.notEqual(dk.d.getElementById('calc-error').style.display, 'block', 'no error shown');
+  assert.match(dk.d.getElementById('ac-carry-note').textContent, /Carried over: vertical 26". Add your height to see your result\./);
+  assert.equal(dk.d.activeElement.id, 'height-ft');
+  const ws = await loadUrl('wingspan-calculator', '?h=71');
+  assert.ok(!ws.d.getElementById('results').classList.contains('visible')); assert.match(ws.d.getElementById('ac-carry-note').textContent, /Add your wingspan/);
+  const sq = await loadUrl('squat-strength-calculator', '?bw=180');
+  assert.equal(sq.d.getElementById('bodyweight').value, '180'); assert.match(sq.d.getElementById('ac-carry-note').textContent, /Add your back squat max/);
+});
+await t('Standing Reach → Can I Dunk carries the one-foot takeoff it promises', async () => {
+  const a = await reachRun({ 'height-ft': '6', 'height-in': '0', vertical: '30' });
+  const dunk = hrefs(a.d)[1]; assert.match(linkText(a.d)[1], /one-foot takeoff/); assert.match(dunk, /tk=one/);
+  const dk = await loadUrl('can-i-dunk-calculator', '?' + dunk.split('?')[1]);
+  assert.equal(dk.d.getElementById('takeoff').value, 'one'); assert.ok(dk.d.getElementById('results').classList.contains('visible'));
+});
+await t('no carry-over claim when the destination uses none of the measurements', async () => {
+  const sq = await load('squat-strength-calculator'); set(sq.d, { bodyweight: '180', 'squat-max': '315' }); sq.w.calculate();
+  for (const x of linkText(sq.d)) assert.doesNotMatch(x, /carr(y|ies) over/);
+  const bj = await load('broad-jump-sprint-speed-calculator'); set(bj.d, { 'bj-ft': '8', 'bj-in': '0' }); bj.w.calculate();
+  for (const x of linkText(bj.d)) assert.doesNotMatch(x, /carr(y|ies) over/);
+  const f = await load('40-yard-dash-calculator'); set(f.d, { t40: '4.80' }); f.w.calculate();
+  assert.doesNotMatch(linkText(f.d)[0], /carr(y|ies) over/, 'combine hub'); assert.match(linkText(f.d)[1], /your 40-yard time carries over/);
+  const v = await load('vertical-jump-percentile'); set(v.d, { jump: '24' }); v.w.calculate();
+  assert.match(linkText(v.d)[0], /your vertical carries over/);
+});
+await t('RAS broad jump transfers to the broad jump predictor (inches → ft/in; cm view converts back)', async () => {
+  const r = await load('ras-calculator'); set(r.d, cases['ras-calculator'].inputs); r.w.calculate();
+  const to = hrefs(r.d)[1]; assert.match(to, /bj=122/); assert.match(linkText(r.d)[1], /broad jump carries over/);
+  const b = await loadUrl('broad-jump-sprint-speed-calculator', '?' + to.split('?')[1]);
+  assert.equal(b.d.getElementById('bj-ft').value, '10'); assert.equal(b.d.getElementById('bj-in').value, '2');
+  assert.ok(b.d.getElementById('results').classList.contains('visible'), 'ran');
+  const c = await load('broad-jump-sprint-speed-calculator'); c.d.querySelector('.unit-btn[onclick*="metric"]')?.click();
+  assert.equal(c.w.currentUnit, 'metric'); set(c.d, { 'bj-cm': '254' }); c.w.calculate(); assert.match(hrefs(c.d)[0], /bj=100(&|$)/, '254 cm = 100 in');
+});
+await t('1RM back squat and bodyweight transfer to the squat predictor (lb and kg)', async () => {
+  const o = await load('one-rep-max-calculator'); set(o.d, { w: '225', reps: '5', bw: '200' }); o.w.calculate();
+  const orm = parseInt(txt(o.d, 'orm-big'), 10), to = hrefs(o.d)[0];
+  assert.match(linkText(o.d)[0], /your back squat max, bodyweight carry over/);
+  const sq = await loadUrl('squat-strength-calculator', '?' + to.split('?')[1]);
+  assert.equal(+sq.d.getElementById('squat-max').value, orm); assert.equal(sq.d.getElementById('bodyweight').value, '200');
+  assert.equal(sq.d.getElementById('squat-type').value, 'back'); assert.ok(sq.d.getElementById('results').classList.contains('visible'), 'ran');
+  const k = await load('one-rep-max-calculator'); k.d.querySelectorAll('.format-tab')[1].click(); set(k.d, { w: '100', reps: '5', bw: '90' }); k.w.calculate();
+  const kq = new URL('https://x' + hrefs(k.d)[0]).searchParams; assert.equal(Math.round(+kq.get('bw')), 198); assert.ok(Math.abs(+kq.get('sq') - parseInt(txt(k.d, 'orm-big'), 10) * 2.20462) < 3);
+  const bench = await load('one-rep-max-calculator'); set(bench.d, { lift: 'bench', w: '185', reps: '5', bw: '200' }); bench.w.calculate();
+  assert.doesNotMatch(hrefs(bench.d)[0], /sq=/, 'bench is not a squat'); assert.match(linkText(bench.d)[0], /your bodyweight carries over/);
+});
+await t('measurements survive several calculators in a row', async () => {
+  const a = await loadUrl('wingspan-calculator', '?h=71&ws=75&v=26&t40=4.76&sx=f');
+  const toReach = hrefs(a.d)[0]; assert.match(toReach, /h=71&ws=75&v=26&t40=4\.76&sx=f/);
+  const r = await loadUrl('standing-reach-calculator', '?' + toReach.split('?')[1]);
+  assert.equal(r.d.getElementById('vertical').value, '26');
+  const toDunk = hrefs(r.d)[1]; const dk = await loadUrl('can-i-dunk-calculator', '?' + toDunk.split('?')[1]);
+  const toVert = hrefs(dk.d)[1]; assert.match(toVert, /t40=4\.76/);
+  const v = await loadUrl('vertical-jump-percentile', '?' + toVert.split('?')[1]);
+  assert.equal(v.d.getElementById('jump').value, '26'); assert.equal(v.d.getElementById('gender').value, 'female');
+  const toDunk2 = hrefs(v.d)[0]; assert.match(toDunk2, /h=71/, 'height still carried after the vertical page');
+  const sp = await loadUrl('sprint-speed-calculator', '?' + toVert.split('?')[1]); assert.equal(sp.d.getElementById('val-40yd').value, '4.76');
 });
 await t('next: bad query values are ignored', async () => {
   const x = await loadUrl('standing-reach-calculator', '?h=abc&v=-4');
@@ -515,7 +596,7 @@ await t('sprint: age groups match the shared data and the 40 article', async () 
 await t('carryover: 4.76, 4.78 and 4.52 keep their hundredths between calculators', async () => {
   for (const t40 of ['4.76', '4.78', '4.52']) {
     const a = await load('sprint-speed-calculator'); set(a.d, { 'val-40yd': t40 }); a.w.calculate();
-    const href = a.d.querySelector('.ac-next-link').getAttribute('href'); assert.equal(href, `/40-yard-dash-calculator?t40=${+t40}`);
+    const href = a.d.querySelector('.ac-next-link').getAttribute('href'); assert.match(href, new RegExp(`^/40-yard-dash-calculator\\?t40=${t40.replace('.', '\\.')}(&|$)`));
     const b = await loadUrl('40-yard-dash-calculator', href.split('/40-yard-dash-calculator')[1]); assert.equal(b.d.getElementById('t40').value, t40);
     const back = [...b.d.querySelectorAll('.ac-next-link')].find(x => /sprint/.test(x.getAttribute('href'))).getAttribute('href');
     const c = await loadUrl('sprint-speed-calculator', back.split('/sprint-speed-calculator')[1]); assert.equal(c.d.getElementById('val-40yd').value, t40);

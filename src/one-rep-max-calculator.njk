@@ -855,6 +855,7 @@ function calculate() {
   const brzycki = w * 36 / (37 - r);
   const lombardi = w * Math.pow(r, 0.10);
   const orm = (epley + brzycki + lombardi) / 3;
+  window.acOrm = { orm, lift, unit };
 
   const resultsEl = document.getElementById('results');
   resultsEl.classList.add('visible');
