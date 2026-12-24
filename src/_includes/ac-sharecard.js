@@ -16,7 +16,9 @@
 
   function prefs() { try { var p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); return { name: typeof p.name === 'string' ? p.name : '', demo: p.demo !== false, qr: !!p.qr }; } catch (e) { return { name: '', demo: true, qr: false }; } }
   function savePrefs(p) { try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {} }
-  function cleanName(s) { return String(s || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+  // Shared moderation (ac-names.js): ≤24 characters, international names allowed, abuse/links/contact details rejected.
+  function nameCheck(s) { return window.acNames ? window.acNames.check(s) : { name: '', ok: true }; }
+  function cleanName(s) { return nameCheck(s).name; }
 
   /* ---------- data ---------- */
   var DEMO = /^(Age group|Sex)$/, CTX = /^(Position|Compared to|Height|Lift|Bodyweight|Timing)$/;
@@ -295,7 +297,7 @@
     m.innerHTML = '<div class="ac-card-box"><div class="ac-card-top"><strong>Your share card</strong><button type="button" class="ac-card-x" data-card="close" aria-label="Close">✕</button></div>' +
       '<div class="ac-card-tabs" role="tablist"><button type="button" data-card="story" class="on" role="tab">Story 9:16</button><button type="button" data-card="square" role="tab">Square 1:1</button></div>' +
       '<div class="ac-card-prev"><img alt="Share card preview" id="ac-card-img"><p class="ac-card-msg" id="ac-card-msg"></p></div>' +
-      '<div class="ac-card-opts"><label class="ac-card-name"><span>Name on card <em>(optional)</em></span><input id="ac-card-name" type="text" maxlength="24" autocomplete="nickname" placeholder="e.g. Jordan"></label>' +
+      '<div class="ac-card-opts"><label class="ac-card-name"><span>Name on card <em>(optional)</em></span><input id="ac-card-name" type="text" maxlength="24" autocomplete="nickname" placeholder="e.g. Jordan"></label><p class="ac-card-name-msg" id="ac-card-name-msg" aria-live="polite"></p>' +
       '<label class="ac-card-chk" id="ac-card-demo-row"><input type="checkbox" id="ac-card-demo"> Show age group &amp; sex</label>' +
       '<label class="ac-card-chk"><input type="checkbox" id="ac-card-qr"> Add a QR code to this calculator</label></div>' +
       '<div class="ac-card-chal" id="ac-card-chal-wrap"><button type="button" data-card="challenge" id="ac-card-chal">Send a challenge link</button>' +
@@ -321,9 +323,11 @@
     return m;
   }
   function readOpts() {
-    return { name: cleanName(document.getElementById('ac-card-name').value), demo: document.getElementById('ac-card-demo').checked, qr: document.getElementById('ac-card-qr').checked };
+    var raw = document.getElementById('ac-card-name').value, chk = nameCheck(raw);
+    document.getElementById('ac-card-name-msg').textContent = chk.ok ? '' : 'That name can’t be used on cards, so it will say “Anonymous Athlete”.';
+    return { name: chk.ok ? chk.name : chk.name, rawOk: chk.ok, demo: document.getElementById('ac-card-demo').checked, qr: document.getElementById('ac-card-qr').checked };
   }
-  function update() { state.opt = readOpts(); savePrefs(state.opt); state.d = data(state.opt); return draw(true); }
+  function update() { state.opt = readOpts(); savePrefs({ name: state.opt.rawOk ? state.opt.name : '', demo: state.opt.demo, qr: state.opt.qr }); state.d = data(state.opt); return draw(true); }
   function close() { var m = document.getElementById('ac-card'); if (m) m.classList.remove('open'); document.documentElement.style.overflow = ''; }
   function fileName() { return ('athletecalc-' + state.d.file + '-' + state.key).replace(/[^a-z0-9-]/gi, '-').toLowerCase() + '.png'; }
   function draw(created) {

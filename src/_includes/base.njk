@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
 /* URL guard — runs before any analytics, ad or email script.
    Calculator links can carry measurements (?t40=4.95&sex=male) and challenge links carry a result and an optional
-   first name (?ck=vertical&cv=28&cn=Brian). Those values, and campaign tags, are read here, kept in memory
+   first name. New links put those values after "#" (…/vertical-jump-percentile?utm_source=challenge…#ck=vertical&cv=28),
+   which browsers never send to the server or in Referer headers; older "?" links still work. Those values, and campaign tags, are read here, kept in memory
    (window.AC_PARAMS), and removed from the address bar, so Google Analytics, AdSense and MailerLite only ever see
    the plain page address. Campaign tags are handed to Analytics explicitly below. On a reload or back/forward visit
    the values are restored from this tab's sessionStorage, so a refreshed challenge still shows. */
@@ -17,8 +19,15 @@
   try { store = window.sessionStorage; } catch (e) {}
   var navType = '';
   try { var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; navType = nav ? nav.type : ''; } catch (e) {}
-  var carried = new URLSearchParams(''), had = false;
-  SENSITIVE.forEach(function (k) { if (params.has(k)) { carried.set(k, params.get(k)); had = true; } });
+  var carried = new URLSearchParams(''), had = false, hashHad = false, frag = null;
+  // Values after "#" (current links) take priority over "?" (older links).
+  try { if (url.hash.length > 1) frag = new URLSearchParams(url.hash.slice(1)); } catch (e) {}
+  window.AC_DEBUG = !!(frag && frag.has('acdebug'));
+  SENSITIVE.forEach(function (k) {
+    if (frag && frag.has(k)) { carried.set(k, frag.get(k)); had = true; hashHad = true; }
+    else if (params.has(k)) { carried.set(k, params.get(k)); had = true; }
+  });
+  if (frag && frag.has('acdebug')) hashHad = true;
   if (had) { try { store && store.setItem(key, carried.toString()); } catch (e) {} }
   else if (navType === 'reload' || navType === 'back_forward') { try { var saved = store && store.getItem(key); if (saved) carried = new URLSearchParams(saved); } catch (e) {} }
   else { try { store && store.removeItem(key); } catch (e) {} }
@@ -27,13 +36,44 @@
   window.AC_PARAMS = all;
   // The address Analytics records: everything except sensitive values (campaign tags kept for attribution).
   var forGa = new URL(url.href); SENSITIVE.forEach(function (k) { forGa.searchParams.delete(k); });
+  if (hashHad) forGa.hash = '';
   window.AC_PAGE_LOCATION = forGa.toString();
   // The address left in the address bar: no sensitive values and no campaign tags (so a reload is not a new arrival).
   var bar = new URL(forGa.href), changed = had; CAMPAIGN.forEach(function (k) { if (bar.searchParams.has(k)) { bar.searchParams.delete(k); changed = true; } });
   if (changed) { try { history.replaceState(history.state, '', bar.pathname + (bar.search || '') + bar.hash); } catch (e) {} }
-  var ref = document.referrer || '';
+  var ref = document.referrer || ''; // (browsers never include the "#" part in referrers)
   if (ref.indexOf(location.origin) === 0) { try { var r = new URL(ref); SENSITIVE.forEach(function (k) { r.searchParams.delete(k); }); ref = r.toString(); } catch (e) {} }
   window.AC_PAGE_REFERRER = ref;
+})();
+</script>
+<script>
+/* Privacy diagnostics, only when the address ends in "#acdebug" (never sent to the server). Lists every request this
+   page made to another site, flags any that contain challenge or measurement data, and shows the address each Google
+   Analytics hit reported, so attribution and privacy can be checked on the live site without developer tools. */
+(function () {
+  if (!window.AC_DEBUG) return;
+  function run() {
+    var P = window.AC_PARAMS || new URLSearchParams(''), keys = ['ck', 'cv', 'cn', 'h', 'ws', 'v', 't40', 'bj', 'sq', 'bw', 'sex', 'takeoff'];
+    var secrets = []; keys.forEach(function (k) { if (P.get(k)) { secrets.push(k + '=' + P.get(k)); secrets.push(k + '%3D' + encodeURIComponent(P.get(k))); } });
+    if (P.get('cn')) secrets.push(P.get('cn'));
+    var entries = (performance.getEntriesByType ? performance.getEntriesByType('resource') : []).filter(function (e) { return e.name.indexOf(location.origin) !== 0; });
+    var leaks = entries.filter(function (e) { var n = e.name; try { n = n + ' ' + decodeURIComponent(n); } catch (x) {} return secrets.some(function (s) { return s && n.indexOf(s) > -1; }); });
+    var hosts = {}; entries.forEach(function (e) { var h = e.name.split('/')[2]; hosts[h] = (hosts[h] || 0) + 1; });
+    var ga = entries.filter(function (e) { return /google-analytics\.com\/(g\/)?collect/.test(e.name); }).map(function (e) {
+      var q = new URLSearchParams(e.name.split('?')[1] || ''), out = { event: q.get('en'), dl: q.get('dl') };
+      ['cs', 'cm', 'cn', 'dr'].forEach(function (k) { if (q.get(k)) out[k] = q.get(k); }); return out; });
+    var box = document.getElementById('ac-debug') || document.body.appendChild(Object.assign(document.createElement('pre'), { id: 'ac-debug' }));
+    box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:2000;background:#000;color:#aaff00;font:11px/1.45 monospace;padding:10px;border:1px solid #aaff00;border-radius:8px;white-space:pre-wrap';
+    box.textContent = 'AC PRIVACY DIAGNOSTICS\n' +
+      'Address bar: ' + location.href + '\n' +
+      'Analytics page_location: ' + (window.AC_PAGE_LOCATION || '') + '\n' +
+      'Referrer policy: ' + ((document.querySelector('meta[name=referrer]') || {}).content || 'browser default') + '\n' +
+      'Values this page received: ' + (secrets.length ? secrets.filter(function (s, i) { return i % 2 === 0 || !/=/.test(s); }).join(', ') : 'none') + '\n' +
+      'Third-party requests: ' + entries.length + ' (' + Object.keys(hosts).map(function (h) { return h + ' ×' + hosts[h]; }).join(', ') + ')\n' +
+      'Third-party requests containing challenge/measurement data: ' + leaks.length + (leaks.length ? '\n  ' + leaks.map(function (e) { return e.name.slice(0, 160); }).join('\n  ') : '') + '\n' +
+      'Google Analytics hits: ' + ga.length + (ga.length ? '\n  ' + ga.map(function (g) { return JSON.stringify(g); }).join('\n  ') : ' (none yet — they are sent in batches; this updates for 20s)');
+  }
+  window.addEventListener('load', function () { run(); var n = 0, t = setInterval(function () { run(); if (++n > 10) clearInterval(t); }, 2000); });
 })();
 </script>
 <!-- Google tag (gtag.js) -->
@@ -383,7 +423,7 @@ window.AC_REACH={
       var o=Object.assign({},d,t[3]||{}),qs=[];
       KEYS.forEach(function(k){if(o[k]!==undefined)qs.push(k+'='+(typeof o[k]==='number'?Math.round(o[k]*100)/100:encodeURIComponent(o[k])));});
       var f=FILL[t[0]],uses=f?f.keys.filter(function(k){return k!=='takeoff'&&d[k]!==undefined;}):[];
-      return {href:'/'+t[0]+(qs.length&&f?'?'+qs.join('&'):''),title:t[1],desc:t[2],prefilled:uses.length>0};
+      return {href:'/'+t[0]+(qs.length&&f?'#'+qs.join('&'):''),title:t[1],desc:t[2],prefilled:uses.length>0};
     });
   };
   function render(){
@@ -393,7 +433,7 @@ window.AC_REACH={
     if(!box){box=document.createElement('div');box.id='ac-next';box.className='ac-next';
       var ml=res.querySelector('.ml-embedded'),wrap=ml?ml.parentElement:null;
       if(wrap&&wrap.parentElement===res)res.insertBefore(box,wrap);else res.appendChild(box);}
-    box.innerHTML='<div class="ac-next-title">Try next</div>'+links.map(function(l){return '<a class="ac-next-link" href="'+l.href+'" data-next="'+l.href.split('?')[0]+'"><strong>'+l.title+' →</strong><span>'+l.desc+(l.prefilled?' · your numbers carry over':'')+'</span></a>';}).join('');
+    box.innerHTML='<div class="ac-next-title">Try next</div>'+links.map(function(l){return '<a class="ac-next-link" href="'+l.href+'" data-next="'+l.href.split(/[?#]/)[0]+'"><strong>'+l.title+' →</strong><span>'+l.desc+(l.prefilled?' · your numbers carry over':'')+'</span></a>';}).join('');
   }
   function note(missing,f){
     var card=document.querySelector('.card')||document.querySelector('form');if(!card)return;
@@ -440,6 +480,7 @@ window.AC_REACH={
 <script>
 {%- if page.fileSlug == "my-results" %}window.AC_HIST_CFG = {{ site.history | dump | safe }};{% endif %}
 {% include "ac-history.js" %}
+{% include "ac-names.js" %}
 {%- if page.fileSlug in site.calculators %}
 {% include "ac-sharecard.js" %}
 {% include "ac-challenge.js" %}
@@ -487,6 +528,7 @@ window.AC_REACH={
 .ac-card-chk{display:flex;align-items:center;gap:.6rem;font-size:.9rem;color:#e8edf2;min-height:36px;cursor:pointer}
 .ac-card-chk input{width:20px;height:20px;accent-color:#aaff00}
 .ac-card-wrap.is-err .ac-card-opts{display:none}
+.ac-card-name-msg{margin:-2px 0 0;font-size:.78rem;color:#ffc35a;min-height:0}.ac-card-name-msg:empty{display:none}
 .ac-card-chal{display:grid;gap:6px;border-top:1px solid #1e2832;padding-top:10px}.ac-card-chal button{min-height:46px;border-radius:10px;border:0;font-weight:800;font-size:1rem;cursor:pointer}.ac-card-wrap.is-err .ac-card-chal{display:none}
 .ac-card-msg{margin:0;padding:1rem;text-align:center;color:#8a96a4;font-size:.92rem}
 .ac-card-btns{display:flex;gap:8px}.ac-card-btns button{flex:1;min-height:48px;border-radius:10px;border:0;font-weight:800;font-size:1rem;cursor:pointer}

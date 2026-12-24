@@ -6,6 +6,7 @@ import { createRequire } from 'module';
 const BENCH = createRequire(import.meta.url)('../src/_data/benchmarks.js').vertical;
 const SPRINT = createRequire(import.meta.url)('../src/_data/sprint.js');
 const CAMPAIGN = createRequire(import.meta.url)('../src/_data/site.js').history;
+const hp = href => new URLSearchParams((href.split(/[?#]/)[1] || ''));
 let fails = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function load(slug, { share = 'native', seed = null, confirm = true, qs = '', session = null, navType = '' } = {}) {
@@ -382,7 +383,7 @@ await t('next: every calculator shows two recommendations after results, before 
 await t('next: measurements carry over and the next calculator auto-runs', async () => {
   const a = await reachRun({ 'height-ft': '5', 'height-in': '11', wingspan: '75', vertical: '26' });
   const href = [...a.d.querySelectorAll('.ac-next-link')].map(x => x.getAttribute('href'));
-  assert.deepEqual(href, ['/wingspan-calculator?h=71&ws=75&v=26', '/can-i-dunk-calculator?h=71&ws=75&v=26&takeoff=one']);
+  assert.deepEqual(href, ['/wingspan-calculator#h=71&ws=75&v=26', '/can-i-dunk-calculator#h=71&ws=75&v=26&takeoff=one'], 'measurements travel after # (never sent to the server)');
   const ws = await loadUrl('wingspan-calculator', '?h=71&ws=75&v=26');
   assert.equal(txt(ws.d, 'stat-ape'), '+4.0"'); assert.ok(ws.d.getElementById('results').classList.contains('visible'));
   const dk = await loadUrl('can-i-dunk-calculator', '?h=71&ws=75&v=26');  // two-foot default when no takeoff given
@@ -390,9 +391,9 @@ await t('next: measurements carry over and the next calculator auto-runs', async
 });
 await t('next: metric input carries over as converted inches', async () => {
   const v = await load('vertical-jump-percentile'); v.d.querySelector('.unit-btn[data-unit="cm"]').click(); set(v.d, { jump: '61' }); v.w.calculate();
-  assert.match(v.d.querySelector('.ac-next-link').getAttribute('href'), /\?v=24\.0?2/);
+  assert.match(v.d.querySelector('.ac-next-link').getAttribute('href'), /#v=24\.0?2/);
   const sp = await load('sprint-speed-calculator'); set(sp.d, { 'val-40yd': '5.00' }); sp.w.calculate();
-  assert.equal(new URL('https://x' + sp.d.querySelector('.ac-next-link').getAttribute('href')).searchParams.get('t40'), '5');
+  assert.equal(hp(sp.d.querySelector('.ac-next-link').getAttribute('href')).get('t40'), '5');
   const f = await loadUrl('40-yard-dash-calculator', '?t40=5'); assert.equal(f.d.getElementById('t40').value, '5.00');
 });
 await t('next: bad query values are ignored', async () => {
@@ -535,7 +536,7 @@ await t('scale: "Elite territory" tip only appears at the Elite tier (90th+)', a
 await t('carryover: 4.76, 4.78 and 4.52 keep their hundredths between calculators', async () => {
   for (const t40 of ['4.76', '4.78', '4.52']) {
     const a = await load('sprint-speed-calculator'); set(a.d, { 'val-40yd': t40 }); a.w.calculate();
-    const href = a.d.querySelector('.ac-next-link').getAttribute('href'); assert.equal(new URL('https://x' + href).searchParams.get('t40'), String(+t40));
+    const href = a.d.querySelector('.ac-next-link').getAttribute('href'); assert.equal(hp(href).get('t40'), String(+t40));
     const b = await loadUrl('40-yard-dash-calculator', href.split('/40-yard-dash-calculator')[1]); assert.equal(b.d.getElementById('t40').value, t40);
     const back = [...b.d.querySelectorAll('.ac-next-link')].find(x => /sprint/.test(x.getAttribute('href'))).getAttribute('href');
     const c = await loadUrl('sprint-speed-calculator', back.split('/sprint-speed-calculator')[1]); assert.equal(c.d.getElementById('val-40yd').value, t40);
@@ -606,7 +607,7 @@ await t('mini: placed right after the quick answer; bad input gives a message; b
 
 // ── Production smoke-test findings (carryover) ──
 const qp = href => new URL('https://x' + href).searchParams;
-const follow = async (from, idx) => { const h = from.d.querySelectorAll('.ac-next-link')[idx].getAttribute('href'); const [, slug, q] = h.match(/^\/([^?]+)(\?.*)?$/); return Object.assign(await loadUrl(slug, q || ''), { href: h }); };
+const follow = async (from, idx) => { const h = from.d.querySelectorAll('.ac-next-link')[idx].getAttribute('href'); const [, slug, q] = h.match(/^\/([^?#]+)([?#].*)?$/); return Object.assign(await loadUrl(slug, q || ''), { href: h }); };
 await t('smoke: Vertical → Dunk / Reach shows a friendly prompt, not a height error', async () => {
   const v = await load('vertical-jump-percentile'); set(v.d, { jump: '28' }); v.w.calculate();
   for (const i of [0, 1]) {
@@ -943,7 +944,8 @@ await t('card: hiding age and sex removes them everywhere on the card', async ()
 });
 await t('card: optional display name is cleaned and only shown when set', async () => {
   const { w, d } = await load('vertical-jump-percentile'); set(d, { jump: '24' }); w.calculate(); await wait(60);
-  assert.equal(w.acCard.data({ name: '  Jo\u0007rdan   Smith  ' }).name, 'Jordan Smith');
+  assert.equal(w.acCard.data({ name: '  Jo\u0007rdan   Smith  ' }).name, 'Anonymous Athlete', 'hidden control characters are rejected');
+  assert.equal(w.acCard.data({ name: '  Jordan   Smith  ' }).name, 'Jordan Smith');
   assert.equal(w.acCard.data({ name: 'x'.repeat(40) }).name.length, 24);
   assert.ok(!w.acCard.plan(w.acCard.data({ name: '' }), 'story').some(o => o.t === 'text' && o.size === 38));
   assert.ok(w.acCard.plan(w.acCard.data({ name: 'Jordan' }), 'story').some(o => o.text === 'Jordan'));
@@ -1028,8 +1030,8 @@ await t('utm: arrivals from QR codes, share links and challenges are recorded wi
 await t('challenge: links are anonymous by default and worded for the metric', async () => {
   const { w, d } = await load('vertical-jump-percentile'); set(d, { jump: '28' }); w.calculate(); await wait(40);
   const rec = w.acHistory.current(), C = w.acChallenge;
-  assert.equal(C.link(rec, ''), 'https://athletecalculator.com/vertical-jump-percentile?ck=vertical&cv=28&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump');
-  assert.equal(C.link(rec, 'Brian'), 'https://athletecalculator.com/vertical-jump-percentile?ck=vertical&cv=28&cn=Brian&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump');
+  assert.equal(C.link(rec, ''), 'https://athletecalculator.com/vertical-jump-percentile?utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump#ck=vertical&cv=28');
+  assert.equal(C.link(rec, 'Brian'), 'https://athletecalculator.com/vertical-jump-percentile?utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump#ck=vertical&cv=28&cn=Brian');
   assert.equal(C.message('vertical', 28, '', 'imperial'), 'Someone jumped 28.0". Can you beat it?');
   assert.equal(C.message('vertical', 28, 'Brian', 'imperial'), 'Brian jumped 28.0". Can you beat Brian?');
   assert.equal(C.message('40yd', 4.62, '', 'imperial'), 'Someone ran an electronically timed 4.62s 40-yard dash. Can you beat it?');
@@ -1076,7 +1078,7 @@ await t('challenge: sending back is anonymous unless a name is typed', async () 
   const { w, d, shared } = await load('vertical-jump-percentile', { qs: '?ck=vertical&cv=28&cn=Brian' });
   set(d, { jump: '30' }); w.calculate(); await wait(40);
   d.querySelector('.ac-chal-btn').click(); await wait(10);
-  assert.equal(shared[0].url, 'https://athletecalculator.com/vertical-jump-percentile?ck=vertical&cv=30&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump');
+  assert.equal(shared[0].url, 'https://athletecalculator.com/vertical-jump-percentile?utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump#ck=vertical&cv=30');
   assert.match(shared[0].text, /^Someone jumped 30\.0"\. Can you beat it\? Enter your vertical jump to find out\.$/);
   d.querySelector('#ac-chal-result input').value = 'Jordan'; d.querySelector('.ac-chal-btn').click(); await wait(10);
   assert.match(shared[1].url, /cn=Jordan/); assert.match(shared[1].text, /^Jordan jumped 30\.0"/);
@@ -1181,6 +1183,74 @@ await t('audit: hand-timed and electronic challenges never compare directly', as
   assert.match(spr.d.getElementById('ac-challenge').textContent, /Use an electronic \(laser or timing-gate\) time/);
   const top = await load('sprint-speed-calculator', { qs: '?ck=top&cv=20' });
   assert.ok(top.d.querySelectorAll('.format-tab')[2].classList.contains('active'), 'top-speed challenge opens on mph');
+});
+
+// ── Name moderation and #-links ──
+const NAMES = createRequire(import.meta.url)('fs').readFileSync(new URL('../src/_includes/ac-names.js', import.meta.url), 'utf8');
+const N = (() => { const w = {}; new Function('window', NAMES)(w); return w.acNames; })();
+await t('names: legitimate international names, apostrophes and hyphens are kept', async () => {
+  const keep = ['Brian', 'José Núñez', 'Zoë', "O'Neil", 'Mary-Jane', 'Jean-Luc Picard', 'Siobhán', 'Nguyễn Văn An', 'Søren', 'Björk', 'Łukasz', 'Dvořák', '李小龙', '山田太郎', '김민준',
+    'Анна', 'Ψάρης', 'محمد', 'דוד', 'Priya Patel', "D'Angelo Russell", 'Shaquille O’Neal', 'Dr. J', 'Lil Wayne', 'Mike Tyson', 'Kumar', 'Ashok', 'Al'];
+  for (const n of keep) { const r = N.check(n); assert.ok(r.ok, `${n}: ${r.reason}`); }
+  assert.equal(N.check('Shaquille O’Neal').name, "Shaquille O'Neal"); assert.equal(N.check('  Mary   Jane  ').name, 'Mary Jane');
+  assert.equal(N.check('Jordan23').name, 'Jordan', 'digits dropped from the displayed name');
+});
+await t('names: real names containing short rude words are not blocked (no Scunthorpe problem)', async () => {
+  for (const n of ['Cassidy', 'Hancock', 'Titus', 'Sussex', 'Dickson', 'Dick Butkus', 'Hiroshi Tanaka', 'Fukuda', 'Nazir', 'Pornchai', 'Pedone', 'Slutsky', 'Salman Butt', 'Tyson Gay',
+    'Gaylord', 'Matsuda', 'Bassett', 'Assefa', 'Blackburn', 'Wanda Sykes', 'Analise', 'Sexton', 'Cumberbatch', 'Hitchens', 'Shitara'.replace('Shitara', 'Shiloh')]) {
+    const r = N.check(n); assert.ok(r.ok, `${n} wrongly rejected (${r.reason})`);
+  }
+});
+await t('names: profanity, slurs, sexual terms and abuse are rejected, including disguised spellings', async () => {
+  const bad = ['fuck', 'FUCK you', 'f u c k', 'f.u.c.k', 'f_u_c_k', 'fuuuuck', 'f*ck', 'phuck', 'ｆｕｃｋ', 'fuсk' /* Cyrillic с */, 'fück', 'sh1t', '$hit', 'sh it', 'b1tch', 'cunt',
+    'n1gger', 'nigga', 'faggot', 'ass', 'Big Ass', 'dumb ass', 'cock', 'kill yourself', 'kys', 'k y s', 'suck my d', 'heil hitler', 'nazi', '1488', 'porn', 'p0rn', 'sexy', 'tits',
+    'whore', 'slut', 'pussy', 'rapist', 'Dick', 'retard', 'your mom', 'I hate you', 'loser', 'moron'];
+  for (const n of bad) { const r = N.check(n); assert.ok(!r.ok && r.name === 'Anonymous Athlete', `${JSON.stringify(n)} was allowed as "${r.name}"`); }
+});
+await t('names: links, emails, phone numbers, hidden characters and malformed input are rejected', async () => {
+  for (const n of ['https://evil.com', 'www.spam.ru', 'visit evil.com', 'evil dot com', 'me@x.com', 'jo (at) gmail', '555-123-4567', '+1 555 1234', '(555) 123 4567',
+    'Brian\u200b', 'Bri\u202eNAIRB', '\u0000Bob', 'Bob\u0007', 'Bo\ufeffb', 'A\u2066B', '!!!', '12345', '...', '-', 'x'.repeat(300)]) {
+    const r = N.check(n); assert.ok(!r.ok, `${JSON.stringify(n)} was allowed`); assert.equal(r.name, 'Anonymous Athlete');
+  }
+  for (const n of ['', '   ', null, undefined]) assert.deepEqual({ ...N.check(n) }, { name: '', ok: true }, 'empty means anonymous by choice');
+  assert.equal(Array.from(N.check('A very long name that keeps going on').name).length <= 24, true);
+  assert.equal(N.check('A very long name that keeps going on').name, 'A very long name that', 'cut at a word boundary');
+  assert.ok(Array.from(N.check('李'.repeat(40)).name).length === 24);
+});
+await t('names: moderation applies when creating and opening challenges (including edited links) and on cards', async () => {
+  const open = await load('vertical-jump-percentile', { qs: '#ck=vertical&cv=28&cn=' + encodeURIComponent('f u c k') });
+  assert.match(open.d.getElementById('ac-challenge').textContent, /Anonymous Athlete jumped 28\.0"\. Can you beat Anonymous Athlete\?/);
+  const url = await load('vertical-jump-percentile', { qs: '#ck=vertical&cv=28&cn=' + encodeURIComponent('visit evil.com') });
+  assert.match(url.d.getElementById('ac-challenge').textContent, /^ChallengeAnonymous Athlete jumped/);
+  const legacy = await load('vertical-jump-percentile', { qs: '?ck=vertical&cv=28&cn=' + encodeURIComponent('sh1t') });
+  assert.match(legacy.d.getElementById('ac-challenge').textContent, /Anonymous Athlete jumped/);
+  const ok = await load('vertical-jump-percentile', { qs: '#ck=vertical&cv=28&cn=' + encodeURIComponent('José') });
+  assert.match(ok.d.getElementById('ac-challenge').textContent, /José jumped 28\.0"/);
+  // Creating: a rejected name is never put in the link as typed.
+  const { w, d, shared } = await load('vertical-jump-percentile', { qs: '#ck=vertical&cv=28' });
+  set(d, { jump: '30' }); w.calculate(); await wait(40);
+  d.querySelector('#ac-chal-result input').value = 'fuuuck'; d.querySelector('.ac-chal-btn').click(); await wait(10);
+  assert.match(shared[0].url, /#ck=vertical&cv=30&cn=Anonymous%20Athlete$/); assert.match(shared[0].text, /^Anonymous Athlete jumped 30\.0"/);
+  assert.match(d.querySelector('#ac-chal-result .ac-chal-status').textContent, /can’t be used/);
+  // Cards.
+  assert.equal(w.acCard.data({ name: 'b1tch' }).name, 'Anonymous Athlete');
+  await w.acCard(); d.getElementById('ac-card-name').value = 'www.spam.com'; d.getElementById('ac-card-demo').dispatchEvent(new w.Event('change'));
+  assert.match(d.getElementById('ac-card-name-msg').textContent, /can’t be used on cards/);
+  assert.equal(JSON.parse(w.localStorage.getItem('ac_card_prefs')).name, '', 'rejected names are not remembered');
+});
+await t('privacy: challenge and carried values travel after # and are stripped before third-party scripts', async () => {
+  const { w, d } = await load('vertical-jump-percentile', { qs: '?utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump#ck=vertical&cv=27&cn=Brian&v=29&sex=male' });
+  assert.equal(w.location.href, 'https://athletecalculator.com/vertical-jump-percentile');
+  assert.equal(w.AC_PAGE_LOCATION, 'https://athletecalculator.com/vertical-jump-percentile?utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump', 'campaign kept for analytics, no fragment');
+  assert.deepEqual([...w.dataLayer].find(a => a[0] === 'set')[1].page_location, w.AC_PAGE_LOCATION);
+  assert.equal(d.getElementById('jump').value, '29'); assert.match(d.getElementById('ac-challenge').textContent, /Brian jumped 27\.0"/);
+  assert.deepEqual(events(w).find(e => e[0] === 'share_arrival')[1], { source: 'challenge', medium: 'link', campaign: 'vertical_jump' });
+  const anchor = await load('about', { qs: '#author' }).catch(() => null);
+  const keep = await load('vertical-jump-percentile', { qs: '#faq' }); assert.equal(keep.w.location.hash, '#faq', 'ordinary page anchors are left alone');
+  for (const f of fs.readdirSync('_site').filter(f => f.endsWith('.html') && !f.startsWith('google') && f !== '404.html'))
+    assert.match(fs.readFileSync('_site/' + f, 'utf8'), /<meta name="referrer" content="strict-origin-when-cross-origin">/, f);
+  set(d, { jump: '29' }); w.calculate(); await wait(40);
+  const nx = d.querySelector('.ac-next-link'); assert.match(nx.getAttribute('href'), /^\/can-i-dunk-calculator#v=29/); assert.equal(nx.getAttribute('data-next'), '/can-i-dunk-calculator', 'analytics click event carries no values');
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');

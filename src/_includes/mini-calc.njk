@@ -41,7 +41,7 @@
     if(!ok){out.innerHTML='Enter '+(TYPE==='vertical'?'a vertical jump in inches (e.g. 24).':'an electronic 40 time in seconds (e.g. 5.00).');return null;}
     var pct=Math.max(1,Math.min(99,Math.round(TYPE==='vertical'?vertPct(x,sex,age):sprPct(x,sex,age)))),label=SCALE.filter(function(s){return pct<s[0];})[0][1];
     var ageLbl=document.getElementById('mc-age').selectedOptions[0].textContent,who=(sex==='male'?'males':'females')+' aged '+ageLbl;
-    var full=TYPE==='vertical'?'/vertical-jump-percentile?v='+x+'&age='+encodeURIComponent(age)+'&sex='+sex:'/sprint-speed-calculator?t40='+x.toFixed(2)+'&age='+encodeURIComponent(age)+'&sex='+sex;
+    var full=TYPE==='vertical'?'/vertical-jump-percentile#v='+x+'&age='+encodeURIComponent(age)+'&sex='+sex:'/sprint-speed-calculator#t40='+x.toFixed(2)+'&age='+encodeURIComponent(age)+'&sex='+sex;
     out.innerHTML='<span class="mc-big">'+ord(pct)+' percentile · '+label+'</span><br>Estimated against untrained '+who+'. <a href="'+full+'" data-mini="'+TYPE+'">See your full breakdown and comparisons →</a>';
     if(window.gtag)gtag('event','mini_calc_use',{calculator:TYPE,percentile:pct});
     return {pct:pct,label:label,href:full};

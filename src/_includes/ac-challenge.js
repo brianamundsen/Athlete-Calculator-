@@ -28,7 +28,9 @@
     'broad-jump-sprint-speed-calculator': /^broad$/, 'sprint-speed-calculator': /^(40yd|100m|top)$/, '40-yard-dash-calculator': /^40yd(-hand)?$/,
     'squat-strength-calculator': /^squat-(back|front|box)$/, 'one-rep-max-calculator': /^1rm-(squat|bench|deadlift|clean)$/, 'ras-calculator': /^ras$/
   };
-  function cleanName(s) { return String(s || '').normalize('NFC').replace(/[^\p{L}\p{N} .'\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+  // Names go through the shared moderation (ac-names.js): rejected names become "Anonymous Athlete".
+  function checkName(s) { return window.acNames ? window.acNames.check(s) : { name: '', ok: true }; }
+  function cleanName(s) { return checkName(s).name; }
   function H() { return window.acHistory; }
   function pageUnit() { var u = typeof currentUnit !== 'undefined' ? currentUnit : null; return u === 'cm' || u === 'metric' || u === 'kg' ? 'metric' : 'imperial'; }
   function val(v, m, u) { return H().fmt(v, m.cu, u); }
@@ -43,18 +45,22 @@
     var m = meta(k); if (!m) return '';
     return (name || 'Someone') + ' ' + m.verb.replace('{v}', val(v, m, u)) + '. Can you beat ' + (name || 'it') + '?';
   }
+  // The result and name go after "#", so they are never sent to the web server or in Referer headers.
+  // Campaign tags stay in the normal query string so analytics attributes the visit.
   function link(rec, name) {
-    var v = Math.round(rec.val * 1000) / 1000, extra = 'ck=' + encodeURIComponent(rec.k) + '&cv=' + v + (name ? '&cn=' + encodeURIComponent(name) : '');
-    return window.acCampaignUrl(rec.c, 'challenge', 'link', extra);
+    var v = Math.round(rec.val * 1000) / 1000, nm = cleanName(name), frag = 'ck=' + encodeURIComponent(rec.k) + '&cv=' + v + (nm ? '&cn=' + encodeURIComponent(nm) : '');
+    return window.acCampaignUrl(rec.c, 'challenge', 'link') + '#' + frag;
   }
   function track(name, extra) { if (window.gtag) gtag('event', name, Object.assign({ calc: slug }, extra || {})); }
 
   // Send a challenge for a result record. Uses the share sheet where there is one, otherwise copies the link.
   function send(rec, name, statusEl) {
     if (!rec || rec.err || !meta(rec.k)) return Promise.resolve('unsupported');
-    name = cleanName(name);
+    var chk = checkName(name);
+    name = chk.name;
     var url = link(rec, name), text = message(rec.k, rec.val, name, rec.u) + ' Enter your ' + meta(rec.k).prompt + ' to find out.';
-    function say(t) { if (statusEl) statusEl.textContent = t; }
+    function say(t) { if (statusEl) statusEl.textContent = (chk.ok ? '' : 'That name can’t be used, so your challenge says “Anonymous Athlete”. ') + t; }
+    if (!chk.ok) say('');
     var how = navigator.share ? 'share' : 'copy';
     track('challenge_create', { name: !!name, method: how });
     if (navigator.share) return navigator.share({ title: 'Athlete Calculator challenge', text: text, url: url }).then(function () { say('Challenge sent.'); return 'shared'; }, function () { return 'cancelled'; });
@@ -67,7 +73,7 @@
   function parse() {
     var p = window.AC_PARAMS || new URLSearchParams(location.search), k = p.get('ck'), v = parseFloat(p.get('cv')), m = meta(k);
     if (!k || !m || !ALLOWED[slug] || !ALLOWED[slug].test(k) || !(v >= m.min && v <= m.max)) return null;
-    return { k: k, v: v, name: cleanName(p.get('cn')) };
+    return { k: k, v: v, name: cleanName(p.get('cn')) }; // moderated again on open, so edited links can't show abuse
   }
   function banner() {
     var card = document.querySelector('.card') || document.querySelector('form'); if (!card || !incoming) return;
