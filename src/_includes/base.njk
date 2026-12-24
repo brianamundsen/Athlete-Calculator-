@@ -11,12 +11,17 @@
   // Calculator links can carry a visitor's measurements in the URL (?t40=4.95&sex=male) so the next
   // calculator is prefilled. Those values are stripped before anything is sent to analytics.
   (function () {
-    var K = ['h', 'ws', 'v', 't40', 'bj', 'sq', 'bw', 'age', 'sex', 'takeoff'], cfg = {};
+    // ck/cv/cn are challenge-link values (a result and an optional first name).
+    var K = ['h', 'ws', 'v', 't40', 'bj', 'sq', 'bw', 'age', 'sex', 'takeoff', 'ck', 'cv', 'cn'], cfg = {};
     function clean(href) { try { var u = new URL(href), hit = false; K.forEach(function (k) { if (u.searchParams.has(k)) { u.searchParams.delete(k); hit = true; } }); return hit ? u.toString() : null; } catch (e) { return null; } }
     var loc = clean(location.href), ref = document.referrer && document.referrer.indexOf(location.origin) === 0 ? clean(document.referrer) : null;
     if (loc) cfg.page_location = loc;
     if (ref) cfg.page_referrer = ref;
     gtag('config', 'G-408J0PJSPS', cfg);
+    // A visit that came from a QR code, share link or challenge link (campaign tags only, no results).
+    try { var q = new URLSearchParams(location.search), src = q.get('utm_source');
+      if (/^(sharecard|share_link|challenge)$/.test(src || '')) gtag('event', 'share_arrival', { source: src, medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '' });
+    } catch (e) {}
   })();
 </script>
 <meta name="google-site-verification" content="zLEPcZ1h5RikmgNrRd_o_GJD1D0hdgRh1hL1sR9rHNM">
@@ -368,7 +373,7 @@ window.AC_REACH={
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.ac-next-link');if(a&&window.gtag)gtag('event','next_calc_click',{from:slug,to:a.getAttribute('data-next')});});
   document.addEventListener('DOMContentLoaded',function(){
     var fn=window.calculate;
-    if(typeof fn==='function'&&!fn.__acStub&&!fn.__acNext){var w=function(){var r=fn.apply(this,arguments);try{if(window.acHistoryAfter)window.acHistoryAfter();}catch(e){}try{render();var nt=document.getElementById('ac-carry-note');if(nt&&document.getElementById('results').classList.contains('visible'))nt.remove();}catch(e){}return r;};w.__acNext=true;window.calculate=w;}
+    if(typeof fn==='function'&&!fn.__acStub&&!fn.__acNext){var w=function(){var r=fn.apply(this,arguments);try{if(window.acHistoryAfter)window.acHistoryAfter();}catch(e){}try{if(window.acChallengeAfter)window.acChallengeAfter();}catch(e){}try{render();var nt=document.getElementById('ac-carry-note');if(nt&&document.getElementById('results').classList.contains('visible'))nt.remove();}catch(e){}return r;};w.__acNext=true;window.calculate=w;}
     var p=new URLSearchParams(location.search);
     ['h','ws','v','t40','bj','sq','bw'].forEach(function(k){var x=parseFloat(p.get(k));if(x>0&&x<1000)carried[k]=x;});
     ['age','sex','takeoff'].forEach(function(k){var v=p.get(k);if(v&&/^[a-z0-9+-]{1,12}$/i.test(v))carried[k]=v;});
@@ -405,6 +410,7 @@ window.AC_REACH={
 {% include "ac-history.js" %}
 {%- if page.fileSlug in site.calculators %}
 {% include "ac-sharecard.js" %}
+{% include "ac-challenge.js" %}
 {%- endif %}
 </script>
 <style>.ac-hist{margin:1.5rem 0 0;padding:1rem;border:1px solid var(--border,#1e2832);border-radius:12px;background:var(--surface,#0d1218);text-align:left}
@@ -449,11 +455,25 @@ window.AC_REACH={
 .ac-card-chk{display:flex;align-items:center;gap:.6rem;font-size:.9rem;color:#e8edf2;min-height:36px;cursor:pointer}
 .ac-card-chk input{width:20px;height:20px;accent-color:#aaff00}
 .ac-card-wrap.is-err .ac-card-opts{display:none}
+.ac-card-chal{display:grid;gap:6px;border-top:1px solid #1e2832;padding-top:10px}.ac-card-chal button{min-height:46px;border-radius:10px;border:0;font-weight:800;font-size:1rem;cursor:pointer}.ac-card-wrap.is-err .ac-card-chal{display:none}
 .ac-card-msg{margin:0;padding:1rem;text-align:center;color:#8a96a4;font-size:.92rem}
 .ac-card-btns{display:flex;gap:8px}.ac-card-btns button{flex:1;min-height:48px;border-radius:10px;border:0;font-weight:800;font-size:1rem;cursor:pointer}
 #ac-card-share{background:#aaff00;color:#080c10}#ac-card-dl{background:rgba(170,255,0,.12);color:#aaff00}
 .ac-card-wrap.is-err .ac-card-btns,.ac-card-wrap.is-err .ac-card-tabs{display:none}
 .ac-card-note{margin:0;text-align:center;font-size:.75rem;color:#5a6470}
+.ac-chal{margin:0 0 1rem;padding:.9rem 1rem;border-radius:12px;border:1px solid rgba(255,211,77,.45);background:rgba(255,211,77,.07);text-align:left}
+.ac-chal--result{margin:1.5rem 0 0}
+.ac-chal-tag{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:#ffd34d;margin-bottom:.35rem}
+.ac-chal-msg{margin:0;font-size:1.05rem;font-weight:700;color:var(--text,#e8edf2);line-height:1.35}
+.ac-chal-sub{margin:.3rem 0 0;font-size:.88rem;color:var(--text-mid,#8a96a4)}
+.ac-chal-head{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:2rem;text-transform:uppercase;color:var(--text,#e8edf2)}.ac-chal-win{color:#ffd34d}
+.ac-chal-vs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.6rem}.ac-chal-vs div{background:rgba(255,255,255,.04);border-radius:9px;padding:.55rem .7rem}
+.ac-chal-vs span{display:block;font-size:.75rem;color:var(--text-mid,#8a96a4)}.ac-chal-vs strong{display:block;font-size:1.25rem;color:var(--text,#e8edf2)}
+.ac-chal-name{display:grid;gap:4px;margin-top:.8rem;font-size:.8rem;color:var(--text-mid,#8a96a4)}.ac-chal-name em{font-style:normal;color:#5a6470}
+.ac-chal-name input{min-height:44px;border-radius:9px;border:1px solid var(--border,#1e2832);background:#080c10;color:#e8edf2;padding:0 .75rem;font-size:16px}
+.ac-chal-btn{display:block;width:100%;min-height:46px;margin-top:.6rem;border:0;border-radius:9px;background:#ffd34d;color:#080c10;font-weight:800;font-size:1rem;cursor:pointer}
+.ac-chal-status{margin:.4rem 0 0;font-size:.82rem;color:var(--accent,#aaff00);min-height:1em}
+#ac-card-chal{background:#ffd34d;color:#080c10}
 .ac-hc-tip{margin-top:.3rem;font-size:.8rem;color:var(--text,#e8edf2);min-height:1.2em}
 @media (max-width:420px){.ac-hist-row{grid-template-columns:1fr}.ac-hist-row em{grid-column:1}}</style>
 {%- endif %}
@@ -501,7 +521,7 @@ function acShareText(){
   return 'My result on the '+name+': '+[r,v?'"'+v+'"':''].filter(Boolean).join(' — ')+'. Can you beat it?';
 }
 function acShare(){
-  var txt=acShareText(),u=location.origin+location.pathname;
+  var path=location.pathname.replace(/\.html$/,'').replace(/\/$/,'').split('/').pop(),u=window.acCampaignUrl?window.acCampaignUrl(path,'share_link','share'):location.origin+location.pathname,txt=acShareText();
   if(navigator.share){navigator.share({title:document.title,text:txt,url:u}).catch(function(){});return 'native';}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt+' '+u).then(function(){alert('Copied — paste it anywhere to share.');},function(){prompt('Copy this to share:',txt+' '+u);});return 'clipboard';}
   prompt('Copy this to share:',txt+' '+u);return 'prompt';

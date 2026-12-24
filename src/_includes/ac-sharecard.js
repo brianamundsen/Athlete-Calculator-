@@ -68,7 +68,7 @@
       name: cleanName(opt.name), qr: !!opt.qr,
       cta: rec.better ? 'Can you beat my score?' : 'How do you measure up?',
       path: rec.c, url: 'athletecalculator.com/' + rec.c,
-      qrUrl: 'https://athletecalculator.com/' + rec.c + '?utm_source=share_card&utm_medium=qr',
+      qrUrl: window.acCampaignUrl(rec.c, 'sharecard', 'qr'),
       file: rec.c
     };
   }
@@ -298,6 +298,8 @@
       '<div class="ac-card-opts"><label class="ac-card-name"><span>Name on card <em>(optional)</em></span><input id="ac-card-name" type="text" maxlength="24" autocomplete="nickname" placeholder="e.g. Jordan"></label>' +
       '<label class="ac-card-chk" id="ac-card-demo-row"><input type="checkbox" id="ac-card-demo"> Show age group &amp; sex</label>' +
       '<label class="ac-card-chk"><input type="checkbox" id="ac-card-qr"> Add a QR code to this calculator</label></div>' +
+      '<div class="ac-card-chal" id="ac-card-chal-wrap"><button type="button" data-card="challenge" id="ac-card-chal">Send a challenge link</button>' +
+      '<label class="ac-card-chk"><input type="checkbox" id="ac-card-chal-name"> Include my name in the link</label><p class="ac-chal-status" id="ac-card-chal-status" aria-live="polite"></p></div>' +
       '<div class="ac-card-btns"><button type="button" data-card="share" id="ac-card-share">Share image</button><button type="button" data-card="download" id="ac-card-dl">Download</button></div>' +
       '<p class="ac-card-note">Made on your device. Nothing is uploaded. Your name and settings stay in this browser.</p></div>';
     document.body.appendChild(m);
@@ -309,6 +311,7 @@
       if (a === 'story' || a === 'square') { state.key = a; [].forEach.call(m.querySelectorAll('.ac-card-tabs button'), function (x) { x.classList.toggle('on', x === b); }); draw(true); }
       if (a === 'download') download();
       if (a === 'share') shareFile();
+      if (a === 'challenge') sendChallenge();
     });
     var timer = null;
     m.querySelector('#ac-card-name').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(update, 350); });
@@ -355,12 +358,21 @@
     if (!state.blob) return;
     var f = new File([state.blob], fileName(), { type: 'image/png' });
     track('share_card_share_attempt');
-    navigator.share({ files: [f], title: document.title, text: state.d.cta + ' ' + location.origin + location.pathname })
+    navigator.share({ files: [f], title: document.title, text: state.d.cta + ' ' + window.acCampaignUrl(state.d.file, 'sharecard', 'share') })
       .then(function () { track('share_card_share', { outcome: 'shared' }); }, function (e) { track('share_card_share', { outcome: e && e.name === 'AbortError' ? 'cancelled' : 'error' }); });
+  }
+  // Challenge links are anonymous unless "Include my name" is ticked (it starts unticked every time).
+  function sendChallenge() {
+    if (!window.acChallenge || !window.acHistory) return;
+    var withName = document.getElementById('ac-card-chal-name').checked;
+    return window.acChallenge.send(window.acHistory.current(), withName ? document.getElementById('ac-card-name').value : '', document.getElementById('ac-card-chal-status'));
   }
   window.acCard = function () {
     var m = modal(), p = prefs();
     document.getElementById('ac-card-name').value = p.name; document.getElementById('ac-card-demo').checked = p.demo; document.getElementById('ac-card-qr').checked = p.qr;
+    document.getElementById('ac-card-chal-name').checked = false; document.getElementById('ac-card-chal-status').textContent = '';
+    var cur = window.acHistory && window.acHistory.current();
+    document.getElementById('ac-card-chal-wrap').style.display = window.acChallenge && window.acChallenge.supported(cur) ? '' : 'none';
     state.opt = p; state.d = data(p);
     m.classList.add('open'); document.documentElement.style.overflow = 'hidden';
     track('share_card_open');

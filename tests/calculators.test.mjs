@@ -5,12 +5,13 @@ import assert from 'assert/strict';
 import { createRequire } from 'module';
 const BENCH = createRequire(import.meta.url)('../src/_data/benchmarks.js').vertical;
 const SPRINT = createRequire(import.meta.url)('../src/_data/sprint.js');
+const CAMPAIGN = createRequire(import.meta.url)('../src/_data/site.js').history;
 let fails = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms));
-async function load(slug, { share = 'native', seed = null, confirm = true } = {}) {
+async function load(slug, { share = 'native', seed = null, confirm = true, qs = '' } = {}) {
   const html = fs.readFileSync(`_site/${slug}.html`, 'utf8');
   const errors = [], shared = [];
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: `https://athletecalculator.com/${slug}`,
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: `https://athletecalculator.com/${slug}${qs}`,
     beforeParse(w) {
       w.HTMLElement.prototype.scrollIntoView = () => {};
       w.alert = () => {}; w.prompt = () => {}; w.confirm = () => confirm;
@@ -62,14 +63,14 @@ for (const [slug, c] of Object.entries(cases)) {
     set(d, c.inputs); w.calculate(); await wait(1400);
     c.expect(d); optinAfterResults(d);
     assert.equal(w.acShare(), 'native'); assert.match(shared[0].text, c.share);
-    assert.equal(shared[0].url, `https://athletecalculator.com/${slug}`);
+    assert.equal(shared[0].url, `https://athletecalculator.com/${slug}?utm_source=share_link&utm_medium=share&utm_campaign=${CAMPAIGN[slug].campaign}`);
     assert.deepEqual(errors, []);
   });
   await t(`${slug}: clipboard fallback`, async () => {
     const { w, d, shared } = await load(slug, { share: 'clipboard' });
     set(d, c.inputs); w.calculate(); await wait(1400);
     assert.equal(w.acShare(), 'clipboard'); assert.match(shared[0].clip, c.share);
-    assert.match(shared[0].clip, new RegExp(`https://athletecalculator.com/${slug}$`));
+    assert.ok(shared[0].clip.endsWith(`https://athletecalculator.com/${slug}?utm_source=share_link&utm_medium=share&utm_campaign=${CAMPAIGN[slug].campaign}`), shared[0].clip);
   });
 }
 await t('sprint: repeated calculations and all input modes', async () => {
@@ -954,7 +955,7 @@ await t('card: CTA, QR code link, Elite and personal-best styling', async () => 
   assert.deepEqual([...x.badges.map(b => b.kind)], ['pb', 'elite']);
   const ops = w.acCard.plan(x, 'story');
   assert.ok(ops.some(o => o.t === 'frame'), 'elite frame'); assert.ok(ops.some(o => o.t === 'gauge' && o.elite), 'glowing gauge');
-  const qr = ops.find(o => o.t === 'qr'); assert.equal(qr.url, 'https://athletecalculator.com/vertical-jump-percentile?utm_source=share_card&utm_medium=qr');
+  const qr = ops.find(o => o.t === 'qr'); assert.equal(qr.url, 'https://athletecalculator.com/vertical-jump-percentile?utm_source=sharecard&utm_medium=qr&utm_campaign=vertical_jump');
   assert.ok(!w.acCard.plan(w.acCard.data({ qr: false }), 'story').some(o => o.t === 'qr'));
   set(d, { jump: '6' }); w.calculate(); await wait(60);
   const low = w.acCard.data(); assert.equal(low.elite, false); assert.equal(low.tierColor, '#e8edf2', 'low tiers are not drawn in lime');
@@ -1000,6 +1001,123 @@ await t('analytics: carried measurements are stripped from page addresses sent t
   assert.equal(cfg[2].page_location, 'https://athletecalculator.com/can-i-dunk-calculator?utm_source=share_card');
   const plain = new JSDOM(fs.readFileSync('_site/index.html', 'utf8'), { runScripts: 'dangerously', url: 'https://athletecalculator.com/' });
   assert.deepEqual({ ...[...plain.window.dataLayer].find(a => a[0] === 'config')[2] }, {});
+});
+
+// ── Campaign tracking, challenge links, meaningful personal bests ──
+const events = w => [...w.dataLayer].filter(a => a[0] === 'event').map(a => [a[1], { ...a[2] }]);
+await t('utm: QR, card and text-share links carry source, medium and a per-calculator campaign', async () => {
+  for (const slug of Object.keys(cases)) assert.match(CAMPAIGN[slug].campaign, /^[a-z_]+$/, slug);
+  const { w, d, shared } = await load('sprint-speed-calculator');
+  set(d, { 'val-40yd': '5.00' }); w.calculate(); await wait(40);
+  assert.equal(w.acCard.data({ qr: true }).qrUrl, 'https://athletecalculator.com/sprint-speed-calculator?utm_source=sharecard&utm_medium=qr&utm_campaign=sprint_speed');
+  w.acShare(); assert.equal(shared[0].url, 'https://athletecalculator.com/sprint-speed-calculator?utm_source=share_link&utm_medium=share&utm_campaign=sprint_speed');
+});
+await t('utm: arrivals from QR codes, share links and challenges are recorded without results', async () => {
+  const a = await load('vertical-jump-percentile', { qs: '?utm_source=sharecard&utm_medium=qr&utm_campaign=vertical_jump' });
+  assert.deepEqual(events(a.w).find(e => e[0] === 'share_arrival')[1], { source: 'sharecard', medium: 'qr', campaign: 'vertical_jump' });
+  const b = await load('vertical-jump-percentile', { qs: '?utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump&ck=vertical&cv=28&cn=Brian' });
+  const ev = events(b.w); assert.deepEqual(ev.find(e => e[0] === 'share_arrival')[1], { source: 'challenge', medium: 'link', campaign: 'vertical_jump' });
+  const cfg = [...b.w.dataLayer].find(x => x[0] === 'config')[2];
+  assert.equal(cfg.page_location, 'https://athletecalculator.com/vertical-jump-percentile?utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump', 'challenge values stripped');
+  assert.doesNotMatch(JSON.stringify(ev), /Brian|"28"|cv=/);
+  const c = await load('vertical-jump-percentile', { qs: '?utm_source=newsletter' }); assert.ok(!events(c.w).some(e => e[0] === 'share_arrival'));
+});
+await t('challenge: links are anonymous by default and worded for the metric', async () => {
+  const { w, d } = await load('vertical-jump-percentile'); set(d, { jump: '28' }); w.calculate(); await wait(40);
+  const rec = w.acHistory.current(), C = w.acChallenge;
+  assert.equal(C.link(rec, ''), 'https://athletecalculator.com/vertical-jump-percentile?ck=vertical&cv=28&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump');
+  assert.equal(C.link(rec, 'Brian'), 'https://athletecalculator.com/vertical-jump-percentile?ck=vertical&cv=28&cn=Brian&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump');
+  assert.equal(C.message('vertical', 28, '', 'imperial'), 'Someone jumped 28.0". Can you beat it?');
+  assert.equal(C.message('vertical', 28, 'Brian', 'imperial'), 'Brian jumped 28.0". Can you beat Brian?');
+  assert.equal(C.message('40yd', 4.62, '', 'imperial'), 'Someone ran a 4.62s 40-yard dash. Can you beat it?');
+  assert.equal(C.message('1rm-bench', 225, 'Sam', 'imperial'), 'Sam has an estimated bench press max of 225 lb. Can you beat Sam?');
+  assert.equal(C.cleanName(" Brian™  O'Neil-Smith "), "Brian O'Neil-Smith");
+  assert.doesNotMatch(C.cleanName('<script>alert(1)</script>Jo'), /[<>()]/);
+  assert.equal(C.cleanName('José Núñez'), 'José Núñez');
+});
+await t('challenge: recipient sees the challenge, enters a result and gets a comparison', async () => {
+  const { w, d, errors } = await load('vertical-jump-percentile', { qs: '?ck=vertical&cv=28&cn=Brian&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump' });
+  const ban = d.getElementById('ac-challenge');
+  assert.ok(ban && d.querySelector('.card').firstElementChild === ban, 'banner at top of the calculator');
+  assert.match(ban.textContent, /Brian jumped 28\.0"\. Can you beat Brian\?Enter your vertical jump to find out\./);
+  set(d, { jump: '30' }); w.calculate(); await wait(40);
+  const box = () => spaced(d.getElementById('ac-chal-result'));
+  assert.match(box(), /You win! You 30\.0" Brian 28\.0" You beat Brian by 2\.0"\./);
+  const res = d.getElementById('results'), all = [...res.querySelectorAll('*')];
+  assert.ok(all.indexOf(d.getElementById('ac-chal-result')) < all.indexOf(d.getElementById('ac-hist')), 'before history panel');
+  set(d, { jump: '26' }); w.calculate(); await wait(40);
+  assert.match(box(), /Brian wins\. You 26\.0" Brian 28\.0" You were 2\.0" short/);
+  set(d, { jump: '28' }); w.calculate(); await wait(40); assert.match(box(), /Dead even/);
+  assert.ok(events(w).some(e => e[0] === 'challenge_open') && events(w).some(e => e[0] === 'challenge_complete'));
+  assert.deepEqual(errors, []);
+});
+await t('challenge: faster times win, units follow the recipient, mismatched tests are explained', async () => {
+  const s = await load('sprint-speed-calculator', { qs: '?ck=40yd&cv=4.9' });
+  set(s.d, { 'val-40yd': '4.80' }); s.w.calculate(); await wait(40);
+  assert.match(spaced(s.d.getElementById('ac-chal-result')), /You win! You 4\.80s Their result 4\.90s You beat their result by 0\.10s\./);
+  s.w.setFormat('mph', s.d.querySelectorAll('.format-tab')[2]); set(s.d, { 'val-mph': '20' }); s.w.calculate(); await wait(40);
+  assert.match(spaced(s.d.getElementById('ac-chal-result')), /This challenge is a 40-yard dash time\. Switch to the same test to compare\./);
+  const v = await load('vertical-jump-percentile', { qs: '?ck=vertical&cv=28' });
+  click(v.w, v.d, '.unit-btn[data-unit="cm"]'); set(v.d, { jump: '75' }); v.w.calculate(); await wait(40);
+  assert.match(spaced(v.d.getElementById('ac-chal-result')), /You 75\.0 cm Their result 71\.1 cm You beat their result by 3\.9 cm/);
+});
+await t('challenge: invalid or tampered links are ignored; names are rendered as text only', async () => {
+  for (const qs of ['?ck=vertical&cv=500', '?ck=40yd&cv=4.5', '?ck=evil&cv=1', '?ck=vertical&cv=abc', '?cv=28']) {
+    const { d } = await load('vertical-jump-percentile', { qs }); assert.equal(d.getElementById('ac-challenge'), null, qs);
+  }
+  const { d, errors } = await load('vertical-jump-percentile', { qs: '?ck=vertical&cv=28&cn=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3EBob' });
+  assert.equal(d.querySelector('#ac-challenge img'), null); assert.doesNotMatch(d.getElementById('ac-challenge').textContent, /[<>=()]/); assert.match(d.getElementById('ac-challenge').textContent, /jumped 28\.0"/);
+  assert.deepEqual(errors, []);
+});
+await t('challenge: sending back is anonymous unless a name is typed', async () => {
+  const { w, d, shared } = await load('vertical-jump-percentile', { qs: '?ck=vertical&cv=28&cn=Brian' });
+  set(d, { jump: '30' }); w.calculate(); await wait(40);
+  d.querySelector('.ac-chal-btn').click(); await wait(10);
+  assert.equal(shared[0].url, 'https://athletecalculator.com/vertical-jump-percentile?ck=vertical&cv=30&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump');
+  assert.match(shared[0].text, /^Someone jumped 30\.0"\. Can you beat it\? Enter your vertical jump to find out\.$/);
+  d.querySelector('#ac-chal-result input').value = 'Jordan'; d.querySelector('.ac-chal-btn').click(); await wait(10);
+  assert.match(shared[1].url, /cn=Jordan/); assert.match(shared[1].text, /^Jordan jumped 30\.0"/);
+  const ev = events(w).filter(e => e[0] === 'challenge_create'); assert.deepEqual(ev.map(e => e[1].name), [false, true]);
+  assert.doesNotMatch(JSON.stringify(events(w)), /Jordan|30\.0/);
+});
+await t('challenge: share-card modal sends a challenge without the name unless ticked', async () => {
+  const { w, d, shared } = await load('vertical-jump-percentile', { seed: null });
+  w.localStorage.setItem('ac_card_prefs', JSON.stringify({ name: 'Jordan', demo: true, qr: false }));
+  set(d, { jump: '28' }); w.calculate(); await wait(40);
+  await w.acCard();
+  assert.equal(d.getElementById('ac-card-chal-name').checked, false, 'anonymous by default');
+  d.getElementById('ac-card-chal').click(); await wait(10);
+  assert.doesNotMatch(shared[0].url, /cn=/);
+  d.getElementById('ac-card-chal-name').checked = true; d.getElementById('ac-card-chal').click(); await wait(10);
+  assert.match(shared[1].url, /cn=Jordan/);
+  const ws = await load('wingspan-calculator'); set(ws.d, { 'height-ft': '6', 'height-in': '0', 'ws-ft': '6', 'ws-in': '4' }); ws.w.calculate(); await wait(40);
+  await ws.w.acCard(); assert.equal(ws.d.getElementById('ac-card-chal-wrap').style.display, 'none', 'no challenges for body measurements');
+});
+await t('PB: a first result is never a personal best — not in the panel, the card or My Results', async () => {
+  const { w, d } = await load('vertical-jump-percentile');
+  set(d, { jump: '46' }); w.calculate(); await wait(40);
+  assert.doesNotMatch(panelText(d), /New personal best|Personal best \d/); assert.equal(w.acCard.data().pb, false);
+  d.getElementById('ac-hist-save').click();
+  assert.doesNotMatch(panelText(d), /New personal best|Personal best \d/, 'still not a PB after saving the first result');
+  const cd = w.acCard.data(); assert.equal(cd.pb, false); assert.ok(!cd.badges.some(b => b.kind === 'pb'));
+  const m = await load('my-results', { seed: w.localStorage.getItem('ac_history_v1') });
+  assert.doesNotMatch(spaced(m.d.getElementById('ac-myresults')), /Personal best/);
+});
+await t('PB: needs an earlier comparable result that it beats', async () => {
+  const { w, d } = await load('vertical-jump-percentile');
+  set(d, { jump: '24' }); w.calculate(); await wait(40); d.getElementById('ac-hist-save').click();
+  set(d, { jump: '24' }); w.calculate(); await wait(40); assert.equal(w.acCard.data().pb, false, 'same value is not a PB');
+  set(d, { jump: '22' }); w.calculate(); await wait(40); assert.equal(w.acCard.data().pb, false, 'worse is not a PB');
+  set(d, { jump: '25' }); w.calculate(); await wait(40); assert.equal(w.acCard.data().pb, true); assert.match(panelText(d), /New personal best/);
+  const s = await load('sprint-speed-calculator', { seed: w.localStorage.getItem('ac_history_v1') });
+  set(s.d, { 'val-40yd': '4.40' }); s.w.calculate(); await wait(40); assert.equal(s.w.acCard.data().pb, false, 'other calculators do not count');
+});
+await t('PB/history: the same result on an earlier day still counts as a previous result', async () => {
+  const { w, d } = await load('vertical-jump-percentile'); set(d, { jump: '24' }); w.calculate(); await wait(40);
+  const rec = w.acHistory.current(), yday = new Date(Date.now() - 864e5).toISOString();
+  const seed = [Object.assign({ id: 'y1', d: yday }, JSON.parse(JSON.stringify(rec)))];
+  const n = await load('vertical-jump-percentile', { seed }); set(n.d, { jump: '24' }); n.w.calculate(); await wait(40);
+  assert.match(panelText(n.d), /Previous 24\.0" .* no change/); assert.equal(n.d.getElementById('ac-hist-save').disabled, false, 'can save again today');
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');

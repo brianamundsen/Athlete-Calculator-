@@ -212,6 +212,9 @@
     return (c > 0 ? '+' : '−') + Math.abs(c).toFixed(1) + '% ' + (c > 0 ? 'better' : 'worse');
   }
   function pctComparable(a, b) { return a.pct != null && b.pct != null && a.bv === b.bv && a.grp === b.grp; }
+  // The saved copy of the result on screen (same numbers, saved today) is "this" result, not a previous one.
+  // Personal bests and changes are only ever computed against earlier results, so a first result is never a PB.
+  function isSelf(e, rec) { return e.sig === rec.sig && day(e.d) === day(new Date().toISOString()); }
   function series(all, rec) { return all.filter(function (e) { return comparable(e, rec); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }); }
   function best(list, rec) { var b = null; if (!rec.better) return null; list.forEach(function (e) { if (!b || isBetter(rec, e, b)) b = e; }); return b; }
 
@@ -273,7 +276,7 @@
     var h = '<div class="ac-hist-top"><span class="ac-hist-title">My Results</span>' + (rec.err ? '' : badge(rec.kind)) + '</div>';
     if (rec.err) { box.innerHTML = h + '<p class="ac-hist-msg">' + esc(rec.err) + '</p>' + foot(); return; }
     var all = load(), list = series(all, rec), saved = all.some(function (e) { return e.sig === rec.sig && day(e.d) === day(new Date().toISOString()); });
-    var others = list.filter(function (e) { return e.sig !== rec.sig; }), prev = others[others.length - 1], pb = best(others, rec);
+    var others = list.filter(function (e) { return !isSelf(e, rec); }), prev = others[others.length - 1], pb = best(others, rec);
     h += '<button type="button" id="ac-hist-save" class="ac-hist-save"' + (saved ? ' disabled>Saved to My Results ✓' : '>Save to My Results') + '</button>';
     var rows = '';
     if (prev) {
@@ -314,9 +317,15 @@
     lastRec = current(slug); panel(lastRec);
   };
   function compare(rec) {
-    var list = series(load(), rec), others = list.filter(function (e) { return e.sig !== rec.sig; }), prev = others[others.length - 1], pb = best(others, rec);
-    return { prev: prev || null, change: prev && rec.better ? changeText(rec, rec, prev) : null, newPb: !!(pb && isBetter(rec, rec, pb)), sessions: list.length + (list.some(function (e) { return e.sig === rec.sig; }) ? 0 : 1) };
+    var list = series(load(), rec), others = list.filter(function (e) { return !isSelf(e, rec); }), prev = others[others.length - 1], pb = best(others, rec);
+    return { prev: prev || null, change: prev && rec.better ? changeText(rec, rec, prev) : null, newPb: !!(pb && isBetter(rec, rec, pb)), sessions: list.length + (list.some(function (e) { return isSelf(e, rec); }) ? 0 : 1) };
   }
+  // Links that leave the site carry campaign tags so visits from sharing show up in analytics
+  // (Acquisition → Traffic acquisition, filtered by session source "sharecard", "share_link" or "challenge").
+  window.acCampaignUrl = function (calc, source, medium, extra) {
+    var q = (extra ? extra + '&' : '') + 'utm_source=' + source + '&utm_medium=' + medium + '&utm_campaign=' + ((CFG[calc] || {}).campaign || calc.replace(/-/g, '_'));
+    return 'https://athletecalculator.com/' + calc + '?' + q;
+  };
   window.acHistory = { load: load, store: store, current: function () { return current(slug); }, save: function () { return lastRec && !lastRec.err ? save(lastRec) : false; }, fmt: fmt, KIND: KIND, ord: ord, compare: compare, dateLabel: dateLabel };
 
   /* ---------- My Results page ---------- */
@@ -334,7 +343,7 @@
       var list = groups[g].sort(function (a, b) { return a.d < b.d ? -1 : 1; }), rec = list[list.length - 1], first = list[0], pb = best(list, rec), cfg = CFG[rec.c] || {};
       h += '<section class="ac-mr-group"><div class="ac-mr-head"><div><a class="ac-mr-calc" href="/' + esc(rec.c) + '">' + esc(cfg.name || rec.c) + '</a><h2>' + esc(rec.label) + '</h2></div>' + badge(rec.kind) + '</div>';
       h += '<div class="ac-mr-stats"><div><span>Latest</span><strong>' + esc(fmt(rec.val, rec.cu, rec.u)) + '</strong></div>';
-      if (pb) h += '<div><span>Personal best</span><strong>' + esc(fmt(pb.val, rec.cu, rec.u)) + '</strong></div>';
+      if (pb && list.length > 1) h += '<div><span>Personal best</span><strong>' + esc(fmt(pb.val, rec.cu, rec.u)) + '</strong></div>';
       if (list.length > 1) h += '<div><span>Since first</span><strong>' + esc(changeText(rec, rec, first)) + '</strong></div>';
       h += '</div>';
       if (rec.kind !== 'measured') h += '<p class="ac-hist-note">' + KIND[rec.kind] + ' results are only compared with others calculated using the same benchmark version (v' + esc(rec.bv) + ').</p>';

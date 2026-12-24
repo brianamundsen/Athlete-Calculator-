@@ -11,19 +11,20 @@ module.exports = {
   nonArticles: ["index", "articles", "about", "contact", "privacy-policy", "sitemap", "methodology", "my-results"],
 
   // Local result history (My Results). `v` is the benchmark/methodology version for each calculator.
+  // `campaign` is the utm_campaign used on QR codes, share links and challenge links for that calculator.
   // Bump it whenever benchmarks, percentile curves or prediction formulas change, so a changed percentile
   // or estimate is never shown as athletic improvement. Results are stored only in the visitor's browser.
   history: {
-    "vertical-jump-percentile": { name: "Vertical Jump Percentile", v: "2026.12" },
-    "40-yard-dash-calculator": { name: "40-Yard Dash", v: "2026.12b" },
-    "sprint-speed-calculator": { name: "Sprint Speed Percentile", v: "2026.12b" },
-    "broad-jump-sprint-speed-calculator": { name: "Broad Jump Speed Predictor", v: "2026.12" },
-    "squat-strength-calculator": { name: "Squat Strength Predictor", v: "2026.12" },
-    "one-rep-max-calculator": { name: "1 Rep Max", v: "2026.12" },
-    "ras-calculator": { name: "RAS Calculator", v: "2026.12" },
-    "can-i-dunk-calculator": { name: "Can I Dunk?", v: "2026.12" },
-    "standing-reach-calculator": { name: "Standing Reach", v: "2026.12" },
-    "wingspan-calculator": { name: "Wingspan & Ape Index", v: "2026.12" },
+    "vertical-jump-percentile": { name: "Vertical Jump Percentile", v: "2026.12", campaign: "vertical_jump" },
+    "40-yard-dash-calculator": { name: "40-Yard Dash", v: "2026.12b", campaign: "forty_yard_dash" },
+    "sprint-speed-calculator": { name: "Sprint Speed Percentile", v: "2026.12b", campaign: "sprint_speed" },
+    "broad-jump-sprint-speed-calculator": { name: "Broad Jump Speed Predictor", v: "2026.12", campaign: "broad_jump" },
+    "squat-strength-calculator": { name: "Squat Strength Predictor", v: "2026.12", campaign: "squat_strength" },
+    "one-rep-max-calculator": { name: "1 Rep Max", v: "2026.12", campaign: "one_rep_max" },
+    "ras-calculator": { name: "RAS Calculator", v: "2026.12", campaign: "ras" },
+    "can-i-dunk-calculator": { name: "Can I Dunk?", v: "2026.12", campaign: "can_i_dunk" },
+    "standing-reach-calculator": { name: "Standing Reach", v: "2026.12", campaign: "standing_reach" },
+    "wingspan-calculator": { name: "Wingspan & Ape Index", v: "2026.12", campaign: "wingspan" },
   },
 
 
