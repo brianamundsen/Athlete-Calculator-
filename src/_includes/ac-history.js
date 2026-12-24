@@ -64,27 +64,63 @@
     return out;
   }
   function I() { return window.acInputs ? window.acInputs() : {}; }
+  // Comparison with a reference average (share cards). Only where the benchmark is documented in /methodology.
+  function sexWord(id) { return id === 'female' ? 'females' : 'males'; }
+  function refLine(diff, unitFmt, better, near) {
+    if (Math.abs(diff) < near) return 'Right at the average';
+    var good = better === 'lower' ? diff < 0 : diff > 0, mag = unitFmt(Math.abs(diff));
+    if (better === 'lower') return mag + (good ? ' faster' : ' slower') + ' than average';
+    return (diff > 0 ? '+' : '−') + mag + (good ? ' above' : ' below') + ' average';
+  }
+  // Page-level benchmark data (top-level const/let in each calculator's script).
+  var PAGE = {
+    AC_BENCH: function () { return typeof AC_BENCH !== 'undefined' ? AC_BENCH : null; },
+    SPRINT: function () { return typeof SPRINT !== 'undefined' ? SPRINT : null; },
+    POS: function () { return typeof POS !== 'undefined' ? POS : null; },
+    timing: function () { return typeof timing !== 'undefined' ? timing : null; },
+    HAND_ADJ: function () { return typeof HAND_ADJ !== 'undefined' ? HAND_ADJ : null; }
+  };
+  function benchVal(name) { try { return PAGE[name](); } catch (e) { return null; } }
 
   var EX = {
     'vertical-jump-percentile': function () {
       var q = I(); if (!(q.v > 0)) return null;
-      return { k: 'vertical', label: 'Vertical jump', kind: 'measured', val: q.v, cu: 'in', better: 'higher', u: pageUnit() === 'cm' ? 'metric' : 'imperial',
-        grp: q.age + '|' + q.sex, inputs: [['Age group', opt('age')], ['Sex', opt('gender')]], results: [], pct: gauge(), tier: txt('verdict') };
+      var u = pageUnit() === 'cm' ? 'metric' : 'imperial', B = benchVal('AC_BENCH'), ref = null;
+      if (B && B.norms[q.sex] && B.norms[q.sex][q.age]) {
+        var avg = B.norms[q.sex][q.age][B.pcts.indexOf(50)];
+        ref = { main: refLine(q.v - avg, function (x) { return fmt(x, 'in', u); }, 'higher', 0.25), avg: fmt(avg, 'in', u), who: sexWord(q.sex) + ' ' + opt('age'), demo: true, kind: 'estimated' };
+      }
+      return { k: 'vertical', label: 'Vertical jump', kind: 'measured', val: q.v, cu: 'in', better: 'higher', u: u,
+        grp: q.age + '|' + q.sex, inputs: [['Age group', opt('age')], ['Sex', opt('gender')]], results: [], pct: gauge(), tier: txt('verdict'), ref: ref };
     },
     '40-yard-dash-calculator': function () {
       var t = num('t40'); if (!(t > 0)) return null;
+      // Hand times are their own metric: they're ~0.24s faster than laser times and never compared with them.
+      var hand = benchVal('timing') === 'hand', adj = benchVal('HAND_ADJ') || 0.24, e = hand ? t + adj : t;
       var inputs = [['Position', opt('pos')], ['Compared to', opt('level')]], w = num('wt');
+      if (hand) inputs.push(['Timing', 'Hand-timed (+' + adj + 's for electronic)']);
       if (w > 0) inputs.push(['Bodyweight', Math.round(w) + ' lb']);
-      return { k: '40yd', label: '40-yard dash', kind: 'measured', val: t, cu: 's', better: 'lower', u: 'imperial',
-        grp: (el('pos') || {}).value + '|' + (el('level') || {}).value, inputs: inputs, results: convs(/est|mph|100m|speed score/i), pct: gauge(), tier: txt('verdict') };
+      var P = benchVal('POS'), pos = (el('pos') || {}).value, lvl = (el('level') || {}).value, ref = null;
+      if (P && P[pos] && P[pos][lvl]) {
+        var nm = pos === 'ALL' ? 'players' : P[pos].name.toLowerCase() + 's';
+        ref = { main: refLine(e - P[pos][lvl][0], function (x) { return x.toFixed(2) + 's'; }, 'lower', 0.005), avg: P[pos][lvl][0].toFixed(2) + 's',
+          who: (lvl === 'nfl' ? 'NFL Combine ' : 'high school varsity ') + nm, demo: false, kind: lvl === 'nfl' ? 'measured' : 'estimated' };
+      }
+      return { k: hand ? '40yd-hand' : '40yd', label: hand ? '40-yard dash (hand-timed)' : '40-yard dash', kind: 'measured', val: t, cu: 's', better: 'lower', u: 'imperial',
+        grp: pos + '|' + lvl, inputs: inputs, results: convs(/est|mph|100m|speed score/i), pct: gauge(), tier: txt('verdict'), ref: ref };
     },
     'sprint-speed-calculator': function () {
       var s = window.acSprint; if (!s) return null;
       var m = s.format === 'mph' ? { k: 'top', label: 'Top speed', cu: 'mph', better: 'higher' }
         : s.format === '100m' ? { k: '100m', label: '100m', cu: 's', better: 'lower' }
         : { k: '40yd', label: '40-yard dash', cu: 's', better: 'lower' };
-      return Object.assign(m, { kind: 'measured', val: s.raw, u: 'imperial', grp: (el('age') || {}).value + '|' + (el('gender') || {}).value,
-        inputs: [['Age group', opt('age')], ['Sex', opt('gender')]], results: convs(/est|avg/i), pct: gauge(), tier: txt('verdict') });
+      var S = benchVal('SPRINT'), age = (el('age') || {}).value, sex = (el('gender') || {}).value, ref = null, band = S && S.filter(function (b) { return b.id === age; })[0];
+      if (band && band[sex]) {
+        ref = { main: refLine(s.t40 - band[sex].median, function (x) { return x.toFixed(2) + 's'; }, 'lower', 0.005) + (s.format === '40yd' ? '' : ' (40-yard est.)'),
+          avg: band[sex].median.toFixed(2) + 's 40', who: sexWord(sex) + ' ' + opt('age'), demo: true, kind: 'estimated' };
+      }
+      return Object.assign(m, { kind: 'measured', val: s.raw, u: 'imperial', grp: age + '|' + sex,
+        inputs: [['Age group', opt('age')], ['Sex', opt('gender')]], results: convs(/est|avg/i), pct: gauge(), tier: txt('verdict'), ref: ref });
     },
     'broad-jump-sprint-speed-calculator': function () {
       var q = I(); if (!(q.bj > 0)) return null;

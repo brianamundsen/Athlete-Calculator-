@@ -860,42 +860,112 @@ await t('home: calculator cards label measured, modeled and estimated data and m
 });
 
 // ── Share cards ──
-for (const [slug, c] of Object.entries(cases)) {
-  await t(`card: ${slug} builds story and square cards from the result`, async () => {
-    const { w, d, errors } = await load(slug);
-    set(d, c.inputs); w.calculate(); await wait(1400);
-    if (slug === 'can-i-dunk-calculator') set(d, { 'vertical-in': '30' }), w.calculate(), await wait(100);
-    assert.ok([...d.querySelectorAll('button')].some(b => /Create Share Card/.test(b.textContent)), 'button present');
-    const data = w.acCard.data(); assert.ok(!data.err, data.err);
-    const rec = w.acHistory.current();
-    assert.equal(data.kind, rec.kind); assert.ok(data.value && data.label && data.calc && data.url === 'athletecalculator.com/' + slug);
-    assert.ok(data.results.length <= 3);
-    for (const key of ['story', 'square']) {
-      const [W, H] = w.acCard.SIZES[key], ops = w.acCard.plan(data, key), texts = ops.filter(o => o.t === 'text').map(o => o.text);
-      assert.ok(texts.includes(data.value), 'big value'); assert.ok(texts.includes(data.url), 'site url');
-      assert.ok(ops.some(o => o.t === 'pill' && o.text === data.kindLabel), 'measured/estimated/modeled label');
-      if (data.pct != null) { assert.ok(texts.includes(String(data.pct)) && texts.includes('EST. PERCENTILE')); assert.ok(ops.some(o => o.t === 'gauge' && o.pct === data.pct)); }
-      for (const o of ops) { const y = o.y != null ? o.y : 0; assert.ok(y >= 0 && y <= H, `${o.t} inside ${key} card (y=${y})`); if (o.x != null) assert.ok(o.x >= 0 && o.x <= W); }
-      for (const o of ops.filter(o => o.t === 'row')) assert.ok(o.label && o.value, 'rows have label and value');
+const EXTREMES = {
+  'vertical-jump-percentile': [{ jump: '6' }, { jump: '46' }],
+  'sprint-speed-calculator': [{ 'val-40yd': '8.90' }, { 'val-40yd': '4.21' }],
+  '40-yard-dash-calculator': [{ t40: '7.80', pos: 'OL' }, { t40: '4.22', pos: 'WR' }],
+  'broad-jump-sprint-speed-calculator': [{ 'bj-ft': '4', 'bj-in': '2' }, { 'bj-ft': '11', 'bj-in': '7' }],
+  'can-i-dunk-calculator': [{ 'height-ft': '4', 'height-in': '11', 'vertical-in': '8' }, { 'height-ft': '7', 'height-in': '4', 'vertical-in': '40' }],
+  'one-rep-max-calculator': [{ w: '45', reps: '15', bw: '300' }, { w: '700', reps: '2', bw: '220' }],
+  'ras-calculator': [{ htft: '5', htin: '6', wt: '160', t40: '5.6', vert: '20', broad: '90', cone: '8.2', shuttle: '5.1' }, { htft: '6', htin: '4', wt: '240', t40: '4.30', vert: '44', broad: '138', cone: '6.5', shuttle: '3.9', bench: '30' }],
+  'squat-strength-calculator': [{ bodyweight: '300', 'squat-max': '95' }, { bodyweight: '150', 'squat-max': '500' }],
+  'standing-reach-calculator': [{ 'height-ft': '4', 'height-in': '10', vertical: '6' }, { 'height-ft': '7', 'height-in': '5', vertical: '38' }],
+  'wingspan-calculator': [{ 'height-ft': '5', 'height-in': '0', 'ws-ft': '4', 'ws-in': '7' }, { 'height-ft': '7', 'height-in': '3', 'ws-ft': '8', 'ws-in': '0' }],
+};
+function checkLayout(w, data, label) {
+  for (const key of ['story', 'square']) {
+    const [W, H] = w.acCard.SIZES[key], S = w.acCard.SAFE[key], ops = w.acCard.plan(data, key);
+    const texts = ops.filter(o => o.t === 'text').map(o => o.text);
+    assert.ok(texts.includes(data.value), `${label} ${key}: big value`);
+    assert.ok(texts.includes('ATHLETECALCULATOR.COM'), `${label} ${key}: site name`); assert.ok(texts.includes(data.cta), `${label} ${key}: CTA`);
+    assert.ok(ops.some(o => o.t === 'pill' && o.text === data.kindLabel), `${label} ${key}: measured/estimated/modeled label`);
+    const boxes = ops.map(o => [o, w.acCard.box(o)]).filter(x => x[1]);
+    for (const [o, b] of boxes) {
+      const lim = key === 'story' ? S : { top: 0, bottom: H, left: 0, right: W };
+      assert.ok(b.top >= lim.top - 0.5 && b.bottom <= lim.bottom + 0.5 && b.left >= lim.left - 0.5 && b.right <= lim.right + 0.5,
+        `${label} ${key}: ${o.t} "${o.text || o.label || ''}" outside ${key === 'story' ? 'Instagram safe area' : 'card'} (${Math.round(b.top)}–${Math.round(b.bottom)}, ${Math.round(b.left)}–${Math.round(b.right)})`);
     }
-    assert.deepEqual(errors, []);
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const [o1, a] = boxes[i], [o2, c] = boxes[j];
+      if (o1.g === o2.g) continue;
+      const hit = a.top < c.bottom - 1 && c.top < a.bottom - 1 && a.left < c.right - 1 && c.left < a.right - 1;
+      assert.ok(!hit, `${label} ${key}: "${o1.text || o1.t}" (${o1.g}) overlaps "${o2.text || o2.t}" (${o2.g})`);
+    }
+  }
+}
+for (const [slug, c] of Object.entries(cases)) {
+  await t(`card: ${slug} — average, low and high results fit the card and the Story safe area`, async () => {
+    const runs = [['average', c.inputs], ['low', EXTREMES[slug][0]], ['high', EXTREMES[slug][1]]];
+    for (const [label, inputs] of runs) {
+      const { w, d, errors } = await load(slug);
+      if (label === 'high') { set(d, c.inputs); if (slug === 'can-i-dunk-calculator') set(d, { 'vertical-in': '30' }); w.calculate(); await wait(40); d.getElementById('ac-hist-save').click(); }
+      set(d, inputs); if (slug === 'can-i-dunk-calculator' && !inputs['vertical-in']) set(d, { 'vertical-in': '30' });
+      w.calculate(); await wait(40);
+      for (const opts of [{ name: '', demo: true, qr: false }, { name: 'Jordan Washington-Smith', demo: true, qr: true }, { name: 'Al', demo: false, qr: true }]) {
+        const data = w.acCard.data(opts); assert.ok(!data.err, `${label}: ${data.err}`);
+        if (opts.name) assert.equal(data.name, opts.name);
+        checkLayout(w, data, `${label}/${opts.name || 'no name'}/${opts.qr ? 'qr' : 'no qr'}`);
+      }
+      assert.deepEqual(errors, []);
+    }
   });
 }
-await t('card: estimated outputs are marked on the card; inputs never say "Not sure"', async () => {
-  const { w, d } = await load('broad-jump-sprint-speed-calculator');
-  set(d, { 'bj-ft': '9', 'bj-in': '4' }); w.calculate(); await wait(100);
-  const r = w.acCard.data().results;
-  assert.deepEqual([...r.map(x => x[0])], ['Predicted 40 (est.)', 'Predicted speed (est.)']);
-  const o = await load('one-rep-max-calculator'); set(o.d, { w: '275', reps: '4', bw: '190' }); o.w.calculate(); await wait(100);
-  const od = o.w.acCard.data(); assert.equal(od.kindLabel, 'ESTIMATED'); assert.deepEqual([...od.results[0]], ['Set', '275 lb × 4 reps']);
+await t('card: Create Share Card button on every calculator', async () => {
+  for (const slug of Object.keys(cases)) assert.match(fs.readFileSync(`_site/${slug}.html`, 'utf8'), /onclick="acCard\(\)"[^>]*>Create Share Card/, slug);
 });
-await t('card: shows personal best / change vs last saved test', async () => {
-  const { w, d } = await load('sprint-speed-calculator');
-  set(d, { 'val-40yd': '5.10' }); w.calculate(); await wait(60); d.getElementById('ac-hist-save').click();
-  set(d, { 'val-40yd': '4.95' }); w.calculate(); await wait(60);
-  assert.equal(w.acCard.data().compare, 'New personal best');
-  set(d, { 'val-40yd': '5.20' }); w.calculate(); await wait(60);
-  assert.equal(w.acCard.data().compare, '−2.0% worse vs last test');
+await t('card: vertical shows difference from the age- and sex-specific average', async () => {
+  const { w, d } = await load('vertical-jump-percentile');
+  set(d, { jump: '24' }); w.calculate(); await wait(60);
+  const x = w.acCard.data({ demo: true }); assert.equal(x.ref.main, '+5.0" above average'); assert.equal(x.ref.sub, 'Average for males 19–25: 19.0" (est.)');
+  set(d, { gender: 'female', age: '15-16', jump: '12' }); w.calculate(); await wait(60);
+  const f = w.acCard.data({ demo: true }); assert.match(f.ref.main, /^[+−]\d+\.\d" (above|below) average$|^Right at the average$/); assert.match(f.ref.sub, /^Average for females 15–16: \d+\.\d" \(est\.\)$/);
+  click(w, d, '.unit-btn[data-unit="cm"]'); set(d, { gender: 'male', age: '19-25', jump: '61' }); w.calculate(); await wait(60);
+  assert.equal(w.acCard.data({ demo: true }).ref.sub, 'Average for males 19–25: 48.3 cm (est.)');
+});
+await t('card: sprint and 40-yard comparisons (age/sex median; position average; hand times adjusted)', async () => {
+  const s = await load('sprint-speed-calculator'); set(s.d, { 'val-40yd': '5.00' }); s.w.calculate(); await wait(60);
+  const sd = s.w.acCard.data({ demo: true }); assert.equal(sd.ref.main, '0.30s faster than average'); assert.equal(sd.ref.sub, 'Average for males 19–25: 5.30s 40 (est.)');
+  const f = await load('40-yard-dash-calculator'); set(f.d, { t40: '4.80', pos: 'WR' }); f.w.calculate(); await wait(60);
+  const fd = f.w.acCard.data(); assert.equal(fd.ref.main, '0.32s slower than average'); assert.equal(fd.ref.sub, 'Average for NFL Combine wide receivers: 4.48s');
+  f.w.setTiming('hand', f.d.querySelectorAll('.format-tab')[1]); set(f.d, { t40: '4.50', pos: 'WR' }); f.w.calculate(); await wait(60);
+  const r = f.w.acHistory.current(); assert.equal(r.k, '40yd-hand'); assert.match(r.label, /hand-timed/);
+  assert.equal(f.w.acCard.data().ref.main, '0.26s slower than average', 'hand 4.50 + 0.24 = 4.74 vs 4.48');
+});
+await t('card: hiding age and sex removes them everywhere on the card', async () => {
+  const { w, d } = await load('vertical-jump-percentile'); set(d, { jump: '24' }); w.calculate(); await wait(60);
+  const x = w.acCard.data({ demo: false }); assert.equal(x.showDemo, false);
+  const all = JSON.stringify(w.acCard.plan(x, 'story')) + JSON.stringify(w.acCard.plan(x, 'square'));
+  assert.doesNotMatch(all, /19–25|Male|males/); assert.equal(x.ref.sub, 'vs the average for your age group and sex (est.)');
+  assert.match(JSON.stringify(w.acCard.plan(w.acCard.data({ demo: true }), 'story')), /19–25  ·  Male/);
+});
+await t('card: optional display name is cleaned and only shown when set', async () => {
+  const { w, d } = await load('vertical-jump-percentile'); set(d, { jump: '24' }); w.calculate(); await wait(60);
+  assert.equal(w.acCard.data({ name: '  Jo\u0007rdan   Smith  ' }).name, 'Jordan Smith');
+  assert.equal(w.acCard.data({ name: 'x'.repeat(40) }).name.length, 24);
+  assert.ok(!w.acCard.plan(w.acCard.data({ name: '' }), 'story').some(o => o.t === 'text' && o.size === 38));
+  assert.ok(w.acCard.plan(w.acCard.data({ name: 'Jordan' }), 'story').some(o => o.text === 'Jordan'));
+});
+await t('card: CTA, QR code link, Elite and personal-best styling', async () => {
+  const { w, d } = await load('vertical-jump-percentile');
+  set(d, { jump: '30' }); w.calculate(); await wait(60); d.getElementById('ac-hist-save').click();
+  set(d, { jump: '46' }); w.calculate(); await wait(60);
+  const x = w.acCard.data({ qr: true });
+  assert.equal(x.cta, 'Can you beat my score?'); assert.equal(x.elite, true); assert.equal(x.pb, true);
+  assert.deepEqual([...x.badges.map(b => b.kind)], ['pb', 'elite']);
+  const ops = w.acCard.plan(x, 'story');
+  assert.ok(ops.some(o => o.t === 'frame'), 'elite frame'); assert.ok(ops.some(o => o.t === 'gauge' && o.elite), 'glowing gauge');
+  const qr = ops.find(o => o.t === 'qr'); assert.equal(qr.url, 'https://athletecalculator.com/vertical-jump-percentile?utm_source=share_card&utm_medium=qr');
+  assert.ok(!w.acCard.plan(w.acCard.data({ qr: false }), 'story').some(o => o.t === 'qr'));
+  set(d, { jump: '6' }); w.calculate(); await wait(60);
+  const low = w.acCard.data(); assert.equal(low.elite, false); assert.equal(low.tierColor, '#e8edf2', 'low tiers are not drawn in lime');
+  const ws = await load('wingspan-calculator'); set(ws.d, { 'height-ft': '7', 'height-in': '3', 'ws-ft': '8', 'ws-in': '0' }); ws.w.calculate(); await wait(60);
+  const wd = ws.w.acCard.data(); assert.equal(wd.cta, 'How do you measure up?'); assert.equal(wd.elite, false, 'body measurements are never "elite achievements"');
+});
+await t('card: QR library is self-hosted and builds a code', async () => {
+  const src = fs.readFileSync('_site/vendor/qrcode-generator.js', 'utf8'); assert.match(src, /MIT license/);
+  const w = new JSDOM('<script>' + src + '</script>', { runScripts: 'dangerously' }).window;
+  const q = w.qrcode(0, 'M'); q.addData('https://athletecalculator.com/vertical-jump-percentile?utm_source=share_card&utm_medium=qr'); q.make();
+  assert.ok(q.getModuleCount() >= 29);
 });
 await t('card: asks for a result first, and for a vertical on Can I Dunk', async () => {
   const { w } = await load('vertical-jump-percentile');
@@ -903,16 +973,33 @@ await t('card: asks for a result first, and for a vertical on Can I Dunk', async
   const k = await load('can-i-dunk-calculator'); set(k.d, { 'height-ft': '6', 'height-in': '0' }); k.w.calculate(); await wait(100);
   assert.match(k.w.acCard.data().err, /Add your vertical jump to make a share card/);
 });
-await t('card: modal opens, switches format, closes; degrades without canvas', async () => {
+await t('card: modal options persist on this device; analytics carry no results or names', async () => {
   const { w, d, errors } = await load('vertical-jump-percentile');
-  set(d, { jump: '28' }); w.calculate(); await wait(100);
+  set(d, { jump: '27.5' }); w.calculate(); await wait(100);
   await w.acCard();
-  const m = d.getElementById('ac-card'); assert.ok(m.classList.contains('open'));
-  assert.match(d.getElementById('ac-card-msg').textContent, /can’t draw images|Drawing/, 'jsdom has no canvas: friendly message');
-  d.querySelector('[data-card=square]').click(); await wait(20);
-  assert.ok(d.querySelector('[data-card=square]').classList.contains('on'));
-  d.querySelector('[data-card=close]').click(); assert.ok(!m.classList.contains('open'));
+  assert.ok(d.getElementById('ac-card').classList.contains('open'));
+  d.getElementById('ac-card-name').value = 'Jordan'; d.getElementById('ac-card-demo').checked = false; d.getElementById('ac-card-demo').dispatchEvent(new w.Event('change'));
+  d.getElementById('ac-card-qr').checked = true; d.getElementById('ac-card-qr').dispatchEvent(new w.Event('change'));
+  d.querySelector('[data-card=square]').click(); await wait(30);
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('ac_card_prefs')), { name: 'Jordan', demo: false, qr: true });
+  d.querySelector('[data-card=close]').click(); assert.ok(!d.getElementById('ac-card').classList.contains('open'));
+  const events = [...w.dataLayer].filter(a => a[0] === 'event').map(a => [a[1], a[2]]);
+  assert.ok(events.some(e => e[0] === 'share_card_open'));
+  const allowed = { calc: 'string', format: 'string', qr: 'boolean', name: 'boolean', demo_hidden: 'boolean', outcome: 'string' };
+  for (const [name, params] of events.filter(e => /^share_card/.test(e[0]))) {
+    for (const [k, v] of Object.entries(params)) assert.equal(typeof v, allowed[k], `${name}.${k} not allowed`);
+    assert.doesNotMatch(JSON.stringify(params), /27\.5|Jordan|19–25|male/i, `${name} leaks data`);
+  }
+  await w.acCard(); assert.equal(d.getElementById('ac-card-name').value, 'Jordan', 'name remembered'); assert.equal(d.getElementById('ac-card-qr').checked, true);
   assert.deepEqual(errors, []);
+});
+await t('analytics: carried measurements are stripped from page addresses sent to analytics', async () => {
+  const html = fs.readFileSync('_site/can-i-dunk-calculator.html', 'utf8');
+  const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://athletecalculator.com/can-i-dunk-calculator?h=72&v=28&sex=male&takeoff=one&utm_source=share_card' });
+  const cfg = [...dom.window.dataLayer].find(a => a[0] === 'config');
+  assert.equal(cfg[2].page_location, 'https://athletecalculator.com/can-i-dunk-calculator?utm_source=share_card');
+  const plain = new JSDOM(fs.readFileSync('_site/index.html', 'utf8'), { runScripts: 'dangerously', url: 'https://athletecalculator.com/' });
+  assert.deepEqual({ ...[...plain.window.dataLayer].find(a => a[0] === 'config')[2] }, {});
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');

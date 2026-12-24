@@ -8,7 +8,16 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-408J0PJSPS');
+  // Calculator links can carry a visitor's measurements in the URL (?t40=4.95&sex=male) so the next
+  // calculator is prefilled. Those values are stripped before anything is sent to analytics.
+  (function () {
+    var K = ['h', 'ws', 'v', 't40', 'bj', 'sq', 'bw', 'age', 'sex', 'takeoff'], cfg = {};
+    function clean(href) { try { var u = new URL(href), hit = false; K.forEach(function (k) { if (u.searchParams.has(k)) { u.searchParams.delete(k); hit = true; } }); return hit ? u.toString() : null; } catch (e) { return null; } }
+    var loc = clean(location.href), ref = document.referrer && document.referrer.indexOf(location.origin) === 0 ? clean(document.referrer) : null;
+    if (loc) cfg.page_location = loc;
+    if (ref) cfg.page_referrer = ref;
+    gtag('config', 'G-408J0PJSPS', cfg);
+  })();
 </script>
 <meta name="google-site-verification" content="zLEPcZ1h5RikmgNrRd_o_GJD1D0hdgRh1hL1sR9rHNM">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -432,7 +441,14 @@ window.AC_REACH={
 .ac-card-tabs{display:flex;gap:6px}.ac-card-tabs button{flex:1;min-height:42px;border-radius:9px;border:1px solid #1e2832;background:none;color:#8a96a4;font-weight:700;cursor:pointer}
 .ac-card-tabs button.on{border-color:#aaff00;color:#aaff00;background:rgba(170,255,0,.08)}
 .ac-card-prev{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-.ac-card-prev img{display:block;max-width:100%;max-height:58vh;border-radius:10px;border:1px solid #1e2832}
+.ac-card-box{overflow-y:auto}
+.ac-card-prev img{display:block;max-width:100%;max-height:44vh;border-radius:10px;border:1px solid #1e2832}
+.ac-card-opts{display:grid;gap:8px}
+.ac-card-name{display:grid;gap:4px;font-size:.82rem;color:#8a96a4}.ac-card-name em{font-style:normal;color:#5a6470}
+.ac-card-name input{min-height:44px;border-radius:9px;border:1px solid #1e2832;background:#080c10;color:#e8edf2;padding:0 .75rem;font-size:16px;font-family:inherit}
+.ac-card-chk{display:flex;align-items:center;gap:.6rem;font-size:.9rem;color:#e8edf2;min-height:36px;cursor:pointer}
+.ac-card-chk input{width:20px;height:20px;accent-color:#aaff00}
+.ac-card-wrap.is-err .ac-card-opts{display:none}
 .ac-card-msg{margin:0;padding:1rem;text-align:center;color:#8a96a4;font-size:.92rem}
 .ac-card-btns{display:flex;gap:8px}.ac-card-btns button{flex:1;min-height:48px;border-radius:10px;border:0;font-weight:800;font-size:1rem;cursor:pointer}
 #ac-card-share{background:#aaff00;color:#080c10}#ac-card-dl{background:rgba(170,255,0,.12);color:#aaff00}
