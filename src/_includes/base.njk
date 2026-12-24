@@ -2,25 +2,57 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+/* URL guard — runs before any analytics, ad or email script.
+   Calculator links can carry measurements (?t40=4.95&sex=male) and challenge links carry a result and an optional
+   first name (?ck=vertical&cv=28&cn=Brian). Those values, and campaign tags, are read here, kept in memory
+   (window.AC_PARAMS), and removed from the address bar, so Google Analytics, AdSense and MailerLite only ever see
+   the plain page address. Campaign tags are handed to Analytics explicitly below. On a reload or back/forward visit
+   the values are restored from this tab's sessionStorage, so a refreshed challenge still shows. */
+(function () {
+  var SENSITIVE = ['h', 'ws', 'v', 't40', 'bj', 'sq', 'bw', 'age', 'sex', 'takeoff', 'ck', 'cv', 'cn'];
+  var CAMPAIGN = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  var url, params, store = null, key = 'ac_params:' + location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+  try { url = new URL(location.href); params = new URLSearchParams(url.search); } catch (e) { window.AC_PARAMS = new URLSearchParams(''); window.AC_PAGE_LOCATION = location.href; return; }
+  try { store = window.sessionStorage; } catch (e) {}
+  var navType = '';
+  try { var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; navType = nav ? nav.type : ''; } catch (e) {}
+  var carried = new URLSearchParams(''), had = false;
+  SENSITIVE.forEach(function (k) { if (params.has(k)) { carried.set(k, params.get(k)); had = true; } });
+  if (had) { try { store && store.setItem(key, carried.toString()); } catch (e) {} }
+  else if (navType === 'reload' || navType === 'back_forward') { try { var saved = store && store.getItem(key); if (saved) carried = new URLSearchParams(saved); } catch (e) {} }
+  else { try { store && store.removeItem(key); } catch (e) {} }
+  // What the page scripts read instead of location.search.
+  var all = new URLSearchParams(params.toString()); carried.forEach(function (v, k) { all.set(k, v); });
+  window.AC_PARAMS = all;
+  // The address Analytics records: everything except sensitive values (campaign tags kept for attribution).
+  var forGa = new URL(url.href); SENSITIVE.forEach(function (k) { forGa.searchParams.delete(k); });
+  window.AC_PAGE_LOCATION = forGa.toString();
+  // The address left in the address bar: no sensitive values and no campaign tags (so a reload is not a new arrival).
+  var bar = new URL(forGa.href), changed = had; CAMPAIGN.forEach(function (k) { if (bar.searchParams.has(k)) { bar.searchParams.delete(k); changed = true; } });
+  if (changed) { try { history.replaceState(history.state, '', bar.pathname + (bar.search || '') + bar.hash); } catch (e) {} }
+  var ref = document.referrer || '';
+  if (ref.indexOf(location.origin) === 0) { try { var r = new URL(ref); SENSITIVE.forEach(function (k) { r.searchParams.delete(k); }); ref = r.toString(); } catch (e) {} }
+  window.AC_PAGE_REFERRER = ref;
+})();
+</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-408J0PJSPS"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  // Calculator links can carry a visitor's measurements in the URL (?t40=4.95&sex=male) so the next
-  // calculator is prefilled. Those values are stripped before anything is sent to analytics.
+  // Applied to every event (page views, custom events and automatic scroll/click events), not just the first page view.
+  gtag('set', { page_location: window.AC_PAGE_LOCATION || location.href, page_referrer: window.AC_PAGE_REFERRER || '' });
+  gtag('config', 'G-408J0PJSPS');
+  // A visit from a QR code, share link or challenge link — counted once per link per browser tab (campaign tags only, no results).
   (function () {
-    // ck/cv/cn are challenge-link values (a result and an optional first name).
-    var K = ['h', 'ws', 'v', 't40', 'bj', 'sq', 'bw', 'age', 'sex', 'takeoff', 'ck', 'cv', 'cn'], cfg = {};
-    function clean(href) { try { var u = new URL(href), hit = false; K.forEach(function (k) { if (u.searchParams.has(k)) { u.searchParams.delete(k); hit = true; } }); return hit ? u.toString() : null; } catch (e) { return null; } }
-    var loc = clean(location.href), ref = document.referrer && document.referrer.indexOf(location.origin) === 0 ? clean(document.referrer) : null;
-    if (loc) cfg.page_location = loc;
-    if (ref) cfg.page_referrer = ref;
-    gtag('config', 'G-408J0PJSPS', cfg);
-    // A visit that came from a QR code, share link or challenge link (campaign tags only, no results).
-    try { var q = new URLSearchParams(location.search), src = q.get('utm_source');
-      if (/^(sharecard|share_link|challenge)$/.test(src || '')) gtag('event', 'share_arrival', { source: src, medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '' });
+    try {
+      var q = window.AC_PARAMS || new URLSearchParams(''), src = q.get('utm_source');
+      if (!/^(sharecard|share_link|challenge)$/.test(src || '')) return;
+      var id = 'ac_arrival:' + [location.pathname, src, q.get('utm_medium'), q.get('utm_campaign'), q.get('ck'), q.get('cv')].join('|');
+      try { if (sessionStorage.getItem(id)) return; sessionStorage.setItem(id, '1'); } catch (e) {}
+      gtag('event', 'share_arrival', { source: src, medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '' });
     } catch (e) {}
   })();
 </script>
@@ -374,7 +406,7 @@ window.AC_REACH={
   document.addEventListener('DOMContentLoaded',function(){
     var fn=window.calculate;
     if(typeof fn==='function'&&!fn.__acStub&&!fn.__acNext){var w=function(){var r=fn.apply(this,arguments);try{if(window.acHistoryAfter)window.acHistoryAfter();}catch(e){}try{if(window.acChallengeAfter)window.acChallengeAfter();}catch(e){}try{render();var nt=document.getElementById('ac-carry-note');if(nt&&document.getElementById('results').classList.contains('visible'))nt.remove();}catch(e){}return r;};w.__acNext=true;window.calculate=w;}
-    var p=new URLSearchParams(location.search);
+    var p=window.AC_PARAMS||new URLSearchParams(location.search);
     ['h','ws','v','t40','bj','sq','bw'].forEach(function(k){var x=parseFloat(p.get(k));if(x>0&&x<1000)carried[k]=x;});
     ['age','sex','takeoff'].forEach(function(k){var v=p.get(k);if(v&&/^[a-z0-9+-]{1,12}$/i.test(v))carried[k]=v;});
     // Optional age group / sex; only accepted if it matches an existing option.

@@ -1003,7 +1003,8 @@ function calculate() {
   }
 
   const inches = toInches(jumpRaw);
-  const pct    = Math.round(getPercentile(inches, gender, age));
+  // Same 1st–99th range as every other calculator (a 100th percentile isn't possible).
+  const pct    = Math.max(1, Math.min(99, Math.round(getPercentile(inches, gender, age))));
   const color  = getColor(pct);
   const v      = verdicts.find(v => pct >= v.min && pct < v.max) || verdicts[verdicts.length - 1];
 

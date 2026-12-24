@@ -8,7 +8,7 @@ const SPRINT = createRequire(import.meta.url)('../src/_data/sprint.js');
 const CAMPAIGN = createRequire(import.meta.url)('../src/_data/site.js').history;
 let fails = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms));
-async function load(slug, { share = 'native', seed = null, confirm = true, qs = '' } = {}) {
+async function load(slug, { share = 'native', seed = null, confirm = true, qs = '', session = null, navType = '' } = {}) {
   const html = fs.readFileSync(`_site/${slug}.html`, 'utf8');
   const errors = [], shared = [];
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: `https://athletecalculator.com/${slug}${qs}`,
@@ -16,6 +16,8 @@ async function load(slug, { share = 'native', seed = null, confirm = true, qs = 
       w.HTMLElement.prototype.scrollIntoView = () => {};
       w.alert = () => {}; w.prompt = () => {}; w.confirm = () => confirm;
       if (seed) w.localStorage.setItem('ac_history_v1', typeof seed === 'string' ? seed : JSON.stringify(seed));
+      if (session) Object.entries(session).forEach(([k, v]) => w.sessionStorage.setItem(k, v));
+      if (navType) w.performance.getEntriesByType = t => t === 'navigation' ? [{ type: navType }] : [];
       w.addEventListener('error', e => errors.push(e.message));
       const nav = {};
       if (share === 'native') nav.share = d => { shared.push(d); return Promise.resolve(); };
@@ -997,10 +999,11 @@ await t('card: modal options persist on this device; analytics carry no results 
 await t('analytics: carried measurements are stripped from page addresses sent to analytics', async () => {
   const html = fs.readFileSync('_site/can-i-dunk-calculator.html', 'utf8');
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://athletecalculator.com/can-i-dunk-calculator?h=72&v=28&sex=male&takeoff=one&utm_source=share_card' });
-  const cfg = [...dom.window.dataLayer].find(a => a[0] === 'config');
-  assert.equal(cfg[2].page_location, 'https://athletecalculator.com/can-i-dunk-calculator?utm_source=share_card');
+  const set = [...dom.window.dataLayer].find(a => a[0] === 'set')[1];
+  assert.equal(set.page_location, 'https://athletecalculator.com/can-i-dunk-calculator?utm_source=share_card', 'set applies to every event, not just the first page view');
+  assert.equal(dom.window.location.href, 'https://athletecalculator.com/can-i-dunk-calculator', 'address bar holds no measurements or campaign tags');
   const plain = new JSDOM(fs.readFileSync('_site/index.html', 'utf8'), { runScripts: 'dangerously', url: 'https://athletecalculator.com/' });
-  assert.deepEqual({ ...[...plain.window.dataLayer].find(a => a[0] === 'config')[2] }, {});
+  assert.equal([...plain.window.dataLayer].find(a => a[0] === 'set')[1].page_location, 'https://athletecalculator.com/');
 });
 
 // ── Campaign tracking, challenge links, meaningful personal bests ──
@@ -1017,7 +1020,7 @@ await t('utm: arrivals from QR codes, share links and challenges are recorded wi
   assert.deepEqual(events(a.w).find(e => e[0] === 'share_arrival')[1], { source: 'sharecard', medium: 'qr', campaign: 'vertical_jump' });
   const b = await load('vertical-jump-percentile', { qs: '?utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump&ck=vertical&cv=28&cn=Brian' });
   const ev = events(b.w); assert.deepEqual(ev.find(e => e[0] === 'share_arrival')[1], { source: 'challenge', medium: 'link', campaign: 'vertical_jump' });
-  const cfg = [...b.w.dataLayer].find(x => x[0] === 'config')[2];
+  const cfg = [...b.w.dataLayer].find(x => x[0] === 'set')[1];
   assert.equal(cfg.page_location, 'https://athletecalculator.com/vertical-jump-percentile?utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump', 'challenge values stripped');
   assert.doesNotMatch(JSON.stringify(ev), /Brian|"28"|cv=/);
   const c = await load('vertical-jump-percentile', { qs: '?utm_source=newsletter' }); assert.ok(!events(c.w).some(e => e[0] === 'share_arrival'));
@@ -1029,7 +1032,7 @@ await t('challenge: links are anonymous by default and worded for the metric', a
   assert.equal(C.link(rec, 'Brian'), 'https://athletecalculator.com/vertical-jump-percentile?ck=vertical&cv=28&cn=Brian&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump');
   assert.equal(C.message('vertical', 28, '', 'imperial'), 'Someone jumped 28.0". Can you beat it?');
   assert.equal(C.message('vertical', 28, 'Brian', 'imperial'), 'Brian jumped 28.0". Can you beat Brian?');
-  assert.equal(C.message('40yd', 4.62, '', 'imperial'), 'Someone ran a 4.62s 40-yard dash. Can you beat it?');
+  assert.equal(C.message('40yd', 4.62, '', 'imperial'), 'Someone ran an electronically timed 4.62s 40-yard dash. Can you beat it?');
   assert.equal(C.message('1rm-bench', 225, 'Sam', 'imperial'), 'Sam has an estimated bench press max of 225 lb. Can you beat Sam?');
   assert.equal(C.cleanName(" Brian™  O'Neil-Smith "), "Brian O'Neil-Smith");
   assert.doesNotMatch(C.cleanName('<script>alert(1)</script>Jo'), /[<>()]/);
@@ -1056,7 +1059,7 @@ await t('challenge: faster times win, units follow the recipient, mismatched tes
   set(s.d, { 'val-40yd': '4.80' }); s.w.calculate(); await wait(40);
   assert.match(spaced(s.d.getElementById('ac-chal-result')), /You win! You 4\.80s Their result 4\.90s You beat their result by 0\.10s\./);
   s.w.setFormat('mph', s.d.querySelectorAll('.format-tab')[2]); set(s.d, { 'val-mph': '20' }); s.w.calculate(); await wait(40);
-  assert.match(spaced(s.d.getElementById('ac-chal-result')), /This challenge is a 40-yard dash time\. Switch to the same test to compare\./);
+  assert.match(spaced(s.d.getElementById('ac-chal-result')), /This challenge is an electronic 40-yard dash time\. Tap 40-Yd Dash above to compare\./);
   const v = await load('vertical-jump-percentile', { qs: '?ck=vertical&cv=28' });
   click(v.w, v.d, '.unit-btn[data-unit="cm"]'); set(v.d, { jump: '75' }); v.w.calculate(); await wait(40);
   assert.match(spaced(v.d.getElementById('ac-chal-result')), /You 75\.0 cm Their result 71\.1 cm You beat their result by 3\.9 cm/);
@@ -1118,6 +1121,66 @@ await t('PB/history: the same result on an earlier day still counts as a previou
   const seed = [Object.assign({ id: 'y1', d: yday }, JSON.parse(JSON.stringify(rec)))];
   const n = await load('vertical-jump-percentile', { seed }); set(n.d, { jump: '24' }); n.w.calculate(); await wait(40);
   assert.match(panelText(n.d), /Previous 24\.0" .* no change/); assert.equal(n.d.getElementById('ac-hist-save').disabled, false, 'can save again today');
+});
+
+// ── Audit fixes ──
+await t('audit: URL guard runs before analytics, AdSense and MailerLite on every page', async () => {
+  for (const f of fs.readdirSync('_site').filter(f => f.endsWith('.html') && !f.startsWith('google') && f !== '404.html')) {
+    const h = fs.readFileSync('_site/' + f, 'utf8'), g = h.indexOf('URL guard'), ga = h.indexOf('googletagmanager.com/gtag'), ads = h.indexOf('adsbygoogle.js'), ml = h.indexOf('mailerlite');
+    assert.ok(g > -1 && g < ga && (ads < 0 || g < ads) && (ml < 0 || g < ml), f);
+  }
+});
+await t('audit: sensitive values never stay in the address bar; page scripts still get them', async () => {
+  const { w, d } = await load('vertical-jump-percentile', { qs: '?v=29&age=19-25&sex=male&ck=vertical&cv=27&cn=Brian&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump&gclid=abc' });
+  assert.equal(w.location.href, 'https://athletecalculator.com/vertical-jump-percentile?gclid=abc', 'ad-click ids kept, results/names/campaign tags removed');
+  assert.equal(w.AC_PAGE_LOCATION, 'https://athletecalculator.com/vertical-jump-percentile?utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump&gclid=abc');
+  assert.equal(d.getElementById('jump').value, '29', 'carry-over still prefilled');
+  assert.match(d.getElementById('ac-challenge').textContent, /Brian jumped 27\.0"/, 'challenge still shown');
+  assert.ok(d.getElementById('ac-chal-result'), 'carry-over auto-calculation now shows the challenge result too');
+  assert.match(spaced(d.getElementById('ac-chal-result')), /You win! You 29\.0" Brian 27\.0"/);
+  assert.doesNotMatch(JSON.stringify([...w.dataLayer]), /Brian|cv=|v=29|sex=male/);
+});
+await t('audit: a refreshed challenge still shows, but is not counted as a new arrival or open', async () => {
+  const first = await load('vertical-jump-percentile', { qs: '?ck=vertical&cv=27&cn=Brian&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump', navType: 'navigate' });
+  const session = {}; for (let i = 0; i < first.w.sessionStorage.length; i++) { const k = first.w.sessionStorage.key(i); session[k] = first.w.sessionStorage.getItem(k); }
+  assert.equal(events(first.w).filter(e => /share_arrival|challenge_open/.test(e[0])).length, 2);
+  // Reload: the address bar no longer has the parameters; they come back from this tab's sessionStorage.
+  const again = await load('vertical-jump-percentile', { session, navType: 'reload' });
+  assert.match(again.d.getElementById('ac-challenge').textContent, /Brian jumped 27\.0"/);
+  assert.equal(events(again.w).filter(e => /share_arrival|challenge_open/.test(e[0])).length, 0, 'no double counting');
+  // Opening the same link again in the same tab is also not a new arrival.
+  const reopen = await load('vertical-jump-percentile', { session, navType: 'navigate', qs: '?ck=vertical&cv=27&cn=Brian&utm_source=challenge&utm_medium=link&utm_campaign=vertical_jump' });
+  assert.equal(events(reopen.w).filter(e => /share_arrival|challenge_open/.test(e[0])).length, 0);
+  // A fresh visit to the calculator (not a reload) does not resurrect an old challenge.
+  const fresh = await load('vertical-jump-percentile', { session, navType: 'navigate' });
+  assert.equal(fresh.d.getElementById('ac-challenge'), null);
+});
+await t('audit: vertical percentile is capped at 99 (calculator, history and article mini calculator)', async () => {
+  const { w, d } = await load('vertical-jump-percentile'); set(d, { jump: '45' }); w.calculate(); await wait(40);
+  assert.equal(d.getElementById('gauge-num').dataset.final, '99'); assert.equal(w.acHistory.current().pct, 99);
+  set(d, { jump: '0.5' }); w.calculate(); await wait(40); assert.equal(d.getElementById('gauge-num').dataset.final, '1');
+  const m = await load('good-vertical-jump-by-age');
+  m.d.getElementById('mc-val').value = '45'; m.d.getElementById('mc-go').click(); await wait(40);
+  assert.match(m.d.getElementById('mc-out').textContent, /99/); assert.doesNotMatch(m.d.getElementById('mc-out').textContent, /\b100(st|nd|rd|th)?\b/);
+});
+await t('audit: hand-timed and electronic challenges never compare directly', async () => {
+  const hand = await load('40-yard-dash-calculator', { qs: '?ck=40yd-hand&cv=4.6&cn=Sam' });
+  assert.equal(hand.w.acHistory ? true : false, true);
+  assert.ok(hand.d.querySelectorAll('.format-tab')[1].classList.contains('active'), 'Hand-Timed preselected');
+  assert.match(hand.d.getElementById('ac-challenge').textContent, /Sam ran a hand-timed 4\.60s 40.*compare it with a hand-timed 40/);
+  set(hand.d, { t40: '4.55' }); hand.w.calculate(); await wait(40);
+  assert.match(spaced(hand.d.getElementById('ac-chal-result')), /You win! You 4\.55s Sam 4\.60s/);
+  hand.w.setTiming('laser', hand.d.querySelectorAll('.format-tab')[0]); hand.w.calculate(); await wait(40);
+  assert.match(spaced(hand.d.getElementById('ac-chal-result')), /This challenge was hand-timed\. Tap Hand-Timed above/);
+  const laser = await load('40-yard-dash-calculator', { qs: '?ck=40yd&cv=4.7' });
+  assert.ok(laser.d.querySelectorAll('.format-tab')[0].classList.contains('active'));
+  assert.match(laser.d.getElementById('ac-challenge').textContent, /electronically timed 4\.70s 40-yard dash.*Hand times usually run about 0\.24s fast/);
+  laser.w.setTiming('hand', laser.d.querySelectorAll('.format-tab')[1]); set(laser.d, { t40: '4.50' }); laser.w.calculate(); await wait(40);
+  assert.match(spaced(laser.d.getElementById('ac-chal-result')), /This challenge used an electronic time\. Tap Electronic \/ Laser above/);
+  const spr = await load('sprint-speed-calculator', { qs: '?ck=40yd&cv=4.9' });
+  assert.match(spr.d.getElementById('ac-challenge').textContent, /Use an electronic \(laser or timing-gate\) time/);
+  const top = await load('sprint-speed-calculator', { qs: '?ck=top&cv=20' });
+  assert.ok(top.d.querySelectorAll('.format-tab')[2].classList.contains('active'), 'top-speed challenge opens on mph');
 });
 await t('sprint: no share API at all falls back to prompt', async () => {
   const { w } = await load('sprint-speed-calculator', { share: 'none' }); assert.equal(w.acShare(), 'prompt');

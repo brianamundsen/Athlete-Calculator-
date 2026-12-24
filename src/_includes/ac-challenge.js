@@ -12,9 +12,9 @@
     if (k === 'vertical') return { cu: 'in', better: 'higher', verb: 'jumped {v}', prompt: 'vertical jump', min: 1, max: 70 };
     if (k === 'touch') return { cu: 'len', better: 'higher', verb: 'touched {v}', prompt: 'height and vertical jump', min: 48, max: 170 };
     if (k === 'broad') return { cu: 'len', better: 'higher', verb: 'broad jumped {v}', prompt: 'broad jump', min: 12, max: 180 };
-    if (k === '40yd') return { cu: 's', better: 'lower', verb: 'ran a {v} 40-yard dash', prompt: '40-yard dash time', min: 3.5, max: 12 };
-    if (k === '40yd-hand') return { cu: 's', better: 'lower', verb: 'ran a hand-timed {v} 40', prompt: 'hand-timed 40', min: 3.5, max: 12 };
-    if (k === '100m') return { cu: 's', better: 'lower', verb: 'ran 100m in {v}', prompt: '100m time', min: 9, max: 30 };
+    if (k === '40yd') return { cu: 's', better: 'lower', verb: 'ran an electronically timed {v} 40-yard dash', prompt: 'electronic 40-yard dash time', note: 'Use an electronic (laser or timing-gate) time. Hand times usually run about 0.24s fast.', min: 3.5, max: 12 };
+    if (k === '40yd-hand') return { cu: 's', better: 'lower', verb: 'ran a hand-timed {v} 40', prompt: 'hand-timed 40', note: 'This was hand-timed, so compare it with a hand-timed 40.', min: 3.5, max: 12 };
+    if (k === '100m') return { cu: 's', better: 'lower', verb: 'ran 100m in {v}', prompt: '100m time', note: 'Use an electronic time if you have one.', min: 9, max: 30 };
     if (k === 'top') return { cu: 'mph', better: 'higher', verb: 'hit {v} top speed', prompt: 'top speed', min: 5, max: 30 };
     if (k === 'ras') return { cu: 'score', better: 'higher', verb: 'scored a {v} RAS', prompt: 'combine numbers', min: 0, max: 10 };
     var m = /^squat-(back|front|box)$/.exec(k);
@@ -65,7 +65,7 @@
   /* ---------- receiving a challenge ---------- */
   var incoming = null;
   function parse() {
-    var p = new URLSearchParams(location.search), k = p.get('ck'), v = parseFloat(p.get('cv')), m = meta(k);
+    var p = window.AC_PARAMS || new URLSearchParams(location.search), k = p.get('ck'), v = parseFloat(p.get('cv')), m = meta(k);
     if (!k || !m || !ALLOWED[slug] || !ALLOWED[slug].test(k) || !(v >= m.min && v <= m.max)) return null;
     return { k: k, v: v, name: cleanName(p.get('cn')) };
   }
@@ -75,7 +75,7 @@
     var m = meta(incoming.k);
     el.innerHTML = '<div class="ac-chal-tag">Challenge</div><p class="ac-chal-msg"></p><p class="ac-chal-sub"></p>';
     el.querySelector('.ac-chal-msg').textContent = message(incoming.k, incoming.v, incoming.name, pageUnit());
-    el.querySelector('.ac-chal-sub').textContent = 'Enter your ' + m.prompt + ' to find out.';
+    el.querySelector('.ac-chal-sub').textContent = 'Enter your ' + m.prompt + ' to find out.' + (m.note ? ' ' + m.note : '');
   }
   function resultBox(rec) {
     var res = document.getElementById('results'); if (!res || !incoming) return;
@@ -87,7 +87,7 @@
     var m = meta(incoming.k), who = incoming.name || 'Their result', u = rec && !rec.err ? rec.u : pageUnit(), them = val(incoming.v, m, u), h = '';
     if (!rec || rec.err || rec.k !== incoming.k) {
       box.innerHTML = '<div class="ac-chal-tag">Challenge</div><p class="ac-chal-msg"></p>';
-      box.querySelector('.ac-chal-msg').textContent = (rec && rec.err) ? rec.err.replace('save this result', 'take the challenge') : 'This challenge is a ' + m.prompt + '. Switch to the same test to compare.';
+      box.querySelector('.ac-chal-msg').textContent = (rec && rec.err) ? rec.err.replace('save this result', 'take the challenge') : mismatch(incoming.k, rec);
       return;
     }
     var d = rec.val - incoming.v, eps = m.cu === 's' ? 0.005 : m.cu === 'score' || m.cu === 'x' ? 0.005 : 0.05;
@@ -104,7 +104,19 @@
     vs[0].textContent = val(rec.val, m, u); lab[1].textContent = who; vs[1].textContent = them;
     box.querySelector('.ac-chal-sub').textContent = line;
     box.querySelector('.ac-chal-btn').onclick = function () { send(rec, box.querySelector('input').value, box.querySelector('.ac-chal-status')); };
-    if (!box.dataset.tracked) { box.dataset.tracked = '1'; track('challenge_complete'); }
+    if (!box.dataset.tracked) {
+      box.dataset.tracked = '1';
+      var cid = 'ac_chal_done:' + slug + '|' + incoming.k + '|' + incoming.v, seen = false;
+      try { seen = !!sessionStorage.getItem(cid); sessionStorage.setItem(cid, '1'); } catch (e) {}
+      if (!seen) track('challenge_complete');
+    }
+  }
+  function mismatch(k, rec) {
+    if (k === '40yd-hand') return 'This challenge was hand-timed. Tap Hand-Timed above and enter a hand-timed 40 to compare.';
+    if (k === '40yd' && rec && rec.k === '40yd-hand') return 'This challenge used an electronic time. Tap Electronic / Laser above and enter an electronic 40 to compare.';
+    var m = meta(k), an = /^[aeiou]/i.test(m.prompt) ? 'an ' : 'a ';
+    if (rec && rec.c === 'sprint-speed-calculator') return 'This challenge is ' + an + m.prompt + '. Tap ' + (k === '100m' ? '100m Time' : k === 'top' ? 'Top Speed (mph)' : '40-Yd Dash') + ' above to compare.';
+    return 'This challenge is ' + an + m.prompt + '. Switch to the same test to compare.';
   }
   window.acChallengeAfter = function () {
     var res = document.getElementById('results');
@@ -112,8 +124,22 @@
     resultBox(H() ? H().current() : null);
   };
   window.acChallenge = { send: send, link: link, message: message, meta: meta, parse: parse, cleanName: cleanName, supported: function (rec) { return !!(rec && !rec.err && meta(rec.k) && ALLOWED[rec.c] && ALLOWED[rec.c].test(rec.k)); } };
+  // Read the challenge now, before the carry-over script can auto-calculate on DOMContentLoaded.
+  incoming = parse();
   document.addEventListener('DOMContentLoaded', function () {
-    incoming = parse();
-    if (incoming) { banner(); track('challenge_open'); }
+    if (!incoming) return;
+    banner();
+    // Start on the same test the challenger used (hand-timed vs electronic, 40 vs 100m vs top speed).
+    try {
+      var want = { '40yd-hand': ['hand', 'setTiming'], '100m': ['100m', 'setFormat'], 'top': ['mph', 'setFormat'] }[incoming.k];
+      if (want && typeof window[want[1]] === 'function') {
+        var b = [].filter.call(document.querySelectorAll('.format-tab'), function (x) { return (x.getAttribute('onclick') || '').indexOf("'" + want[0] + "'") > -1; })[0];
+        if (b) window[want[1]](want[0], b);
+      }
+    } catch (e) {}
+    // Counted once per challenge per browser tab, so a refresh does not inflate opens.
+    var id = 'ac_chal_open:' + slug + '|' + incoming.k + '|' + incoming.v, seen = false;
+    try { seen = !!sessionStorage.getItem(id); sessionStorage.setItem(id, '1'); } catch (e) {}
+    if (!seen) track('challenge_open');
   });
 })();
